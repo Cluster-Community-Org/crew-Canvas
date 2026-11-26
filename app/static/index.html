@@ -395,22 +395,50 @@ html.phone .b-mem.on { box-shadow: inset 0 0 0 1.5px var(--c) }
 html.phone .b-mem[data-a="kurian"] { margin-left: auto }
 html.phone .c-view { position: relative; left: 0; top: 0; width: auto; height: auto; flex: 1; overflow: hidden auto; overscroll-behavior: contain; cursor: auto; touch-action: auto;
   background-image: radial-gradient(#222a35 1.5px, transparent 1.7px); background-size: 28px 28px }
-html.phone .c-world { position: static; width: auto; height: auto; transform: none !important; transition: none; user-select: auto; display: flex; flex-direction: column; gap: 14px; padding: 14px 14px 18px }
-html.phone .c-sec { position: static; width: auto !important; height: auto !important; background: none; border: 0; padding: 8px 2px 0 }
-html.phone .c-sec > b { position: static; font-size: 22px }
+/* newest first: what is being written now on top, what is done below it as a digest. Sections and steps still to come
+   stay off the phone; the section chips in the top bar and the crew strip say where the run is. */
+html.phone .c-world { position: static; width: auto; height: auto; transform: none !important; transition: none; user-select: auto; display: flex; flex-direction: column-reverse; gap: 10px; padding: 12px 12px 18px }
+html.phone .c-sec, html.phone .kc.ghost { display: none }
+html.phone [data-k="launch"] { order: 99 !important }   /* at the end, the launch card and its links come before the finished pages */
+html.phone .kc.now { position: sticky; top: 0 !important; z-index: 4; margin-bottom: 4px }   /* the card being written stays pinned while you read the digest */
+html.phone .kc.now .kc-raw { max-height: 9em }
 html.phone .kc, html.phone .c-sticky { position: relative; left: auto !important; top: auto !important; width: auto !important; min-height: 0 !important; flex: none }
 html.phone .c-sticky { font-size: 18px; transform: rotate(-1.5deg) }
 html.phone .kc > header { height: 44px; font-size: 14.5px; min-width: 0 }
 html.phone .kc > header b { overflow: hidden; text-overflow: ellipsis }
+html.phone .kc > header .kc-st { max-width: 45%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }   /* "Kurian picked …" must not squeeze the card's name */
 html.phone .kc-who { min-width: 0; overflow: hidden; text-overflow: ellipsis }
 html.phone .kc-body { padding: 12px 14px }
 html.phone .kc-raw { font-size: 12.5px }
-html.phone .kc.ghost .kc-body, html.phone .kc.ghost .abs, html.phone .kc.ghost .kf, html.phone .kc.ghost .kc-foot { display: none }
-html.phone .kc.ghost > header .kc-st { color: #556170 }
-html.phone .kc.fold > :not(header) { display: none }   /* a finished card folds to its header; tap the header to open it */
-html.phone .kc.fold > header { cursor: pointer; border-radius: 11px }
-html.phone .kc.fold > header::after { content: "›"; margin-left: 4px; font-size: 20px; line-height: 1; color: rgb(21 25 30 / .45) }
-html.phone .kc.row.fold > header::after { color: var(--muted) }
+/* a finished card, once read, becomes one line of the digest: its name and what it made. Tap the line to open the card again. */
+.kc-sum { display: none }
+html.phone .kc.fold { border-left: 5px solid var(--c); background: var(--paper); color: var(--ink); box-shadow: 0 6px 16px rgb(0 0 0 / .3) }
+html.phone .kc.fold > :not(header) { display: none }
+html.phone .kc.fold > header { height: auto; min-height: 52px; padding: 6px 10px; border-radius: 0 11px 11px 0; background: none; cursor: pointer;
+  display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; column-gap: 9px; align-items: center }
+html.phone .kc.fold > header .px { grid-row: 1 / 3; width: 26px; height: 26px; border-radius: 7px }
+html.phone .kc.fold > header b { grid-column: 2; font-size: 13.5px; color: var(--ink) }
+html.phone .kc.fold > header .kc-who { display: none }
+html.phone .kc.fold > header .kc-sum { display: block; grid-column: 2; font-size: 12.5px; line-height: 1.35; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+html.phone .kc.fold > header .kc-st { grid-column: 3; grid-row: 1 / 3; max-width: none; color: #8a8f97 }
+html.phone .kc.fold.picked { border-left-color: var(--wait); background: #fff7d6 }   /* your own calls stand out in the digest */
+html.phone .kc.fold.picked > header .kc-sum { color: #6b4e00; font-weight: 600 }
+html.phone .kc.fold.picked > header .kc-st { display: none }
+html.phone .kc.fresh { animation: fresh 3s ease-out }
+@keyframes fresh { from { box-shadow: 0 0 0 3px var(--c), 0 6px 16px rgb(0 0 0 / .3) } }
+/* the crew got ahead while you were reading: a pill says how far, and takes you back up */
+.c-new { display: none }
+html.phone .c-new:not([hidden]) { position: sticky; top: 8px; z-index: 6; display: flex; align-items: center; gap: 6px; width: fit-content; height: 40px; margin: 8px auto -48px; padding: 0 16px;
+  border: 0; border-radius: 99px; background: #fde68a; color: #1d1a0f; font: 600 13.5px var(--sans); box-shadow: 0 10px 26px rgb(0 0 0 / .5) }
+/* at each call: what the crew did since the last one, before the choices */
+.kc-recap { display: none }
+html.phone .kc.wait:not(.peek) .kc-recap { order: -1; display: grid; gap: 4px; margin: 4px 16px 6px; padding: 8px 10px; border-radius: 10px; background: rgb(21 25 30 / .06); font-size: 12.5px }
+html.phone .kc.row.wait:not(.peek) .kc-recap { background: rgb(255 255 255 / .05); color: #c3cad3 }
+.kc-recap small { font: 500 10.5px var(--mono); color: #8a8f97; text-transform: uppercase; letter-spacing: .05em }
+.kc-recap div { display: flex; align-items: center; gap: 8px; min-width: 0 }
+.kc-recap div b { flex: none; font-weight: 600 }
+.kc-recap div span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: .8 }
+.kc-recap .px { width: 18px; height: 18px; border-radius: 50% }
 html.phone .kc[data-says]:not(.ghost):not(.fold)::after { content: attr(data-says); align-self: flex-end; max-width: calc(100% - 28px); margin: -4px 14px 12px; padding: 3px 10px; border-radius: 14px 4px 14px 14px; background: var(--c); color: #0b0e12; font-size: 12.5px; font-weight: 600 }
 html.phone .k-row { grid-template-columns: minmax(0, 1fr); gap: 2px }
 html.phone .k-names { grid-template-columns: minmax(0, 1fr) }
@@ -723,7 +751,7 @@ function build() {
     ${Object.entries(CARDS).map(([k, c]) => {
       const o = owner(k), box = `left:${c.x}px;top:${c.y}px;width:${c.w}px;min-height:${c.h}px;--c:${A[o].color};order:${FEED.indexOf(k)}`;
       if (k === 'problem') return `<div class="c-sticky ghost" data-k="problem" style="${box}">The room's problem lands here.</div>`;
-      const head = `<header>${face(o, 22)}<b>${c.t}</b><span class="kc-who">${A[o].name}</span><em class="kc-st"></em></header>`;
+      const head = `<header>${face(o, 22)}<b>${c.t}</b><span class="kc-who">${A[o].name}</span><span class="kc-sum"></span><em class="kc-st"></em></header>`;
       if (k in ROWS) return `<article class="kc ghost row" data-k="${k}" style="${box}">${head}<div class="abs">${[0, 1, 2].map(i => `<div class="ab" data-ab="${i}"><span class="ab-l"><span></span><i></i></span><div class="ab-f"></div><div class="ab-why"></div></div>`).join('')}</div></article>`;
       if (k in STRIPS) return `<article class="kc ghost row" data-k="${k}" style="${box}">${head}<div class="kf" style="height:${CARDS[k].h - 60}px"></div></article>`;
       return `<article class="kc ghost" data-k="${k}" style="${box}">${head}<div class="kc-body">${k === 'launch' ? 'Nothing is saved or posted until Kurian approves.' : ''}</div><footer class="kc-foot" hidden><span class="kc-file"></span><span class="kc-seen"></span></footer></article>`;
@@ -756,7 +784,8 @@ function follow(on) {
   const b = $('.c-follow'); b.textContent = on ? 'Following' : PH() ? 'Follow' : 'Follow crew'; b.setAttribute('aria-pressed', on);
   b.title = on ? 'The camera follows the crew. Drag the board or press Space to look around yourself.' : 'The camera is yours. Press Space to follow the crew again.';
   $('.kc.wait', world)?.classList.toggle('peek', !on); dim?.classList.toggle('peek', !on);   // a phone's open call is put away while the user looks around
-  if (PH()) return on && feedTo();
+  if (on) { unseen = 0; newPill.hidden = true; }
+  if (PH()) return on && feedTo(true);
   if (on && want) frame(...want);
 }
 function auto(rs, max, pad) { want = [rs, max, pad]; if (PH()) feedTo(); else if (following) frame(rs, max, pad); }   // a shot the crew asks for
@@ -796,17 +825,29 @@ function reveal(c) {  // rows fade in one after another; a card grows to fit wha
   setTimeout(() => $$('.r', c).forEach(x => x.classList.add('in')), 30);
   const k = c.dataset.k; if (c.offsetHeight && !PH()) CARDS[k].h = Math.max(CARDS[k].h, c.offsetHeight);   // a phone's column says nothing about the board's layout
 }
-// On a phone, finished cards fold to their headers so the feed stays short; the newest stays open. Tap a header to open it again.
-const foldOld = keep => $$('.kc:not(.ghost):not(.on):not(.wait)', world).forEach(c => { if (!['launch', 'kitb', 'kits', keep].includes(c.dataset.k)) c.classList.add('fold'); });
-// On a phone the camera is the feed's scroll: following means keeping the card being worked (or the open call) in view.
-function feedTo() {
-  if (!following) return;
-  requestAnimationFrame(() => {
-    const ask = $('.kc.wait', world), on = $$('.kc.on', world), done = $$('.kc:not(.ghost)', world).sort((a, b) => a.style.order - b.style.order).at(-1);
-    const to = ask || on.at(-1) || done, view = $('.c-view');
-    if (!to) return view.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
-    if (!ask) to.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' });
-  });
+// On a phone the feed reads newest first. The card being written is pinned on top ("now"); a finished card stays open long
+// enough to read (HOLD), then folds into one line of the digest: its name and what it made (MADE). A card the user opened
+// stays open ("kept"). The crew is faster than a reader, so the feed moves at most once every PACE, and while the user reads
+// further down, what the crew finishes is counted on a pill instead of moving the page.
+const HOLD = 6000, PACE = 4000, KEEP = ['launch', 'kitb', 'kits'];
+const fold = c => { if (!c.matches('.on, .wait, .kept') && !KEEP.includes(c.dataset.k)) c.classList.add('fold'); };
+function digest(c, a, made) {
+  const sum = $('.kc-sum', c); if (sum) sum.textContent = made || c.dataset.says || '';
+  (S.since ||= []).push({ a, t: $('header b', c)?.textContent || '', sum: made || c.dataset.says || '' });   // for the recap at the next call
+  c.classList.remove('now'); const next = $$('.kc.on', world).at(-1); if (next && !$('.kc.now', world)) next.classList.add('now');
+  c.classList.add('fresh'); later(() => c.classList.remove('fresh'), 3000);
+  later(() => fold(c), HOLD); news();
+}
+const newPill = Object.assign(document.createElement('button'), { className: 'c-new', type: 'button', hidden: true });
+$('.c-view').prepend(newPill);
+let unseen = 0, paced = 0, pace = 0, away = false;
+function news() { if (following || !PH()) return; unseen++; newPill.hidden = false; newPill.textContent = `↑ ${unseen} new from the crew`; }
+function feedTo(now) {   // following, on a phone: back to the top, where the newest is, but not more often than PACE
+  if (!following || !PH()) return;
+  clearTimeout(pace);
+  const wait = now ? 0 : paced + PACE - Date.now();
+  if (wait > 0) { pace = setTimeout(feedTo, wait); return; }
+  paced = Date.now(); $('.c-view').scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
 }
 // The sizes a phone's previews are drawn at: a page scaled to the width it gets in the feed.
 function feedScale() {
@@ -837,6 +878,7 @@ function on(d) {
     case 'start': {
       const k = d.key, c = kc(k), r = CARDS[k], src = [...new Set(d.reads.map(p => PINCARD[p]))];
       c.classList.remove('ghost'); c.classList.add('on'); $('.kc-st', c).textContent = 'reading…';
+      $$('.kc.now', world).forEach(x => x.classList.remove('now')); c.classList.add('now');   // a phone pins the newest card being written on top
       if (!c.classList.contains('row')) { $('.kc-body', c).innerHTML = '<div class="kc-tools"></div><pre class="kc-raw"></pre>'; $('.kc-file', c).textContent = stepOf(k).file; }
       act.set(k, { phase: 'read', src: src.map(R), raw: '' }); wires[k] = [];
       src.forEach((s, i) => later(() => { const w = wire(R(s), r, A[d.a].color); wires[k].push(w); if (S.finished.has(k)) w.classList.add('old'); seen(s, d.a); }, i * 170));
@@ -860,7 +902,7 @@ function on(d) {
         opts.forEach((o, i) => later(() => { const ab = abOf(k, i); ab.classList.add('in'); $('.ab-l span', ab).textContent = o.label; $('.ab-why', ab).textContent = o.why;
           fill($('.ab-f', ab), o.html); move(d.a, [AB(k, i).x + 350, AB(k, i).y + 170]); }, i * 350));
         if (k === 'brand') { const n = kc('idea'); n.classList.remove('ghost'); $('.kc-st', n).textContent = 'Designer'; mapSet('idea', 'done');
-          $('.kc-body', n).innerHTML = `<div class="r k-idea">${esc(x.idea)}</div><div class="r k-words">${x.voice.map(w => `<span>${esc(w)}</span>`).join('')}</div>${x.object ? `<div class="r k-note">Hero photo: ${esc(x.object)}</div>` : ''}`; reveal(n); }
+          $('.kc-body', n).innerHTML = `<div class="r k-idea">${esc(x.idea)}</div><div class="r k-words">${x.voice.map(w => `<span>${esc(w)}</span>`).join('')}</div>${x.object ? `<div class="r k-note">Hero photo: ${esc(x.object)}</div>` : ''}`; reveal(n); digest(n, 'designer', x.idea); }
       } else if (k in PAGES && d.html) {   // the app's screens, the prototype, the deck: the page itself, scaled to the card
         const link = k === 'proto' ? `<a class="k-open" href="${esc(x.url)}" target="_blank" rel="noopener">Open the prototype ↗</a>`
           : k === 'deck' ? `<a class="k-open" href="${URL.createObjectURL(new Blob([d.html], { type: 'text/html' }))}" target="_blank" rel="noopener">Open the deck ↗</a>` : '';
@@ -875,9 +917,9 @@ function on(d) {
       }
       if (d.html && k !== 'growth' && chosen.dev1 != null) { fill($('.ab-f', abOf('dev1', chosen.dev1)), d.html); tag('dev1', k === 'dev2' ? 'v1 · preview' : 'v2 · fix applied'); }
       $('.kc-st', c).textContent = `${d.secs}s`; const f = $('.kc-foot', c); if (f) f.hidden = false;
-      if (x.say) c.dataset.says = x.say; foldOld(k);
+      if (x.say) c.dataset.says = x.say;
       let made = ''; try { made = MADE[k]?.(x) || ''; } catch { /* an answer missing a field still gets its note, without the summary */ }
-      toast(d.a, x.say, made, k);
+      toast(d.a, x.say, made, k); digest(c, d.a, made);
       (wires[k] || []).forEach(w => w.classList.add('old'));
       chat(d.a, x.say || 'done', 2400); later(() => rest(d.a), 2400);
       status(d.a, `✓ ${d.file}`, 'done'); mapSet(k, 'done'); refresh(); running(); break;
@@ -885,6 +927,9 @@ function on(d) {
     case 'ask': {
       const k = ASKCARD[d.ask], c = kc(k), r = CARDS[k];
       presenting = d.presenter; dim.classList.add('on'); c.classList.add('lift', 'wait'); c.classList.remove('fold'); c.dataset.q = d.q;
+      const since = (S.since || []).filter(s => s.t !== $('header b', c)?.textContent).slice(-4);   // a phone's sheet opens with what happened since the last call
+      if (since.length) c.insertAdjacentHTML('afterbegin', `<div class="kc-recap"><small>since your last call</small>${since.map(s => `<div>${face(s.a, 18)}<b>${esc(s.t)}</b><span>${esc(s.sum)}</span></div>`).join('')}</div>`);
+      if (PH()) navigator.vibrate?.(80);   // felt, not only seen, where the phone allows it
       c.classList.toggle('peek', !following); dim.classList.toggle('peek', !following);   // a phone's sheet rises only for someone following the crew
       if (d.ask === 'name') $$('.k-names > div', c).forEach((x, i) => { x.dataset.pick = i; x.classList.add('pickable'); });
       if (k in ROWS) $$('.ab', c).forEach((x, i) => { x.dataset.pick = i; x.classList.add('pickable'); });
@@ -900,6 +945,8 @@ function on(d) {
     case 'answer': {
       const k = ASKCARD[d.ask], c = kc(k), r = CARDS[k]; let to = [r.x + 40, r.y + 40];
       S.calls++; S.finished.add(d.key); presenting = null; dim.classList.remove('on', 'peek'); c.classList.remove('lift', 'wait', 'peek'); delete c.dataset.q;
+      $('.kc-recap', c)?.remove(); S.since = [];
+      if (d.ask !== 'launch') { const sum = $('.kc-sum', c); if (sum) sum.textContent = `You picked ${d.label}`; c.classList.add('picked'); later(() => fold(c), HOLD); }   // the call becomes its own line of the digest
       $$('.pickable', world).forEach(x => { x.classList.remove('pickable'); delete x.dataset.pick; });
       if (d.ask === 'name') { S.owner.Name = 'kurian'; S.name = d.label;
         $$('.k-names > div', c).forEach((x, i) => x.classList.add(i === d.i ? 'chosen' : 'faded')); $('.kc-st', c).textContent = `Kurian picked ${d.label}`; to = [r.x + 81 + d.i * 134, r.y + 104]; }
@@ -980,12 +1027,14 @@ document.addEventListener('click', e => {
   const c = e.target.closest('[data-cam]'); if (c) CAM[c.dataset.cam]();
   if (!PH()) return;
   if (e.target === dim) return follow(false);   // a tap beside the sheet puts it away; "Show me" in the bar brings it back
-  const h = e.target.closest('.kc > header'); if (h && !h.parentElement.matches('.ghost, .wait:not(.peek)')) return h.parentElement.classList.toggle('fold');
+  if (e.target.closest('.c-new')) return follow(true);   // the "new from the crew" pill: back up to the newest
+  const h = e.target.closest('.kc > header');   // a digest line opens to its card, and stays open until folded again by hand
+  if (h && !h.parentElement.matches('.ghost, .wait:not(.peek)')) { const card = h.parentElement; card.classList.toggle('kept', !card.classList.toggle('fold')); return; }
   const who = e.target.closest('.b-mem[data-a]');   // a face in the crew strip: go to what that agent is doing, or did last
   if (who) {
     const a = who.dataset.a, keys = PLAN.filter(s => s.a === a).map(s => s.key);
     const k = [...act.keys()].find(k => stepOf(k).a === a) || keys.filter(k => S.finished.has(k)).at(-1) || keys[0], to = a === 'kurian' ? kc('problem') : k && kc(k);
-    if (to) { follow(false); to.classList.remove('fold'); to.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' }); }
+    if (to) { follow(false); to.classList.remove('fold'); to.classList.add('kept'); to.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' }); }
   }
 });
 addEventListener('keydown', e => {
@@ -1011,6 +1060,8 @@ const at = (e, box) => { const r = box.getBoundingClientRect(), k = shrink(); re
 view.addEventListener('pointerdown', e => { if (!PH() && !e.button && !e.target.closest('.c-prompt, .c-map')) grab = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, on: false }; });
 // On a phone the feed is scrolled by hand like any page: a finger on it takes the camera, as a drag does on the board.
 for (const kind of ['touchmove', 'wheel']) view.addEventListener(kind, e => { if (PH() && following && !e.target.closest('.kc.wait:not(.peek), .c-prompt')) follow(false); }, { passive: true });
+// ...and scrolling back up to the newest hands it back, as a chat does when you reach its latest message.
+view.addEventListener('scroll', () => { if (view.scrollTop > 60) away = true; if (PH() && !following && away && view.scrollTop < 4) { away = false; follow(true); } }, { passive: true });
 addEventListener('pointermove', e => {
   if (!grab) return;
   const dx = (e.clientX - grab.x) / shrink(), dy = (e.clientY - grab.y) / shrink();
