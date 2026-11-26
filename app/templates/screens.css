@@ -1,0 +1,244 @@
+/* Screens: the product's phone, drawn eight ways. screens.py picks the layout from screen.kind and writes the markup; this dresses it.
+   A brand dresses the phone by setting --sc-* custom properties on .sc or on anything round it. Each one is read once, in the .sc block below,
+   with a fallback, and that block is the only place a colour is named. Everything else is built from those.
+   Sizes are in em off .sc's own font-size (--sc-fs, 16px, which makes the phone 18em = 288px wide), so one number scales the whole phone.
+   Where a line of display type must fit, screens.py sizes it from the text's length through --_sc-sz on the element.
+   Corners (DESIGN.md, rule 4): the screen is the device's radius minus its padding, a card is the screen's minus the gutter, and what sits in a
+   card is the card's minus its outline and padding. Those lengths are registered, so an em in them means .sc's em wherever they are used.
+   No gradient, no image, no script and no motion, and every class starts with sc-, so a kit can inline this next to its own CSS. */
+@property --_sc-pad { syntax: "<length>"; inherits: true; initial-value: 0px }
+@property --_sc-gut { syntax: "<length>"; inherits: true; initial-value: 0px }
+@property --_sc-cp { syntax: "<length>"; inherits: true; initial-value: 0px }
+@property --_sc-bw { syntax: "<length>"; inherits: true; initial-value: 0px }
+@property --_sc-r1 { syntax: "<length>"; inherits: true; initial-value: 0px }
+@property --_sc-r2 { syntax: "<length>"; inherits: true; initial-value: 0px }
+@property --_sc-r3 { syntax: "<length>"; inherits: true; initial-value: 0px }
+
+.sc {
+  /* corners: the device, then what is nested in it */
+  --_sc-r: var(--sc-r, 2.75em); --_sc-pad: .5em; --_sc-gut: .75em; --_sc-cp: .5em; --_sc-bw: var(--sc-bw, 0px);
+  --_sc-r1: max(0px, calc(var(--_sc-r) - var(--_sc-pad)));
+  --_sc-r2: var(--sc-card-r, max(0px, calc(var(--_sc-r1) - var(--_sc-gut))));
+  --_sc-r3: max(0px, calc(var(--_sc-r2) - var(--_sc-bw) - var(--_sc-cp)));
+  --_sc-pill: var(--sc-pill, 999px);
+  /* colour: the device, the screen and its text, a card and its outline, the one loud colour, a second colour for small marks */
+  --_sc-frame: var(--sc-frame, #121214); --_sc-bg: var(--sc-bg, #f4f3ef); --_sc-ink: var(--sc-ink, #18181b); --_sc-dim: var(--sc-dim, #66666c);
+  --_sc-card: var(--sc-card, #ffffff); --_sc-line: var(--sc-line, #dddbd4);
+  --_sc-accent: var(--sc-accent, #2d5bff); --_sc-on-accent: var(--sc-on-accent, #ffffff); --_sc-alt: var(--sc-alt, var(--_sc-accent));
+  /* the panel that holds the big number, the primary button, the tab bar: each falls back to something above */
+  --_sc-hero: var(--sc-hero, var(--_sc-ink)); --_sc-on-hero: var(--sc-on-hero, var(--_sc-bg)); --_sc-num: var(--sc-num, var(--_sc-on-hero));
+  --_sc-btn: var(--sc-btn, var(--_sc-accent)); --_sc-on-btn: var(--sc-on-btn, var(--_sc-on-accent));
+  --_sc-tab: var(--sc-tab, var(--_sc-card)); --_sc-on-tab: var(--sc-on-tab, var(--_sc-ink));
+  /* depth: a card lying on the screen, and the few things lifted off it */
+  --_sc-lift: var(--sc-lift, 0 0 transparent); --_sc-pop: var(--sc-pop, 0 0 transparent); /* a shadow, not none, so either can join a list of shadows */
+  /* type: the display face and how it is set, the text face, and the small labels */
+  --_sc-text: var(--sc-text, system-ui, "Segoe UI", sans-serif); --_sc-display: var(--sc-display, var(--_sc-text)); --_sc-label: var(--sc-label, var(--_sc-text));
+  --_sc-dw: var(--sc-display-weight, 700); --_sc-track: var(--sc-track, -.03em); --_sc-case: var(--sc-case, none); --_sc-nshadow: var(--sc-num-shadow, none);
+  --_sc-wide: var(--sc-display-width, 1); /* how much wider the display face runs than a plain one: text kept to one line is set this much smaller */
+  --_sc-lk: var(--sc-label-scale, 1); --_sc-lcase: var(--sc-label-case, uppercase); --_sc-ltrack: var(--sc-label-track, .08em);
+
+  box-sizing: border-box; flex: none; width: 18em; height: 39em; padding: var(--_sc-pad); border-radius: var(--_sc-r);
+  background: var(--_sc-frame); box-shadow: var(--sc-frame-shadow, none); color: var(--_sc-ink);
+  font: 400 var(--sc-fs, 16px)/1.25 var(--_sc-text); letter-spacing: normal; text-align: left; text-transform: none; -webkit-font-smoothing: antialiased;
+}
+.sc *, .sc *::before, .sc *::after { box-sizing: border-box }
+.sc-i { flex: none; width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round }
+
+/* ---- the shell: status bar, header, the body a layout fills, the one action, the tabs ---- */
+.sc-scr { display: flex; flex-direction: column; gap: .65em; height: 100%; padding: .7em var(--_sc-gut) var(--_sc-gut); border-radius: var(--_sc-r1); background: var(--_sc-bg); overflow: hidden }
+.sc-bar { display: flex; justify-content: space-between; padding: 0 1.3em; font: 600 .7em/1.4 var(--_sc-text) }
+.sc-hd { display: flex; align-items: center; gap: .5em; min-height: 2em }
+.sc-sym { flex: none; display: grid; place-items: center; width: 2em; height: 2em }
+.sc-sym > svg, .sc-sym > img { width: 100%; height: 100% }
+.sc-ini { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; background: var(--_sc-accent); color: var(--_sc-on-accent); font: var(--_sc-dw) 1em/1 var(--_sc-display) }
+.sc-nm { flex: 0 1 auto; min-width: 0; font: var(--_sc-dw) calc(var(--_sc-sz, 1.2em) / var(--_sc-wide))/1.25 var(--_sc-display); letter-spacing: var(--_sc-track); text-transform: var(--_sc-case); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sc-pl { flex: 0 4 auto; display: flex; align-items: center; gap: .3em; min-width: 3em; max-width: 50%; margin-left: auto; padding: .4em .75em .4em .55em; border: var(--_sc-bw) solid var(--_sc-line); border-radius: 999px; background: var(--_sc-card); font: 600 .66em/1.2 var(--_sc-text) }
+.sc-pl span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.sc-body { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: .55em }
+/* the list and the ping under it: a list too long for the screen runs off the bottom as if it scrolls, and the ping shows only when it fits whole
+   (it wraps into a second column, out of sight). The box reaches into the gutters so no shadow is cut at the sides. */
+.sc-flow { flex: 1; min-height: 0; display: flex; flex-flow: column wrap; gap: .55em calc(2 * var(--_sc-gut)); margin: -.4em calc(-1 * var(--_sc-gut)); padding: .4em var(--_sc-gut); overflow: hidden }
+.sc-flow > * { width: 100% }
+.sc-empty { flex: 1; display: grid; place-content: center; justify-items: center; gap: .8em; text-align: center }
+.sc-empty .sc-i { width: 4.4em; height: 4.4em; padding: 1.1em; border: var(--_sc-bw) solid var(--_sc-line); border-radius: 50%; background: var(--_sc-hero); color: var(--_sc-num); box-shadow: var(--_sc-pop) }
+.sc-act { flex: none; display: flex; align-items: center; justify-content: center; gap: .55em; height: 2.75em; padding: 0 1em; border: var(--_sc-bw) solid var(--_sc-line); border-radius: var(--_sc-pill); background: var(--_sc-btn); color: var(--_sc-on-btn); box-shadow: var(--_sc-pop) }
+.sc-act b { min-width: 0; font: var(--_sc-dw) calc(.92em / var(--_sc-wide))/1.3 var(--_sc-display); letter-spacing: var(--_sc-track); text-transform: var(--_sc-case); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sc-tabs { flex: none; display: grid; grid-template-columns: repeat(3, 1fr); height: 2.9em; border: var(--_sc-bw) solid var(--_sc-line); border-radius: var(--_sc-r2); background: var(--_sc-tab); color: var(--_sc-on-tab) }
+.sc-tabs span { display: grid; justify-items: center; align-content: center; gap: .22em; min-width: 0 }
+.sc-tabs b { max-width: 100%; font: 600 calc(.56em * var(--_sc-lk))/1 var(--_sc-label); letter-spacing: .02em; opacity: .6; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sc-tabs .sc-i { width: 2.6em; height: 1.25em; padding: .14em 0; border-radius: 999px; opacity: .6 }
+.sc-tabs .sc-on b, .sc-tabs .sc-on .sc-i { opacity: 1 }
+.sc-tabs .sc-on .sc-i { background: var(--_sc-accent); color: var(--_sc-on-accent) }
+
+/* ---- type ---- */
+.sc-k { display: block; font: 600 calc(.64em * var(--_sc-lk))/1.2 var(--_sc-label); letter-spacing: var(--_sc-ltrack); text-transform: var(--_sc-lcase); color: var(--_sc-dim) }
+.sc-t { font: var(--_sc-dw) 1.2em/1.15 var(--_sc-display); letter-spacing: var(--_sc-track); text-transform: var(--_sc-case) }
+.sc-n { display: block; max-width: 100%; font: var(--_sc-dw) calc(var(--_sc-sz, 2.6em) / var(--_sc-wide))/1 var(--_sc-display); letter-spacing: var(--_sc-track); text-transform: var(--_sc-case); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sc-cap { font: 500 .72em/1.3 var(--_sc-text) }
+.sc-tx { flex: 1; display: grid; gap: .14em; min-width: 0 }
+.sc-tx b { font: 600 .84em/1.2 var(--_sc-text); letter-spacing: -.01em }
+.sc-tx span { font: 400 .68em/1.25 var(--_sc-text); color: var(--_sc-dim) }
+.sc-v { flex: none; max-width: 5.6em; font: 700 .82em/1.2 var(--_sc-text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+/* long text: two lines, then an ellipsis; quiet lines keep to one */
+.sc-t, .sc-cap, .sc-feat .sc-tx b, .sc-ping span, .sc-tile > b, .sc-post > b { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; overflow-wrap: break-word; white-space: normal; text-wrap: pretty }
+.sc-k, .sc-tx b, .sc-tx span, .sc-tile > span, .sc-slot span, .sc-slot b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sc-off { opacity: .45 }
+
+/* ---- pieces more than one layout uses ---- */
+.sc-hero { display: grid; gap: .28em; padding: .8em .9em .85em; border: var(--_sc-bw) solid var(--_sc-line); border-radius: var(--_sc-r2); background: var(--_sc-hero); color: var(--_sc-on-hero); box-shadow: var(--_sc-pop) }
+.sc-hero > div { min-width: 0 }
+.sc-hero .sc-k { color: inherit; opacity: .78 }
+.sc-hero .sc-n { color: var(--_sc-num); text-shadow: var(--_sc-nshadow) }
+.sc-hero .sc-cap { opacity: .85 }
+.sc-head { display: grid; grid-template-columns: 1fr auto; align-items: end; gap: .8em; padding: 0 .15em }
+.sc-chips { display: flex; gap: .4em }
+.sc-chips span { flex: 0 1 auto; min-width: 0; padding: .5em .9em; border: var(--_sc-bw) solid var(--_sc-line); border-radius: var(--_sc-pill); background: var(--_sc-card); font: 600 .68em/1.2 var(--_sc-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sc-chips .sc-on { border-color: var(--_sc-ink); background: var(--_sc-ink); color: var(--_sc-bg) }
+.sc-ping { display: flex; align-items: center; gap: .55em; margin-top: auto; padding: 0 .15em }
+.sc-ping .sc-i { width: 1.7em; height: 1.7em; padding: .38em; border-radius: 50%; background: var(--_sc-ink); color: var(--_sc-bg) }
+.sc-ping span { font: 500 .72em/1.3 var(--_sc-text) }
+/* a list: rows share the height there is, up to a comfortable size each, and never less than their text */
+.sc-list, .sc-route, .sc-steps, .sc-grid { flex: 1 1 auto; display: grid; grid-auto-rows: minmax(min-content, 1fr); min-height: 0 }
+.sc-list { gap: .4em; max-height: calc(var(--_sc-rows, 4) * 3.75em) }
+.sc-row { display: flex; align-items: center; gap: .6em; min-height: 0; padding: var(--_sc-cp); padding-right: .7em; border: var(--_sc-bw) solid var(--_sc-line); border-radius: var(--_sc-r2); background: var(--_sc-card); box-shadow: var(--_sc-lift); overflow: hidden }
+.sc-pic { flex: none; display: grid; place-items: center; align-self: stretch; aspect-ratio: 1; border-radius: var(--_sc-r3); background: color-mix(in srgb, var(--_sc-alt) 20%, var(--_sc-card)); font: var(--_sc-dw) 1em/1 var(--_sc-display); overflow: hidden; contain: size } /* as tall as the row, never making it taller */
+.sc-pic img { width: 100%; height: 100%; object-fit: contain }
+/* a grouped list: one card, rows ruled apart */
+.sc-group { padding: 0; gap: 0; border: var(--_sc-bw) solid var(--_sc-line); border-radius: var(--_sc-r2); background: var(--_sc-card); box-shadow: var(--_sc-lift); overflow: hidden }
+.sc-group .sc-row { border: 0; border-radius: 0; background: none; box-shadow: none; padding-left: .75em }
+.sc-group .sc-row + .sc-row { box-shadow: inset 0 .07em 0 var(--_sc-line) }
+.sc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5em }
+
+/* ---- order: a menu, with what is in the basket ringed ---- */
+.sc-order .sc-hero { grid-template-columns: 1fr auto; align-items: center; column-gap: .8em }
+.sc-order .sc-hero > div { display: grid; gap: .28em }
+.sc-dial { position: relative; display: grid; place-items: center; width: 3.7em; height: 3.7em; color: var(--_sc-num) }
+.sc-dial .sc-i { width: 1.5em; height: 1.5em }
+.sc-arc { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; transform: rotate(-90deg) }
+.sc-arc circle:first-child { opacity: .22 }
+.sc-add { flex: none; display: grid; place-items: center; width: 1.6em; height: 1.6em; border: .1em solid var(--_sc-line); border-radius: 50% }
+.sc-add .sc-i { width: .85em; height: .85em }
+.sc-order .sc-row.sc-on { box-shadow: inset 0 0 0 .14em var(--_sc-accent), var(--_sc-lift) }
+.sc-on > .sc-add { border-color: var(--_sc-accent); background: var(--_sc-accent); color: var(--_sc-on-accent) }
+.sc-off > .sc-add { visibility: hidden }
+
+/* ---- finder: how many are free, then the places, the best one filled in ---- */
+.sc-count { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: .1em .7em; padding: 0 .15em }
+.sc-count > div { display: grid; gap: .2em; min-width: 0 }
+.sc-cells { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, 1fr); gap: .25em; margin-top: .45em }
+.sc-cells i { aspect-ratio: 1; border-radius: var(--_sc-r3); background: color-mix(in srgb, var(--_sc-ink) 13%, transparent) }
+.sc-cells .sc-f { background: var(--_sc-alt) }
+.sc-led { flex: none; width: .7em; height: .7em; border-radius: 50%; background: var(--_sc-alt); box-shadow: 0 0 0 .22em color-mix(in srgb, var(--_sc-alt) 26%, transparent) }
+.sc-off > .sc-led { background: var(--_sc-dim); box-shadow: none }
+.sc-till { flex: none; max-width: 6em; padding: .4em .75em; border-radius: 999px; background: color-mix(in srgb, var(--_sc-alt) 18%, var(--_sc-card)); font: 700 .68em/1.2 var(--_sc-text); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sc-finder .sc-row.sc-on { background: var(--_sc-accent); color: var(--_sc-on-accent) }
+.sc-finder .sc-row.sc-on .sc-tx span { color: inherit; opacity: .85 }
+.sc-finder .sc-row.sc-on .sc-led { background: var(--_sc-on-accent); box-shadow: 0 0 0 .22em color-mix(in srgb, var(--_sc-on-accent) 26%, transparent) }
+.sc-finder .sc-row.sc-on .sc-till { background: var(--_sc-on-accent); color: var(--_sc-accent) }
+
+/* ---- ride: the countdown, then the route as a line with its stops ---- */
+.sc-track { position: relative; height: 1.5em; margin-top: .4em }
+.sc-track::before, .sc-track i { content: ""; position: absolute; left: 0; top: .61em; height: .28em; border-radius: 999px; background: currentColor }
+.sc-track::before { right: 0; opacity: .25 }
+.sc-track i { width: calc(var(--_sc-p) * 1%); background: var(--_sc-num) }
+.sc-track b { position: absolute; left: clamp(.75em, calc(var(--_sc-p) * 1%), calc(100% - .75em)); top: 0; display: grid; place-items: center; width: 1.5em; height: 1.5em; margin-left: -.75em; border: var(--_sc-bw) solid var(--_sc-line); border-radius: 50%; background: var(--_sc-accent); color: var(--_sc-on-accent) }
+.sc-track .sc-i { width: .9em; height: .9em }
+.sc-route { max-height: calc(var(--_sc-rows, 4) * 3.4em); padding: .35em .7em .35em .5em; border: var(--_sc-bw) solid var(--_sc-line); border-radius: var(--_sc-r2); background: var(--_sc-card); box-shadow: var(--_sc-lift) }
+.sc-stop { position: relative; display: grid; grid-template-columns: 3.2em 1.5em 1fr; align-items: center; gap: .5em }
+.sc-stop .sc-v { justify-self: end; max-width: 100% }
+.sc-stop::before { content: ""; position: absolute; left: 4.3em; top: 0; bottom: 0; width: .3em; background: var(--_sc-alt) }
+.sc-stop:first-child::before { top: 50% }
+.sc-stop:last-child::before { bottom: 50% }
+.sc-node { position: relative; justify-self: center; display: grid; place-items: center; width: .95em; height: .95em; border: .22em solid var(--_sc-alt); border-radius: 50%; background: var(--_sc-card) }
+.sc-ride .sc-off { opacity: 1; color: var(--_sc-dim) }
+.sc-ride .sc-off::before { background: var(--_sc-line) }
+.sc-ride .sc-off .sc-node { border-color: var(--_sc-line) }
+.sc-ride .sc-on .sc-node { width: 1.5em; height: 1.5em; border: var(--_sc-bw) solid var(--_sc-line); background: var(--_sc-accent); color: var(--_sc-on-accent); box-shadow: 0 0 0 .24em color-mix(in srgb, var(--_sc-accent) 30%, transparent) }
+.sc-node .sc-i { width: .9em; height: .9em }
+.sc-ride .sc-on .sc-v { padding: .3em .5em; border-radius: 999px; background: var(--_sc-ink); color: var(--_sc-card) }
+
+/* ---- library: the file of the moment as a sheet of paper, the rest shelved under it ---- */
+.sc-stat { display: grid; justify-items: end; gap: .1em; max-width: 7em; text-align: right }
+.sc-feat { flex: none; display: flex; align-items: center; gap: .8em; padding: var(--_sc-cp); padding-right: .8em; border: var(--_sc-bw) solid var(--_sc-line); border-radius: var(--_sc-r2); background: var(--_sc-hero); color: var(--_sc-on-hero); box-shadow: var(--_sc-pop) }
+.sc-feat .sc-tx { gap: .3em }
+.sc-feat .sc-tx b { font: var(--_sc-dw) 1.08em/1.15 var(--_sc-display); letter-spacing: var(--_sc-track); text-transform: var(--_sc-case) }
+.sc-feat .sc-k, .sc-feat .sc-rate { color: inherit; opacity: .78 }
+.sc-doc { flex: none; display: grid; align-content: end; gap: .3em; width: 3em; height: 3.9em; padding: .45em .4em; border-radius: var(--_sc-r3); background: var(--_sc-bg); color: var(--_sc-ink); clip-path: polygon(0 0, 66% 0, 100% 26%, 100% 100%, 0 100%) }
+.sc-doc b { margin-bottom: auto; font: var(--_sc-dw) 1.25em/1 var(--_sc-display) }
+.sc-doc i { height: .2em; border-radius: 999px; background: var(--_sc-line) }
+.sc-doc i:last-child { width: 60% }
+.sc-rate { flex: none; display: flex; align-items: center; gap: .28em; font: 700 .74em/1.2 var(--_sc-text); font-variant-numeric: tabular-nums; white-space: nowrap }
+.sc-star { fill: currentColor }
+.sc-file { flex: none; display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: var(--_sc-r3); background: color-mix(in srgb, var(--_sc-alt) 20%, var(--_sc-card)) }
+
+/* ---- market: four listings as cards, the price a tag on the picture ---- */
+.sc-market .sc-head { grid-template-columns: 1fr; gap: .35em }
+.sc-inline { display: flex; align-items: center; gap: .45em; min-width: 0 }
+.sc-inline .sc-n { flex: none; padding: .22em .6em; border-radius: 999px; background: var(--_sc-ink); color: var(--_sc-bg); font: 700 .74em/1.2 var(--_sc-text); letter-spacing: 0 }
+.sc-inline .sc-cap { -webkit-line-clamp: 1 }
+.sc-market .sc-grid { max-height: calc(var(--_sc-rows, 2) * 8.5em) }
+.sc-tile { position: relative; display: flex; flex-direction: column; gap: .12em; min-width: 0; overflow: hidden; padding: var(--_sc-cp); border: var(--_sc-bw) solid var(--_sc-line); border-radius: var(--_sc-r2); background: var(--_sc-card); box-shadow: var(--_sc-lift) }
+.sc-shot { position: relative; flex: 1; display: grid; place-items: center; min-height: 1.6em; margin-bottom: .37em; /* ems of its own 1.5em letter */ border-radius: var(--_sc-r3); background: color-mix(in srgb, var(--_sc-alt) 20%, var(--_sc-card)); font: var(--_sc-dw) 1.5em/1 var(--_sc-display) }
+.sc-tile > b, .sc-tile > span { flex: none }
+.sc-tile:nth-child(4n + 2) .sc-shot, .sc-tile:nth-child(4n + 3) .sc-shot { background: color-mix(in srgb, var(--_sc-accent) 22%, var(--_sc-card)) }
+.sc-shot img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain }
+.sc-shot .sc-v { position: absolute; right: .35em; bottom: -.6em; padding: .25em .6em; border: var(--_sc-bw) solid var(--_sc-line); border-radius: 999px; background: var(--_sc-ink); color: var(--_sc-card); font: 700 .42em/1.2 var(--_sc-text) }
+.sc-tile > b { font: 600 .78em/1.2 var(--_sc-text); letter-spacing: -.01em }
+.sc-tile > span { font: 400 .64em/1.25 var(--_sc-text); color: var(--_sc-dim) }
+.sc-market .sc-tile.sc-on { box-shadow: inset 0 0 0 .14em var(--_sc-accent), var(--_sc-lift) }
+.sc-market .sc-on .sc-v { background: var(--_sc-accent); color: var(--_sc-on-accent) }
+
+/* ---- tracker: the request as a ticket, then its steps down a line ---- */
+.sc-clock { display: flex; align-items: flex-end; gap: .6em; min-width: 0; margin-top: .3em }
+.sc-clock .sc-n { flex: none; max-width: 70% }
+.sc-clock .sc-cap { padding-bottom: .15em }
+.sc-segs { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .3em; margin-top: .45em }
+.sc-segs i { height: .42em; border-radius: 999px; background: currentColor; opacity: .25 }
+.sc-segs .sc-f { background: var(--_sc-num); opacity: 1 }
+.sc-steps { max-height: calc(var(--_sc-rows, 4) * 3.5em) }
+.sc-step { position: relative; display: grid; grid-template-columns: 1.6em 1fr auto; align-items: center; gap: .7em; padding: 0 .7em 0 .55em; border-radius: var(--_sc-r2) }
+.sc-step::before, .sc-step::after { content: ""; position: absolute; left: 1.28em; width: .14em; background: var(--_sc-ink) }
+.sc-step::before { top: 0; bottom: 50% }
+.sc-step::after { top: 50%; bottom: 0 }
+.sc-step:first-child::before, .sc-step:last-child::after { content: none }
+.sc-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: 50%; background: var(--_sc-ink); color: var(--_sc-bg) }
+.sc-dot .sc-i { width: .9em; height: .9em; stroke-width: 3 }
+.sc-tracker .sc-off { opacity: 1; color: var(--_sc-dim) }
+.sc-tracker .sc-off::before, .sc-tracker .sc-off::after { background: var(--_sc-line) }
+.sc-tracker .sc-off .sc-dot { border: .14em solid var(--_sc-line); background: var(--_sc-bg) }
+.sc-step.sc-on { border: var(--_sc-bw) solid var(--_sc-line); background: var(--_sc-card); box-shadow: var(--_sc-pop) }
+.sc-step.sc-on::before, .sc-step.sc-on::after { content: none }
+.sc-tracker .sc-on .sc-dot { background: var(--_sc-accent); color: var(--_sc-on-accent); box-shadow: 0 0 0 .24em color-mix(in srgb, var(--_sc-accent) 30%, transparent) }
+.sc-tracker .sc-on .sc-dot::after { content: ""; width: .5em; height: .5em; border-radius: 50%; background: currentColor }
+
+/* ---- board: this week's number on a tile, one event as a poster, the rest by date ---- */
+.sc-board .sc-head { grid-template-columns: auto 1fr; align-items: center }
+.sc-board .sc-head > div { display: grid; gap: .2em; min-width: 0 }
+.sc-big { display: grid; place-items: center; min-width: 3.1em; height: 3.1em; padding: 0 .5em; border: var(--_sc-bw) solid var(--_sc-line); border-radius: var(--_sc-r2); background: var(--_sc-hero); color: var(--_sc-num); box-shadow: var(--_sc-pop) }
+.sc-big .sc-n { text-shadow: var(--_sc-nshadow) }
+.sc-post { position: relative; flex: none; display: grid; gap: .3em; padding: .8em .9em .85em; border: var(--_sc-bw) solid var(--_sc-line); border-radius: var(--_sc-r2); background: var(--_sc-accent); color: var(--_sc-on-accent); box-shadow: var(--_sc-pop); overflow: hidden }
+.sc-post .sc-k { color: inherit; opacity: .85; padding-right: 2.2em }
+.sc-post b { font: var(--_sc-dw) 1.55em/1.1 var(--_sc-display); letter-spacing: var(--_sc-track); text-transform: var(--_sc-case) }
+.sc-post > .sc-i { position: absolute; right: -.12em; top: -.1em; width: 2.6em; height: 2.6em; opacity: .28; transform: rotate(-12deg) }
+.sc-when { justify-self: start; display: flex; align-items: center; gap: .35em; max-width: 100%; margin-top: .25em; padding: .35em .75em .35em .55em; border-radius: 999px; background: var(--_sc-on-accent); color: var(--_sc-accent); font: 700 .7em/1.2 var(--_sc-text); white-space: nowrap }
+.sc-feed .sc-row { padding: 0 .15em; gap: .7em; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: visible }
+.sc-feed .sc-row + .sc-row { box-shadow: inset 0 .07em 0 var(--_sc-line) }
+.sc-date { flex: none; display: grid; align-content: center; justify-items: center; gap: .12em; width: 2.9em; height: 2.9em; padding: 0 .1em; border: var(--_sc-bw) solid var(--_sc-line); border-radius: var(--_sc-r3); background: var(--_sc-card); box-shadow: var(--_sc-lift) }
+.sc-date b { font: 700 var(--_sc-sz, .82em)/1.05 var(--_sc-text); letter-spacing: -.02em; text-overflow: ellipsis }
+.sc-date span { font: 600 calc(.52em * var(--_sc-lk))/1 var(--_sc-label); letter-spacing: .04em; text-transform: uppercase; color: var(--_sc-dim) }
+.sc-date span, .sc-date b { max-width: 100%; white-space: nowrap; overflow: hidden }
+
+/* ---- booking: the next free slot, the day picked in the panel, the slots as buttons ---- */
+.sc-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: .2em; margin-top: .5em; padding: .2em; border-radius: var(--_sc-pill); background: color-mix(in srgb, currentColor 16%, transparent) }
+.sc-seg span { min-width: 0; padding: .48em .3em; border-radius: max(0px, calc(var(--_sc-pill) - .2em)); font: 600 .66em/1.2 var(--_sc-text); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.sc-seg .sc-on { background: var(--_sc-card); color: var(--_sc-ink) }
+.sc-slot { position: relative; display: grid; align-content: center; gap: .2em; min-height: 0; padding: .6em .8em; border: var(--_sc-bw) solid var(--_sc-line); border-radius: var(--_sc-r2); background: var(--_sc-card); box-shadow: var(--_sc-lift) }
+.sc-slot b { font: var(--_sc-dw) calc(1.12em / var(--_sc-wide))/1.15 var(--_sc-display); letter-spacing: var(--_sc-track); text-transform: var(--_sc-case) }
+.sc-slot span { font: 400 .64em/1.25 var(--_sc-text); color: var(--_sc-dim) }
+.sc-slot .sc-v { justify-self: start; margin-top: .3em; padding: .3em .65em; border-radius: 999px; background: color-mix(in srgb, var(--_sc-alt) 20%, var(--_sc-card)); color: inherit; font: 700 .62em/1.2 var(--_sc-text) }
+.sc-slot > .sc-i { position: absolute; right: .6em; bottom: .6em; width: 1.25em; height: 1.25em; padding: .26em; border-radius: 50%; background: var(--_sc-on-accent); color: var(--_sc-accent); stroke-width: 3 }
+.sc-booking .sc-grid { max-height: calc(var(--_sc-rows, 2) * 6.25em) }
+.sc-slot.sc-on { background: var(--_sc-accent); color: var(--_sc-on-accent); box-shadow: var(--_sc-pop) }
+.sc-slot.sc-on span { color: inherit }
+.sc-booking .sc-on .sc-v { background: var(--_sc-on-accent); color: var(--_sc-accent) }
+.sc-booking .sc-off b { text-decoration: line-through }
