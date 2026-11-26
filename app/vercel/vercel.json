@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "rewrites": [
+    { "source": "/", "destination": "/static/home.html" },
+    { "source": "/canvas", "destination": "/static/index.html" },
+    { "source": "/view", "destination": "/static/view.html" },
+    { "source": "/keys", "destination": "/static/keys.html" },
+    { "source": "/config", "destination": "/static/config.json" },
+    { "source": "/proto", "destination": "/api/proto" }
+  ],
+  "functions": {
+    "api/run.py": { "maxDuration": 300 },
+    "api/proto.py": { "maxDuration": 10 }
+  }
+}
