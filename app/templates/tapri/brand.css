@@ -1,0 +1,191 @@
+/* Tapri: every brand is a matchbox label. Flat hot colour, truck lettering, worn print.
+   Shared by the landing page and the brand kit. Palettes only swap the tokens below.
+   Reading text goes on paper, ink, p1 (in cream) or p3 (in ink): those pairs pass 4.5:1 on every palette, and kit_tapri.py checks them.
+   p2 carries headlines and objects only. --dim is ink 72% over paper, for quiet text on the phone. */
+:root {
+  --paper: #f5e6c4; --ink: #1c1410; --p1: #c5231a; --p2: #0e7a78; --p3: #f5b81c; --lt: #ffdd55; --dim: #594f42;
+  --leaf: #2e7d3a; --chai: #b5651d; --roti: #e7b66b;
+  --n1: "Sindoor red"; --n2: "Peacock teal"; --n3: "Haldi yellow"; --n4: "Kagaz cream"; --n5: "Kajal black";
+  --h1: "#C5231A"; --h2: "#0E7A78"; --h3: "#F5B81C"; --h4: "#F5E6C4"; --h5: "#1C1410";
+  --f-display: "Bowlby One", "Modak", Impact, "Arial Black", sans-serif;
+  --f-hindi: "Modak", "Bowlby One", sans-serif;
+  --f-label: "Teko", "Arial Narrow", "Segoe UI", sans-serif;
+  --f-body: "Mukta", "Hind", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "DM Mono", ui-monospace, Consolas, monospace;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  /* Corners. A corner nested inside another is the outer radius minus the space between them, never a new number. */
+  --r-1: 4px; --r-2: 8px; --r-3: 12px; --bw: 3px;
+}
+[data-palette="kadak"] {
+  --paper: #f5e3b8; --ink: #15113a; --p1: #2b2890; --p2: #e5451f; --p3: #f7b52a; --lt: #ffd95e; --dim: #544c5d; --leaf: #1f8a70;
+  --n1: "Neel indigo"; --n2: "Tandoor orange"; --n3: "Haldi yellow"; --n4: "Kagaz cream"; --n5: "Raat ink";
+  --h1: "#2B2890"; --h2: "#E5451F"; --h3: "#F7B52A"; --h4: "#F5E3B8"; --h5: "#15113A";
+}
+[data-palette="dhaba"] {
+  --paper: #f4e7c6; --ink: #13241a; --p1: #1e5c38; --p2: #e9731c; --p3: #f6c533; --lt: #ffe27a; --dim: #525b4a; --leaf: #3c8f4f;
+  --n1: "Bottle green"; --n2: "Narangi orange"; --n3: "Haldi yellow"; --n4: "Kagaz cream"; --n5: "Tawa black";
+  --h1: "#1E5C38"; --h2: "#E9731C"; --h3: "#F6C533"; --h4: "#F4E7C6"; --h5: "#13241A";
+}
+[data-palette="gulabi"] {
+  --paper: #fbe9d0; --ink: #2a1338; --p1: #c32a6a; --p2: #169c93; --p3: #f9c12f; --lt: #ffe070; --dim: #654f63; --leaf: #1f8a70;
+  --n1: "Rani pink"; --n2: "Mor teal"; --n3: "Haldi yellow"; --n4: "Kagaz cream"; --n5: "Jamun ink";
+  --h1: "#C32A6A"; --h2: "#169C93"; --h3: "#F9C12F"; --h4: "#FBE9D0"; --h5: "#2A1338";
+}
+
+*, *::before, *::after { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 16px/24px var(--f-body); -webkit-font-smoothing: antialiased }
+img, svg { display: block; max-width: 100% }
+a { color: inherit }
+:focus-visible { outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px }
+
+/* ---- text styles (sizes sit on the Tailwind scale) ---- */
+.heading-1 { font: 400 60px/60px var(--f-display) }
+.heading-2 { font: 400 48px/48px var(--f-display) }
+.heading-3 { font: 400 36px/40px var(--f-display) }
+.heading-5 { font: 400 24px/32px var(--f-display) }
+.title-1 { font: 600 30px/36px var(--f-label); text-transform: uppercase; letter-spacing: .02em }
+.title-2 { font: 600 24px/32px var(--f-label); text-transform: uppercase; letter-spacing: .03em }
+.title-3 { font: 600 20px/28px var(--f-label); text-transform: uppercase; letter-spacing: .05em }
+.body-1 { font: 600 20px/28px var(--f-body) }
+.body-2 { font: 500 18px/28px var(--f-body) }
+.body-3 { font: 400 16px/24px var(--f-body) }
+.body-5 { font: 500 14px/20px var(--f-body) }
+.caption-1 { font: 500 12px/16px var(--f-mono); text-transform: uppercase; letter-spacing: .08em }
+h1, h2, h3, p, figure, blockquote, dl, dd, ul { margin: 0 }
+h1, h2, h3 { text-wrap: balance }
+p, li, dd, blockquote { text-wrap: pretty }
+.hi { font-family: var(--f-hindi) }
+
+/* ---- truck lettering: outline, block shadow in two colours, two-tone fill ---- */
+/* The element itself is the fat outline and the block shadow; ::after lays the two-tone fill on top. */
+.tl { position: relative; display: inline-block; font-family: var(--f-display); font-weight: 400; line-height: 1.06; text-transform: uppercase; padding: .08em .22em .22em .1em; margin: -.08em -.22em -.22em -.1em;
+  color: var(--tl-edge, var(--ink)); -webkit-text-stroke: .11em var(--tl-edge, var(--ink));
+  text-shadow: .02em .02em 0 var(--tl-edge, var(--ink)), .04em .04em 0 var(--tl-edge, var(--ink)), .06em .06em 0 var(--tl-edge, var(--ink)), .08em .08em 0 var(--tl-edge, var(--ink)),
+    .1em .1em 0 var(--tl-s2, var(--p2)), .12em .12em 0 var(--tl-s2, var(--p2)), .14em .14em 0 var(--tl-s2, var(--p2)), .16em .16em 0 var(--tl-s2, var(--p2)) }
+.tl::after { content: attr(data-t); content: attr(data-t) / ""; position: absolute; inset: 0; padding: inherit; color: transparent; -webkit-text-stroke: 0; text-shadow: none;
+  background-image: linear-gradient(var(--tl-hi, var(--lt)) 0 50%, var(--tl-lo, var(--p3)) 50%); background-size: 100% 1.06em; background-origin: content-box; -webkit-background-clip: text; background-clip: text }
+.tl.red { --tl-hi: color-mix(in srgb, var(--p1) 78%, #fff); --tl-lo: var(--p1); --tl-s2: var(--p3) }
+.tl.cream { --tl-hi: #fff; --tl-lo: var(--paper) }
+
+/* ---- print devices ---- */
+.rays { background-color: var(--field, var(--p1)); background-image: repeating-conic-gradient(from -3.75deg at var(--rx, 50%) var(--ry, 58%), #0000 0 7.5deg, rgb(0 0 0 / .13) 7.5deg 15deg) }
+.dots { background-image: radial-gradient(rgb(0 0 0 / .14) 1.1px, #0000 1.5px); background-size: 7px 7px }
+.grain { position: relative; isolation: isolate }
+.grain::after { content: ""; position: absolute; inset: 0; z-index: 9; pointer-events: none; border-radius: inherit; mix-blend-mode: multiply; opacity: .3;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .2  0 0 0 0 .12  0 0 0 0 .05  0 0 0 .6 -.14'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") }
+.worn::before { content: ""; position: absolute; inset: 0; z-index: 8; pointer-events: none; border-radius: inherit; opacity: .3;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='520'%3E%3Cfilter id='s'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.42' numOctaves='3' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 .96  0 0 0 0 .86  0 0 0 16 -10.8'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23s)'/%3E%3C/svg%3E") }
+/* postage stamp edge: half circles punched out of all four sides */
+.stamp { --h: 7px;
+  -webkit-mask: radial-gradient(circle at 50% 0, #000 calc(var(--h) * .62), #0000 calc(var(--h) * .66)) top / calc(var(--h) * 2) var(--h) round no-repeat,
+    radial-gradient(circle at 50% 100%, #000 calc(var(--h) * .62), #0000 calc(var(--h) * .66)) bottom / calc(var(--h) * 2) var(--h) round no-repeat,
+    radial-gradient(circle at 0 50%, #000 calc(var(--h) * .62), #0000 calc(var(--h) * .66)) left / var(--h) calc(var(--h) * 2) no-repeat round,
+    radial-gradient(circle at 100% 50%, #000 calc(var(--h) * .62), #0000 calc(var(--h) * .66)) right / var(--h) calc(var(--h) * 2) no-repeat round,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude }
+/* awning: a row of scallops hanging off the bottom edge */
+.awning { position: relative }
+.awning::after { content: ""; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 16px; z-index: 2; background: radial-gradient(circle at 50% 0, var(--field, var(--p1)) 15.5px, #0000 16px) top / 32px 16px round no-repeat }
+.ribbon { display: inline-block; padding: 4px 24px; background: var(--rb, var(--p3)); color: var(--rc, var(--ink)); font: 600 20px/28px var(--f-label); text-transform: uppercase; letter-spacing: .08em; white-space: nowrap;
+  clip-path: polygon(0 0, 100% 0, calc(100% - 12px) 50%, 100% 100%, 0 100%, 12px 50%) }
+.plaque { display: inline-flex; align-items: center; gap: 8px; padding: 4px 16px; border-radius: 999px; background: var(--ink); color: var(--p3); font: 600 18px/28px var(--f-label); text-transform: uppercase; letter-spacing: .08em; white-space: nowrap }
+.plaque::before, .plaque::after { content: ""; width: 7px; height: 7px; background: currentColor; transform: rotate(45deg) }
+.burst { display: grid; place-content: center; text-align: center; aspect-ratio: 1; background: var(--bc, var(--p3)); color: var(--ink);
+  clip-path: polygon(50% 0, 60.6% 10.4%, 75% 6.7%, 79% 21%, 93.3% 25%, 89.6% 39.4%, 100% 50%, 89.6% 60.6%, 93.3% 75%, 79% 79%, 75% 93.3%, 60.6% 89.6%, 50% 100%, 39.4% 89.6%, 25% 93.3%, 21% 79%, 6.7% 75%, 10.4% 60.6%, 0 50%, 10.4% 39.4%, 6.7% 25%, 21% 21%, 25% 6.7%, 39.4% 10.4%) }
+.sticker { filter: drop-shadow(3px 0 0 #fff) drop-shadow(-3px 0 0 #fff) drop-shadow(0 3px 0 #fff) drop-shadow(0 -3px 0 #fff) drop-shadow(4px 5px 0 rgb(0 0 0 / .28)) }
+
+/* ---- emblem colours (the sprite is inlined into each page) ---- */
+.e-st { stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round }
+.e-ln { fill: none; stroke: var(--ink); stroke-width: 3.5; stroke-linejoin: round; stroke-linecap: round }
+.e-fine { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; opacity: .45 }
+.e-ink { fill: var(--ink) } .e-paper { fill: #fff8e7 } .e-p1 { fill: var(--p1) } .e-p2 { fill: var(--p2) } .e-p3 { fill: var(--p3) }
+.e-leaf { fill: var(--leaf) } .e-chai { fill: var(--chai) } .e-roti { fill: var(--roti) } .e-foam { fill: #f3d9a4 }
+
+/* ---- the logo: a matchbox label ---- */
+.label { position: relative; width: var(--lw, 340px); padding: 10px; background: var(--paper); border: var(--bw) solid var(--ink); border-radius: var(--r-3); container-type: inline-size }
+.label-in { position: relative; display: grid; justify-items: center; gap: 4cqw; padding: 7cqw 5cqw 6cqw; border-radius: max(0px, calc(var(--r-3) - var(--bw) - 10px)); --field: var(--p1); box-shadow: inset 0 0 0 3px var(--ink), inset 0 0 0 8px var(--p3), inset 0 0 0 10px var(--ink); text-align: center }
+.label-in .ribbon { font-size: 8cqw; line-height: 1.5; padding: 0 8cqw; margin-top: 1cqw }
+.label-in .tl { font-size: var(--ls, 17cqw); max-width: 100% }
+.label-in .plaque { font-size: 4.6cqw; line-height: 1.6; padding: 0 4cqw; white-space: normal; text-wrap: balance }
+.badge { display: grid; place-items: center; width: 46cqw; aspect-ratio: 1; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 3px var(--ink), 0 0 0 9px var(--p3), 0 0 0 12px var(--ink) }
+.badge svg { width: 82%; height: 82% }
+.label-c { position: absolute; width: 9cqw; height: 9cqw }
+.label-c.a { left: 5cqw; top: 5cqw } .label-c.b { right: 5cqw; top: 5cqw } .label-c.c { left: 5cqw; bottom: 5cqw } .label-c.d { right: 5cqw; bottom: 5cqw }
+/* app icon and horizontal lockup */
+.icon { display: grid; place-items: center; width: var(--is, 120px); aspect-ratio: 1; border-radius: calc(var(--is, 120px) * .23); --field: var(--p1); --ry: 50%; box-shadow: inset 0 0 0 calc(var(--is, 120px) * .03) var(--ink) }
+.icon svg { width: 68%; height: 68%; filter: drop-shadow(0 0 0 var(--ink)) }
+.lockup { display: inline-flex; align-items: center; gap: 16px }
+.lockup .tl { font-size: var(--ls, 44px) }
+
+/* ---- buttons: the face slides on its block shadow ---- */
+.btn { display: inline-block; border-radius: var(--r-2); background: var(--ink); text-decoration: none; border: 0; padding: 0; cursor: pointer; font: inherit }
+.btn > span { display: block; padding: 8px 12px; border: 2px solid var(--ink); border-radius: var(--r-2); background: var(--bb, var(--p3)); color: var(--ink); font: 600 20px/28px var(--f-label); text-transform: uppercase; letter-spacing: .06em; white-space: nowrap; transform: translate(-4px, -4px); transition: transform .3s var(--ease) }
+.btn:hover > span, .btn:focus-visible > span { transform: translate(-6px, -6px) }
+.btn:active > span { transform: translate(-1px, -1px) }
+.btn.sm > span { padding: 4px 12px; font-size: 16px; line-height: 24px; transform: translate(-3px, -3px) }
+
+/* ---- cards ---- */
+.card { position: relative; background: var(--cb, #fff8e7); border: var(--bw) solid var(--ink); border-radius: var(--r-3) }
+.card.lift { box-shadow: 6px 6px 0 var(--ink) }
+.tag { display: inline-block; padding: 2px 8px; border-radius: var(--r-1); background: var(--ink); color: var(--paper); font: 500 12px/16px var(--f-mono); text-transform: uppercase; letter-spacing: .08em }
+.tag.warn { background: var(--p3); color: var(--ink) }
+
+/* ---- the product's phone (screens.py draws it; DESIGN.md, "The product screen") ----
+   Every --sc-* is one of this palette's tokens, so the phone follows data-palette by itself. kit_tapri.py checks the first palette
+   against screens.THEMES["tapri"] and every palette's text pairs. 16.67px makes the phone 300px wide. */
+.sc { --sc-fs: 16.67px; --sc-r: 2.4em; --sc-frame: var(--ink); --sc-frame-shadow: .6em .6em 0 rgb(0 0 0 / .25);
+  --sc-bg: var(--paper); --sc-ink: var(--ink); --sc-dim: var(--dim); --sc-card: #fff8e7; --sc-line: var(--ink); --sc-bw: .19em;
+  --sc-accent: var(--p3); --sc-on-accent: var(--ink); --sc-alt: var(--p2);
+  --sc-hero: var(--p1); --sc-on-hero: var(--paper); --sc-num: var(--lt); --sc-num-shadow: .06em .07em 0 var(--ink);
+  --sc-tab: var(--ink); --sc-on-tab: var(--paper); --sc-pop: .2em .2em 0 var(--ink); --sc-pill: .5em;
+  --sc-display: var(--f-display); --sc-display-weight: 400; --sc-display-width: 1.3; --sc-track: 0em; --sc-case: uppercase;
+  --sc-text: var(--f-body); --sc-label: var(--f-label); --sc-label-scale: 1.4 }
+
+/* ---- receipt and rubber stamps ---- */
+.receipt { width: 300px; padding: 24px 20px 32px; background: #fffaf0; color: #221a14; font: 400 12px/20px var(--f-mono); --h: 6px }
+.receipt h3 { font: 400 30px/36px var(--f-display); text-transform: uppercase; text-align: center }
+.receipt hr { border: 0; border-top: 2px dashed #221a14; margin: 12px 0 }
+.receipt dl { display: grid; grid-template-columns: 1fr auto; gap: 0 12px }
+.receipt dd { text-align: right }
+.receipt .tot { font-weight: 500; font-size: 14px }
+.barcode { height: 48px; margin-top: 16px; background: repeating-linear-gradient(90deg, #221a14 0 2px, #0000 2px 4px, #221a14 4px 5px, #0000 5px 9px, #221a14 9px 12px, #0000 12px 14px) }
+.rubber { display: inline-block; padding: 0 12px; border: 4px solid currentColor; border-radius: var(--r-2); font: 400 30px/40px var(--f-display); text-transform: uppercase; letter-spacing: .04em; transform: rotate(-7deg); opacity: .88 }
+.rubber.in { color: var(--leaf) } .rubber.out { color: var(--p1); transform: rotate(5deg) }
+
+/* ---- stickers: a kiss-cut shape with a dotted inner line ---- */
+.stk { position: relative; display: inline-grid; place-content: center; text-align: center; padding: 16px 28px; background: var(--sb, var(--p3)); color: var(--sc, var(--ink)); border: var(--bw) solid var(--ink); border-radius: var(--r-3); font: 600 30px/30px var(--f-label); text-transform: uppercase; letter-spacing: .04em }
+.stk::before { content: ""; position: absolute; inset: 5px; border: 2px dotted currentColor; border-radius: max(0px, calc(var(--r-3) - var(--bw) - 5px)); opacity: .75 }
+.stk.pill, .stk.pill::before { border-radius: 999px }
+.stk.notch { border-radius: 0; clip-path: polygon(14px 0, calc(100% - 14px) 0, 100% 14px, 100% calc(100% - 14px), calc(100% - 14px) 100%, 14px 100%, 0 calc(100% - 14px), 0 14px) }
+.stk.notch::before { border-radius: 0 }
+.stk .tl { font-size: 36px }
+
+/* ---- launch posts: Instagram post and story, WhatsApp forward (on the board and on the posts page) ---- */
+.launch { display: grid; grid-template-columns: 420px 270px 1fr; gap: 32px; align-items: start }
+.igp { position: relative; display: grid; justify-items: center; align-content: center; gap: 12px; width: 420px; height: 420px; padding: 24px; border: 10px solid var(--paper); outline: 3px solid var(--ink); outline-offset: -3px; --field: var(--p2); --ry: 62%; text-align: center; container-type: inline-size }
+.igp .tl { font-size: 36px }
+.igp .badge { width: 88px }
+.igp .plaque { font-size: 16px; line-height: 24px }
+.cap { margin-top: 16px; font: 400 14px/20px var(--f-body); color: rgb(245 230 196 / .85) }
+.cap b { color: var(--paper) }
+.story { position: relative; display: grid; justify-items: center; align-content: space-between; width: 270px; height: 480px; padding: 28px 20px; border-radius: var(--r-3); overflow: hidden; --field: var(--p1); --ry: 46%; text-align: center; color: var(--paper); container-type: inline-size }
+.story .lockup { --ls: 26px; gap: 8px }
+.story .tl { font-size: 46px }
+.story .burst { width: 152px; padding: 26px; transform: rotate(-10deg); font: 600 15px/16px var(--f-label); text-transform: uppercase }
+.wa { border-radius: var(--r-3); overflow: hidden; background: #0b141a; color: #e9edef; font: 400 14px/20px var(--f-body) }
+.wa header { padding: 12px 16px; background: #1f2c34 }
+.wa header b { display: block; font-weight: 600 }
+.wa header small { color: #8696a0 }
+.wa-b { display: grid; justify-items: end; gap: 8px; padding: 20px 16px }
+.wa-m { max-width: 320px; padding: 6px; border-radius: var(--r-3) var(--r-1) var(--r-3) var(--r-3); background: #005c4b }
+.wa-m p { padding: 6px 8px 2px }
+.wa-m time { display: block; text-align: right; padding: 0 8px 4px; font-size: 11px; color: #a7c4bd }
+.wa-l { display: grid; grid-template-columns: 84px 1fr; border-radius: calc(var(--r-3) - 6px); overflow: hidden; background: #024a3d }
+.wa-l .icon { --is: 84px; border-radius: 0; box-shadow: none }
+.wa-l div { padding: 8px 12px }
+.wa-l b { display: block; font-weight: 600 }
+.wa-l small { color: #a7c4bd }
+
+/* Stillness: the visitor asked for less motion, or the page was opened with ?reduce (the head script sets .rm). */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+.rm *, .rm *::before, .rm *::after { animation: none !important; transition: none !important }

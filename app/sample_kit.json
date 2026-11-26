@@ -1,0 +1,154 @@
+{
+ "name": "Thaali",
+ "tagline": "Skip the line, not the meal.",
+ "idea": "A queue board for the mess: see the crowd, book a slot, walk straight in.",
+ "voice": [
+  "Direct",
+  "Punctual",
+  "Friendly"
+ ],
+ "problem": "The mess queue eats half our lunch break.",
+ "hero": "Lunch break, not lunch line.",
+ "sub": "Dekho mess kitna full hai, slot book karo, seedha khao.",
+ "cta": "Join the waitlist",
+ "stats": [
+  {
+   "num": "18 min",
+   "label": "average wait in the mess line today"
+  },
+  {
+   "num": "5 min",
+   "label": "target wait within four weeks"
+  }
+ ],
+ "features": [
+  {
+   "title": "Live crowd meter",
+   "line": "Tap-in count, no cameras"
+  },
+  {
+   "title": "Book a 10-min slot",
+   "line": "Mess staff see every booking live"
+  },
+  {
+   "title": "Quiet-time pings",
+   "line": "We tell you when it empties"
+  }
+ ],
+ "quotes": [
+  {
+   "quote": "If I knew it was empty at 1:20 I'd just go then.",
+   "who": "3rd yr, ECE"
+  },
+  {
+   "quote": "I skip lunch twice a week because the line reaches the stairs.",
+   "who": "2nd yr, CSE"
+  },
+  {
+   "quote": "Booking a slot is fine. Standing for 20 minutes isn't.",
+   "who": "1st yr, BBA"
+  }
+ ],
+ "price": "₹29",
+ "price_period": "per month",
+ "paid_includes": "Unlimited slots and quiet-time pings",
+ "free_tier": "Live crowd meter and 2 slots a week",
+ "price_note": "₹29 is less than two canteen samosas.",
+ "faq": [
+  {
+   "q": "Does it need cameras in the mess?",
+   "a": "No. The crowd meter counts ID taps at the door, nothing else."
+  },
+  {
+   "q": "What if I miss my slot?",
+   "a": "It goes back in the pool after five minutes. No penalty, just book the next one."
+  },
+  {
+   "q": "Is it only for hostellers?",
+   "a": "It starts with the hostel messes. Day scholars can use the crowd meter for the canteens next."
+  }
+ ],
+ "instagram": "POV: you walk into the mess and there's no line. Dekho kitni bheed hai, slot book karo, seedha khao. Live for Galgotias hostels. Link in bio.",
+ "whatsapp": "Bhai, ab mess ka rush pehle hi dikh jaata hai. Slot book kar aur line skip kar.",
+ "judges": [
+  {
+   "verdict": "IN",
+   "line": "Students will open this every single day."
+  },
+  {
+   "verdict": "OUT",
+   "line": "Slots fail if mess staff ignore them."
+  },
+  {
+   "verdict": "IN",
+   "line": "I'm in if you fix that."
+  }
+ ],
+ "fix": {
+  "field": "feature_2",
+  "before": "Walk in, eat, walk out",
+  "after": "Mess staff see every booking live"
+ },
+ "receipt": {
+  "time": "00:52",
+  "agents": 10,
+  "calls": 4,
+  "tokens": "20.4k",
+  "cost": "₹7.11",
+  "log": [
+   "13:05:02 kurian     posted the problem",
+   "13:05:09 cofounder  pinned Brief",
+   "13:05:21 research   searched the web x2",
+   "13:05:24 voice      pinned Voices",
+   "13:05:40 designer   pinned Brand",
+   "13:05:49 kurian     picked Signal",
+   "13:05:54 shark      2 in, 1 out, 1 fix"
+  ]
+ },
+ "screen": {
+  "kind": "booking",
+  "place": "Hostel mess",
+  "title": "Lunch slots",
+  "stat": "1:20",
+  "stat_label": "next slot with no line",
+  "stat_pct": "35",
+  "chips": [
+   "Lunch",
+   "Dinner",
+   "Quiet"
+  ],
+  "tabs": [
+   "Slots",
+   "Crowd",
+   "Me"
+  ],
+  "action": "Book 1:20 pm",
+  "ping": "Mess is half empty. Walk in now.",
+  "items": [
+   {
+    "name": "1:00 pm",
+    "meta": "Mess A, peak rush",
+    "value": "Full",
+    "state": "off"
+   },
+   {
+    "name": "1:10 pm",
+    "meta": "Mess A, long line",
+    "value": "4 left",
+    "state": ""
+   },
+   {
+    "name": "1:20 pm",
+    "meta": "Mess A, no line",
+    "value": "22 left",
+    "state": "on"
+   },
+   {
+    "name": "1:30 pm",
+    "meta": "Mess B, quiet",
+    "value": "40 left",
+    "state": ""
+   }
+  ]
+ }
+}

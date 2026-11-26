@@ -1,0 +1,484 @@
+/* Signal: the startup as a transit station.
+   Black signs, white station plates with a black top stripe, one loud colour, coloured line bullets, arrows.
+   The three features are lines 1, 2, 3. Pricing is tickets and a pass. The waitlist is the exit.
+   Palette tokens (--pri, --on-pri, --lit, --l1..--l3) are set on <html> by kit_signal.py. The design rules are in ../DESIGN.md. */
+@property --R { syntax: "<length>"; inherits: true; initial-value: 0px }  /* the radius of the rounded box an element sits in */
+* { box-sizing: border-box }
+html {
+  --ink: #141414; --paper: #f1f0ec; --wall: #c9c8c3; --tile: #ffffff; --mute: #696863; --rule: #dad9d3; --in: #0a8f4f; --out: #e02d24;
+  --sans: "Inter Tight", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --poster: "Anton", Impact, "Arial Narrow", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Consolas, monospace;
+  /* Corners. In em, so a piece drawn small keeps its proportions. A corner inside another corner is the outer
+     radius minus the padding between them; nothing in this file sets a radius any other way. */
+  --r-1: .45em; --r-2: .9em; --r-3: 1.6em;
+  /* The only two shadows: things lying flat, and things lifted off the page. */
+  --sh-1: 0 .5em 1.2em rgb(0 0 0 / .16); --sh-2: 0 1.4em 3em rgb(0 0 0 / .26);
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  scroll-behavior: smooth; scroll-padding-top: 20px;
+}
+html, body { overflow-x: clip }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.45 var(--sans); -webkit-font-smoothing: antialiased }
+a { color: inherit }
+svg { display: block }
+h1, h2, h3, p, figure, blockquote { margin: 0 }
+:focus-visible { outline: 3px solid var(--focus, var(--ink)); outline-offset: 3px }
+
+/* ---------- parts shared by every piece ---------- */
+.bul { display: inline-grid; place-items: center; flex: none; width: 1.72em; height: 1.72em; border-radius: 50%; background: var(--c, var(--ink)); color: var(--k, #fff); font: 700 1em/1 var(--sans); letter-spacing: 0 }
+.buls { display: inline-flex; gap: .22em }
+.wm { font-weight: 800; letter-spacing: -.045em; line-height: .9 }
+.lock { display: inline-flex; align-items: center; gap: .3em; font-weight: 800; letter-spacing: -.045em; line-height: 1; white-space: nowrap }
+.lock svg { width: 1.08em; height: 1.08em; flex: none }
+.cap { font: 600 .72em/1.2 var(--sans); letter-spacing: .09em; text-transform: uppercase }
+.pill { display: inline-flex; align-items: center; gap: .5em; padding: .42em .8em; border: 1.5px solid currentColor; border-radius: 999px; font: 600 .72em/1 var(--sans); letter-spacing: .07em; text-transform: uppercase; white-space: nowrap }
+.go { display: inline-grid; place-items: center; flex: none; width: 2.4em; height: 2.4em; border-radius: 50%; background: var(--ink); color: #fff }
+.go svg { width: 42%; height: 42%; transition: transform .35s var(--ease) }
+.btn { display: inline-flex; align-items: center; gap: .8em; padding: .45em .45em .45em 1.25em; border: 0; border-radius: 999px; background: var(--ink); color: #fff; font: 700 1em/1 var(--sans); text-decoration: none; cursor: pointer; transition: transform .3s var(--ease) }
+.btn:hover, .btn:focus-visible { transform: translateY(-2px) }
+.btn:active { transform: scale(.97) }
+.btn .go { background: var(--pri); color: var(--on-pri) }
+.btn:hover .go svg, .btn:focus-visible .go svg, summary:hover .go svg { transform: translate(9%, -9%) }
+.chev { font: 600 1em/1 var(--mono); letter-spacing: .02em; white-space: nowrap }
+.plate { display: grid; gap: .5em; align-content: start; padding: .75em .95em .9em; border-top: .62em solid var(--ink); border-radius: var(--r-2); background: var(--tile); color: var(--ink) }
+.plate > b { font-weight: 800; font-size: 2em; letter-spacing: -.045em; line-height: 1 }
+.sign { padding: 1em 1.1em; border-radius: var(--r-2); background: var(--ink); color: #fff }
+
+/* A piece drawn at any size: the outer box sets the shape; .in is the surface and sets 1em from the box width. */
+.art { container-type: inline-size; position: relative }
+.art > .in { position: absolute; inset: 0; overflow: hidden; font-size: calc(var(--u, 2.5) * 1cqw) }
+
+/* tickets and the pass. The ticket's two notches are really cut out, so it can lie on anything. */
+.tkt { position: relative; display: grid; gap: .45em; align-content: start; padding: 1.2em 1.3em 1.1em; border-radius: var(--r-2); background: var(--tile); color: var(--ink);
+  mask: radial-gradient(circle .75em at 0 var(--cut, 64%), #0000 97%, #000), radial-gradient(circle .75em at 100% var(--cut, 64%), #0000 97%, #000); mask-composite: intersect;
+  -webkit-mask: radial-gradient(circle .75em at 0 var(--cut, 64%), #0000 97%, #000), radial-gradient(circle .75em at 100% var(--cut, 64%), #0000 97%, #000); -webkit-mask-composite: source-in }
+.tkt .perf { position: absolute; left: 1.2em; right: 1.2em; top: var(--cut, 64%); border-top: 2px dashed #b4b3ad }
+.tkt .top { display: flex; align-items: center; gap: .5em }
+.tkt h3 { font-size: 1.7em; font-weight: 800; letter-spacing: -.04em; line-height: 1 }
+.tkt .amt { font-size: 3.4em; font-weight: 800; letter-spacing: -.05em; line-height: 1 }
+.tkt .amt small { font-size: .3em; font-weight: 600; letter-spacing: 0; color: var(--mute) }
+.tkt .stub { position: absolute; left: 1.3em; right: 1.3em; bottom: 1em; display: flex; justify-content: space-between; align-items: center; font-weight: 700 }
+.tkt.pro { background: var(--ink); color: #fff }
+.tkt.pro .amt small { color: #a9a8a2 }
+.tkt.pro .perf { border-color: #4a4a47 }
+.pass { aspect-ratio: 1.586 }
+.pass .in { --u: 4; border-radius: var(--r-2); background: var(--pri); color: var(--on-pri); box-shadow: var(--sh-2) }
+.pass svg { position: absolute; inset: 0; width: 100%; height: 100% }
+.pass .nm { position: absolute; left: 1.4em; top: 1.05em; font-size: 2.5em; font-weight: 800; letter-spacing: -.05em; line-height: 1 }
+.pass .kind { position: absolute; right: 1.5em; top: 1.5em }
+.pass .foot { position: absolute; left: 0; right: 0; bottom: 0; height: 4.1em; display: flex; align-items: center; justify-content: space-between; padding: 0 1.4em; background: var(--ink); color: var(--lit); font-weight: 700; font-size: .8em; white-space: nowrap }
+
+/* poster, posts, chat, stickers, pitch, receipt */
+.poster { aspect-ratio: 1 / 1.414; background: var(--paper); color: var(--ink); box-shadow: var(--sh-2) }
+.poster .bar { position: absolute; left: 0; right: 0; top: 0; height: 4.2em; display: flex; align-items: center; justify-content: space-between; padding: 0 1.6em; background: var(--ink); color: #fff }
+.poster .bar .buls { font-size: 1.2em }
+.poster h2 { position: absolute; z-index: 2; left: .19em; right: .19em; top: .62em; font: 400 var(--fs, 8.6em)/.93 var(--poster); letter-spacing: .005em; text-transform: uppercase; text-wrap: balance }
+.poster .disc { position: absolute; right: -3.2em; bottom: 8.4em; width: 20em; height: 20em; border-radius: 50%; background: var(--pri); color: var(--on-pri); display: grid; place-items: center }
+.poster .disc svg { width: 52%; height: 52% }
+.poster .sub { position: absolute; left: 1.6em; bottom: 11.4em; width: 14.5em; font-size: 1.3em; font-weight: 600; line-height: 1.3 }
+.poster .ft { position: absolute; left: 0; right: 0; bottom: 0; height: 9.4em; display: flex; align-items: center; gap: 1.2em; padding: 0 1.6em; background: var(--ink); color: #fff }
+.poster .ft .lock { font-size: 2.7em }
+.poster .ft .scan { margin-left: auto; text-align: right; display: grid; gap: .5em; color: var(--lit) }
+.poster .qr { flex: none; width: 6.6em; height: 6.6em; padding: .5em; border-radius: var(--r-1); background: #fff }
+.qr svg { width: 100%; height: 100% }
+.ig { aspect-ratio: 1; background: var(--ink); color: #fff }
+.ig .in { padding: 1.6em; display: flex; flex-direction: column; gap: 1.5em }
+.ig .plate { font-size: 1.05em; padding-bottom: 1.2em }
+.ig .plate > b { font-size: var(--fs, 4.3em); line-height: .95 }
+.ig .spell { font-size: var(--bs, 2.3em) }
+.ig .ft { margin-top: auto; display: flex; align-items: center; justify-content: space-between }
+.ig .ft .lock { font-size: 2em }
+.ig .ft .go { font-size: 1.75em; background: var(--pri); color: var(--on-pri) }
+.story { aspect-ratio: 9 / 16; background: var(--pri); color: var(--on-pri) }
+.story .in { --u: 4; padding: 2em 1.5em 1.5em; display: flex; flex-direction: column; gap: 1.4em }
+.story .disc { align-self: flex-end; width: 13em; height: 13em; margin: 0 -4.5em 0 0; border-radius: 50%; background: var(--ink); color: var(--pri); display: grid; place-items: center }
+.story .disc svg { width: 50%; height: 50% }
+.story h2 { font-size: 3.1em; font-weight: 800; letter-spacing: -.05em; line-height: .95; text-wrap: balance }
+.story .sign { margin-top: auto; display: grid; gap: .7em }
+.story .sign .lock { font-size: 1.9em }
+.story .sign .chev { color: var(--lit); font-size: .9em }
+.wa { aspect-ratio: 1 / 1.24; background: #ece5dd; color: #111b21; font-family: "Segoe UI", system-ui, sans-serif }
+.wa .in { --u: 3.2; display: flex; flex-direction: column }
+.wa .hd { display: flex; align-items: center; gap: .8em; padding: .9em 1em; background: #fff; border-bottom: 1px solid #d9d4cc }
+.wa .hd .buls { font-size: .9em }
+.wa .hd b { display: block; font-size: 1.15em; line-height: 1.2 }
+.wa .hd small { color: #667781; font-size: .85em }
+.wa .msgs { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: .7em; padding: 1em }
+.wa .m { --pad: .7em; --nudge: .25em; max-width: 86%; padding: .55em var(--pad) .45em; border-radius: var(--r-2); background: #fff; font-size: 1em; line-height: 1.35 }
+.wa .m b { display: block; font-size: .85em; color: #c2410c }
+.wa .m.me { align-self: flex-end; background: #d9fdd3 }
+.wa .m time { display: block; text-align: right; font-size: .72em; color: #667781 }
+.wa .link { display: grid; margin: -.1em calc(-1 * var(--nudge)) .5em; border-radius: calc(var(--r-2) - var(--pad) + var(--nudge)); overflow: hidden; background: #c9eec2 }
+.wa .link .img { display: flex; align-items: center; justify-content: space-between; padding: 1.1em 1em; background: var(--ink); color: #fff }
+.wa .link .img .lock { font-size: 1.7em }
+.wa .link .img .go { font-size: 1.1em; background: var(--pri); color: var(--on-pri) }
+.wa .link .tx { padding: .5em .7em .6em; font-size: .88em; line-height: 1.3 }
+.wa .link .tx b { display: block; color: inherit; font-size: 1.05em }
+.wa .link .tx span { color: #54656f }
+.stk { aspect-ratio: 1 / 1.05; background: var(--wall) }
+.stk .in { --u: 3 }
+.stk .s { position: absolute; filter: drop-shadow(var(--sh-1)); transform: rotate(var(--r, 0deg)) }
+.stk .die { --pad: .45em; padding: var(--pad); border-radius: var(--rad, calc(var(--r-2) + var(--pad))); background: #fff }
+.stk .die > * { display: block }
+.pitch { aspect-ratio: 16 / 10; color: var(--ink) }
+.pitch .in { --u: 1.32; display: flex; flex-direction: column; border-radius: var(--r-2); background: var(--tile) }
+.pitch .hd { display: flex; align-items: center; justify-content: space-between; padding: 1.2em 2em; background: var(--ink); color: #fff }
+.pitch .hd .lock { font-size: 2em }
+.pitch .cols { flex: 1; display: grid; grid-template-columns: 1.15fr 1.15fr .9fr 1.2fr }
+.pitch .col { --pad: 1.6em; display: flex; flex-direction: column; gap: .9em; padding: 1.7em var(--pad); border-right: 1.5px solid var(--rule) }
+.pitch .col:last-child { border: 0 }
+.pitch .col > .cap { color: var(--mute) }
+.pitch .big { margin-top: auto; font-size: 1.75em; font-weight: 800; letter-spacing: -.04em; line-height: 1.05 }
+.pitch .num { font-size: 4.4em; font-weight: 800; letter-spacing: -.06em; line-height: .9 }
+.pitch p { font-size: 1.1em; line-height: 1.35 }
+.pitch .ln { display: grid; grid-template-columns: auto 1fr; gap: .15em .7em; align-items: center; font-size: 1.15em; font-weight: 700; line-height: 1.2 }
+.pitch .ln small { grid-column: 2; font-weight: 500; color: var(--mute); font-size: .86em }
+.pitch .judge { display: grid; grid-template-columns: auto 1fr; gap: .7em; align-items: start; font-size: 1.05em; line-height: 1.3 }
+.pitch .judge .bul { width: 2.4em; height: 2.4em; font-size: .85em; font-weight: 800 }
+.pitch .fix { margin-top: auto; padding: .9em 1em; border-radius: max(0px, calc(var(--r-2) - var(--pad))); background: var(--pri); color: var(--on-pri); font-size: 1.05em; line-height: 1.3 }
+.pitch .fix s { opacity: .55 }
+.pitch .ft { display: flex; justify-content: space-between; padding: .9em 2em; border-top: 1.5px solid var(--rule); color: var(--mute) }
+.rcpt { aspect-ratio: 1 / 1.9; background: #fbfbf8; color: var(--ink); font-family: var(--mono); clip-path: polygon(0 0, 100% 0, 100% 97%, 95% 100%, 90% 97%, 85% 100%, 80% 97%, 75% 100%, 70% 97%, 65% 100%, 60% 97%, 55% 100%, 50% 97%, 45% 100%, 40% 97%, 35% 100%, 30% 97%, 25% 100%, 20% 97%, 15% 100%, 10% 97%, 5% 100%, 0 97%) }
+.rcpt .in { --u: 4.3; padding: 1.6em 1.4em; display: flex; flex-direction: column; gap: .8em }
+.rcpt .lock { font-family: var(--sans); font-size: 1.7em }
+.rcpt hr { width: 100%; margin: 0; border: 0; border-top: 2px dashed #b4b3ad }
+.rcpt dl { margin: 0; display: grid; grid-template-columns: 1fr auto; gap: .45em 1em }
+.rcpt dt { color: var(--mute) }
+.rcpt dd { margin: 0; font-weight: 600; text-align: right }
+.rcpt .tot { display: flex; justify-content: space-between; align-items: baseline; font-family: var(--sans); font-weight: 800 }
+.rcpt .tot b { font-size: 2.6em; letter-spacing: -.05em }
+.rcpt .log { display: grid; gap: .25em; font-size: .72em; color: var(--mute); line-height: 1.35 }
+.rcpt .code { margin-top: auto; height: 3.4em; background: repeating-linear-gradient(90deg, var(--ink) 0 .18em, transparent .18em .34em, var(--ink) .34em .7em, transparent .7em .86em, var(--ink) .86em .96em, transparent .96em 1.3em) }
+.map { background: var(--ink); overflow: hidden }
+.map svg { position: absolute; inset: 0; width: 100%; height: 100% }
+
+/* ---------- the brand board ---------- */
+.board { background: var(--wall) }
+.board .wrap { max-width: 1440px; margin: 0 auto; padding: 28px 32px 48px }
+.board .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; padding: 8px 4px 22px }
+.board .top .lock { font-size: 30px }
+.board .top .cap { display: flex; gap: 22px; font-size: 12px }
+.grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 96px; gap: 16px }
+.t { --R: var(--r-3); position: relative; grid-column: span var(--w, 3); grid-row: span var(--h, 3); display: grid; border-radius: var(--R); background: var(--tile); overflow: hidden; min-width: 0 }
+.t.k { background: var(--ink); color: #fff }
+.t.p { background: var(--pri); color: var(--on-pri) }
+.t.w { background: var(--paper) }
+.t.none { --R: 0px; background: none; overflow: visible }
+.t > .tag { position: absolute; left: 18px; top: 16px; z-index: 2; font-size: 11px; opacity: .62 }
+.t .mid { display: grid; place-items: center; padding: 22px }
+.t-logo .lock { font-size: clamp(54px, 7.4vw, 108px) }
+.t-icon svg { width: 62%; max-width: 150px; height: auto }
+.t-meta { align-content: space-between; padding: 22px 22px 20px; gap: 12px }
+.t-meta h1 { font-size: 30px; font-weight: 800; letter-spacing: -.04em; line-height: 1.02; margin-top: 22px; text-wrap: balance }
+.t-meta dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; font-size: 13px }
+.t-meta dt { color: var(--mute) }
+.t-meta dd { margin: 0; font-weight: 600 }
+.t-plate { --P: 22px; align-content: end; gap: 12px; padding: 54px var(--P) var(--P) }
+.t-plate .plate { font-size: 18px; border-radius: max(0px, calc(var(--R) - var(--P))); box-shadow: 0 0 0 1.5px var(--ink) }
+.t-plate .stops { display: grid; gap: 7px }
+.t-plate .ln { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: center; padding: 9px 12px 9px 9px; border-radius: 999px; background: var(--tile); font-weight: 700; font-size: 15.5px; letter-spacing: -.01em }
+.t-plate .ln small { color: var(--mute); font-weight: 500; font-size: 12.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 220px }
+.t-plate .dir { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 15px }
+.t-plate .dir .go { font-size: 12px }
+.t-pal { grid-template-columns: 2.1fr 1.5fr 1fr 1fr 1fr; padding: 0 }
+.t-pal .sw { display: flex; flex-direction: column; justify-content: flex-end; gap: 3px; padding: 16px 14px; background: var(--c); color: var(--k); font-size: 12px; line-height: 1.25; min-width: 0 }
+.t-pal .sw b { font-size: 14.5px; letter-spacing: -.01em }
+.t-pal .sw span { font-family: var(--mono); font-size: 11px; opacity: .75 }
+.t-type { align-content: space-between; padding: 54px 22px 20px }
+.t-type .aa { font-size: 150px; font-weight: 800; letter-spacing: -.06em; line-height: .8 }
+.t-type .fam { display: grid; gap: 10px; font-size: 13px; line-height: 1.5 }
+.t-type .fam b { font-size: 22px; letter-spacing: -.03em }
+.t-type .fam .an { font: 400 30px/1 var(--poster); text-transform: uppercase; color: var(--pri) }
+.t-type .abc { font-weight: 500; letter-spacing: .01em; color: #b9b8b2; overflow-wrap: anywhere }
+.t-phone .mid { padding: 34px 22px 26px }
+.t-phone { --sc-fs: 14.89px }  /* the phone (screens.css) is 18em wide: 268px, the width the tile was drawn for */
+.t-poster .mid { padding: 40px 30px 30px }
+.t-poster .poster { width: 100% }
+/* the fare card breaks out of its tile, over the edge and onto the poster's wall */
+.t-pass { grid-template-columns: 1.15fr 1fr; align-items: center; gap: 26px; padding: 30px 34px; overflow: visible; z-index: 1 }
+.t-pass .pass { width: 100%; rotate: -5deg; translate: -17% 0 }
+.t-pass .tx { display: grid; gap: 12px }
+.t-pass .tx b { font-size: 34px; letter-spacing: -.045em; line-height: 1 }
+.t-pass .tx p { font-size: 14.5px; color: #4b4a45; max-width: 26ch }
+.t-tkt { padding: 44px 18px 18px }
+.t-tkt .tkt { font-size: 13px }
+.t-ig .ig, .t-story .story, .t-wa .wa, .t-stk .stk, .t-map .map { position: absolute; inset: 0; width: 100%; height: 100%; aspect-ratio: auto }
+.t-voice { align-content: space-between; padding: 54px 26px 24px }
+.t-voice h2 { font-size: clamp(40px, 5.2vw, 76px); font-weight: 800; letter-spacing: -.055em; line-height: .92; text-wrap: balance }
+.t-voice .words { display: flex; flex-wrap: wrap; gap: 8px; font-size: 16px }
+.t-stat { align-content: space-between; padding: 52px 22px 20px }
+.t-stat .n { font-size: 74px; font-weight: 800; letter-spacing: -.06em; line-height: .86 }
+.t-stat .n.was { color: #b9b8b2; text-decoration: line-through 5px }
+.t-stat p { font-size: 13.5px; color: var(--mute); max-width: 24ch }
+.t-stat .to { display: flex; align-items: center; gap: 10px; font-size: 11px }
+.t-pitch .mid, .t-rcpt .mid { padding: 46px 28px 28px }
+.t-pitch .pitch { width: 100% }
+.t-pitch .pitch .in { box-shadow: var(--sh-2) }
+.t-rcpt .rcpt { width: min(100%, 250px); filter: drop-shadow(var(--sh-1)) }
+.row3 { display: flex; gap: 24px; align-items: center; justify-content: center; min-height: 100vh; padding: 24px }
+.row3 .ig { width: 380px }
+.row3 .story { width: 214px }
+.row3 .wa { width: 306px }
+.board .foot { display: flex; justify-content: space-between; gap: 20px; padding: 22px 4px 0; font-size: 12px }
+
+/* ---------- the landing page ---------- */
+.site { --pad: clamp(18px, 4vw, 40px); --focus: var(--ink) }
+.site .wrap { max-width: 1240px; margin: 0 auto; padding-inline: var(--pad) }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap }
+.skip { position: absolute; left: 12px; top: 0; z-index: 9; padding: 12px 16px; border-radius: var(--r-1); background: var(--ink); color: #fff; font-weight: 700; transform: translateY(-110%); transition: transform .25s var(--ease) }
+.skip:focus { transform: translateY(12px) }
+/* The colour fields. The bar above the hero takes the hero's field, so the field runs to the top of the page. */
+.lay-b .bar, .hero.b, .exit { background: var(--pri); color: var(--on-pri); --focus: var(--on-pri) }
+.lay-c .bar, .hero.c, .dep, .why, .site footer { background: var(--ink); color: #fff; --focus: #fff }
+.lay-c .bar .btn, .hero.c .btn { background: var(--pri); color: var(--on-pri) }
+.lay-c .bar .btn .go, .hero.c .btn .go { background: var(--ink); color: #fff }
+
+.site .nav { display: flex; align-items: center; gap: 28px; padding-block: 16px }
+.site .nav .lock { padding-block: 7px; font-size: 28px; text-decoration: none }
+.site .nav nav { display: flex; gap: 4px; margin-left: auto; font-weight: 600; font-size: 15px }
+.site .nav nav a { position: relative; padding: 12px 11px; text-decoration: none }
+.site .nav nav a::after { content: ""; position: absolute; left: 11px; right: 11px; bottom: 7px; height: 2px; background: currentColor; transform: scaleX(0); transform-origin: 0 50%; transition: transform .4s var(--ease) }
+.site .nav nav a:hover::after, .site .nav nav a:focus-visible::after { transform: scaleX(1) }
+.site .nav .btn { font-size: 14.5px }
+.site h2 { font-size: clamp(38px, 5.6vw, 76px); font-weight: 800; letter-spacing: -.055em; line-height: .95; text-wrap: balance }
+.site .sec { padding-block: clamp(46px, 7vw, 96px) }
+.site .hd { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: clamp(22px, 3vw, 40px) }
+.site .hd .pill { margin-bottom: 14px }
+.site .hd p { max-width: 34ch; color: #4b4a45; font-size: 17px }
+
+/* The hero. The type is the stage: the name or the headline set as wide as the page, with one object lying across
+   it: the startup's photo in A, the brand's own sign or ticket in B and C. Layers share grid cells and are placed in cqw, so nothing depends on the name's length. */
+.hero { position: relative; z-index: 2 }
+.hero > .wrap { container-type: inline-size; padding-top: clamp(6px, 1.4vw, 20px) }
+.hero .stage { display: grid }
+.big { width: 100%; height: auto; overflow: visible; fill: currentColor }
+.hero h1 { max-width: 16ch; font-size: clamp(26px, 3.1cqw, 40px); font-weight: 800; letter-spacing: -.04em; line-height: 1; text-wrap: balance }
+.hero .sub { max-width: 36ch; font-size: 17px; font-weight: 500; line-height: 1.4; color: #3d3c38 }
+.hero .quiet { display: grid; justify-items: start; align-content: start; gap: 14px }
+.hero .quiet .btn { margin-top: 6px; font-size: 17px }
+.hero .obj { position: relative; z-index: 2 }
+/* A, the platform: the name once, as wide as the page, on paper, and the startup's own photo in front of its foot.
+   The photo's box runs from the line a quarter of the way up the letters (--y) down to the platform edge, where the
+   black departures board begins. Any picture is fitted into it: one taller than the box stands on that edge, a wider
+   one lies along the foot of the name. Things seen from above lie at an angle; things that stand, stand straight. */
+.hero.a .stage { grid-template-columns: minmax(0, 1fr) 44cqw; grid-template-rows: calc(var(--h) * 1cqw) auto }
+.hero.a .word { grid-area: 1 / 1 / 2 / -1 }
+.hero.a .rows { display: none }
+.hero.a .obj { grid-area: 1 / 2 / 3 / 3; margin-top: calc(var(--y) * 1cqw); contain: size }  /* it fills the rows, never sizes them */
+.hero.a .cut { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 0; filter: drop-shadow(var(--sh-2)) }
+.hero.a .cut:not(.stands) { rotate: -7deg }
+.hero.a .quiet { grid-area: 2 / 1; padding: 4.6cqw 3cqw 5.6cqw 0 }
+/* B, the poster: the headline in stacked lines, each as wide as the page, with a round sign wedged into the
+   stack: in front of the first line, behind the second */
+.hero.b .wrap > .pill { margin-bottom: max(10px, 1.8cqw) }
+.hero.b .stage > * { grid-area: 1 / 1 }
+.hero.b h1 { display: grid; gap: 2.4cqw; width: calc(var(--fit, 1) * 100%); max-width: none }
+.hero.b .row { position: relative; z-index: 1 }
+.hero.b .row.front { z-index: 3 }
+.hero.b .obj { justify-self: end; align-self: start; width: 24cqw; margin: calc(var(--y) * 1cqw) 6cqw 0 0; rotate: 12deg; filter: drop-shadow(var(--sh-2)) }
+.hero.b .sub { color: inherit }
+.hero.b .quiet { grid-template-columns: minmax(0, auto) auto; align-items: center; justify-content: start; gap: 14px 34px; padding-block: 3.4cqw 5cqw }
+.hero.b .quiet .btn { margin: 0 }
+/* C, the board: the name on split flaps, one letter a flap, with a ticket lying on them */
+.hero.c .stage { --w: calc((100cqw - (var(--n) - 1) * 1cqw) / var(--n)); --fh: min(calc(var(--w) * 1.45), 34cqw);
+  grid-template-columns: minmax(0, 1fr) clamp(170px, 23cqw, 290px) 4cqw; grid-template-rows: auto var(--fh) auto }
+.hero.c .pill { grid-area: 1 / 1 / 2 / -1; justify-self: start; margin-bottom: max(10px, 1.8cqw) }
+.flaps { grid-area: 2 / 1 / 3 / -1; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); grid-auto-rows: var(--fh); gap: 1cqw }
+.flaps i { position: relative; display: grid; place-items: center; border-radius: var(--r-2); background: #252523; overflow: hidden }
+.flaps b { font: 400 min(calc(var(--w) * 1.2), calc(var(--fh) * .9))/1 var(--poster); text-transform: uppercase; color: var(--pri) }
+.flaps i::after { content: ""; position: absolute; left: 0; right: 0; top: calc(50% - .2cqw); height: .4cqw; background: var(--ink) }
+.hero.c .obj { grid-area: 2 / 2 / 4 / 3; align-self: start; margin: calc(var(--fh) * .66) 0 3cqw; rotate: 7deg; font-size: max(10.5px, 1.22cqw); filter: drop-shadow(var(--sh-2)) }
+.hero.c .obj .tkt { min-height: 20em; --cut: 66% }
+.hero.c .quiet { grid-area: 3 / 1 / 4 / 2; padding: 3.4cqw 3cqw 2cqw 0 }
+.hero.c .sub { color: #b9b8b2 }
+
+/* departures: the three lines as a board, each row a link to its stop */
+.dep { position: relative; z-index: 1 }
+.dep .wrap { padding-block: clamp(26px, 3.6vw, 48px) clamp(30px, 4.6vw, 60px) }
+.dep .r { position: relative; display: grid; grid-template-columns: auto auto minmax(20px, 1fr) auto auto; gap: 18px; align-items: center; padding: 16px 4px; border-top: 1.5px solid #3b3b38; text-decoration: none }
+.dep .r:last-child { border-bottom: 1.5px solid #3b3b38 }
+.dep .hdr { padding-block: 10px; border: 0; font: 600 11.5px/1 var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #8f8e88 }
+.dep .r .bul { font-size: 19px }
+.dep .r b { font: 700 clamp(19px, 2.3vw, 27px)/1.1 var(--sans); letter-spacing: -.03em }
+.dep .lead { align-self: end; margin-bottom: .45em; border-bottom: 2px dotted #4a4a47 }
+.dep .flap > span { display: inline-flex; gap: 2px; font: 600 14px/1 var(--mono) }
+.dep .flap i { display: grid; place-items: center; width: 1.3em; height: 1.75em; border-radius: calc(var(--r-1) / 2); background: #252523; color: var(--lit); font-style: normal }
+.dep .go { background: #2a2a28; font-size: 15px; transition: transform .4s var(--ease) }
+.dep a.r::before { content: ""; position: absolute; inset: 0 -12px; background: #fff; opacity: 0; transition: opacity .3s }
+.dep a.r:hover::before, .dep a.r:focus-visible::before { opacity: .06 }
+.dep a.r:hover .go, .dep a.r:focus-visible .go { transform: translateY(4px) }
+
+/* the lines: the one sideways moment. A row you swipe; on a desktop with JavaScript it is pinned and stepped. */
+.lines { padding-block: clamp(46px, 7vw, 96px) }
+.lines .hd .side { display: grid; gap: 16px; justify-items: end }
+.pager { display: flex; gap: 6px }
+.pager a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; text-decoration: none; font-size: 17px; transition: transform .35s var(--ease), opacity .35s }
+.js .pager a:not([aria-current]) { opacity: .38 }
+.pager a:hover, .pager a[aria-current] { transform: scale(1.14) }
+.rail { container-type: inline-size; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain; scrollbar-width: none }
+.rail::-webkit-scrollbar { display: none }
+.track { --edge: max(var(--pad), calc((100cqw - 1240px) / 2 + var(--pad))); --pw: min(74cqw, 880px); --gap: clamp(12px, 1.6cqw, 22px);
+  display: flex; gap: var(--gap); width: max-content; padding-inline: var(--edge) }
+.stop { --c: var(--ink); flex: none; width: var(--pw); min-height: clamp(280px, 30cqw, 400px); display: grid; grid-template-columns: auto minmax(0, 1fr); align-content: space-between; gap: clamp(22px, 3cqw, 44px) clamp(18px, 3cqw, 40px);
+  padding: clamp(20px, 3cqw, 38px); border-radius: var(--r-3); background: var(--tile); scroll-snap-align: start; scroll-snap-stop: always; scroll-margin: clamp(170px, 24vw, 300px) 0 0 var(--edge) }
+.stop .no .bul { font-size: clamp(50px, 8.4cqw, 104px) }
+.stop h3 { margin-top: 8px; font-size: clamp(30px, 4.6cqw, 62px); font-weight: 800; letter-spacing: -.05em; line-height: .96; text-wrap: balance }
+.stop p { margin-top: 12px; max-width: 30ch; font-size: 18px; color: var(--mute) }
+.stop .way { grid-column: 1 / -1; display: flex; align-items: center; gap: 14px }
+.stop .way i { position: relative; flex: 1; height: 14px; border-radius: 999px; background: var(--c) }
+.stop .way i::before, .stop .way i::after { content: ""; position: absolute; top: -6px; width: 26px; height: 26px; border-radius: 50%; background: var(--tile); border: 6px solid var(--ink) }
+.stop .way i::before { left: 9% }
+.stop .way i::after { right: 14% }
+/* three signs, not three cards: the black sign, the station plate, the loud panel */
+.stop:nth-child(1) { background: var(--ink); color: #fff }
+.stop:nth-child(1) p { color: #b9b8b2 }
+.stop:nth-child(1) .way i::before, .stop:nth-child(1) .way i::after { background: var(--ink); border-color: #fff }
+.stop:nth-child(2) { border-top: 22px solid var(--ink) }
+.stop:nth-child(3) { background: var(--pri); color: var(--on-pri) }
+.stop:nth-child(3) p { color: inherit }
+.stop:nth-child(3) .bul { --c: var(--ink) !important; --k: #fff !important }  /* the bullet's own colour is set inline */
+.stop:nth-child(3) .way i { background: var(--ink) }
+.stop:nth-child(3) .way i::before, .stop:nth-child(3) .way i::after { background: var(--pri) }
+.prog { display: none; height: 3px; margin-top: 26px; background: var(--rule) }
+.prog i { display: block; height: 100%; background: var(--ink); transform: scaleX(var(--p, 0)); transform-origin: 0 50% }
+@media (min-width: 900px) and (min-height: 680px) and (hover: hover) {
+  .js:not(.rm) .lines { height: 250vh; padding-block: 0 }
+  .js:not(.rm) .lines .pin { position: sticky; top: 0; height: 100vh; display: grid; grid-template-columns: minmax(0, 1fr); align-content: center }
+  .js:not(.rm) .lines .pin > .wrap { width: 100% }
+  .js:not(.rm) .stop { min-height: min(44vh, 34cqw) }
+  .js:not(.rm) .rail { overflow: clip }
+  .js:not(.rm) .track { transform: translateX(calc(-1 * min(var(--i, 0) * (var(--pw) + var(--gap)), 3 * var(--pw) + 2 * var(--gap) + 2 * var(--edge) - 100cqw))); transition: transform .9s var(--ease) }
+  .js:not(.rm) .prog { display: block }
+}
+
+/* why: the room's own words, set as big as they will go, with the interview notes pinned across the edge */
+.why .wrap { padding-top: clamp(46px, 7vw, 96px) }
+.why .say { margin-top: 20px; font-size: max(25px, calc(clamp(36px, 7.6vw, 112px) * var(--fs, 1))); letter-spacing: -.055em; line-height: .94 }
+.why .nums { display: flex; align-items: flex-end; gap: clamp(14px, 3vw, 44px); margin-top: clamp(28px, 4.4vw, 60px) }
+.why .nums .cap { color: #8f8e88 }
+.why .n { margin-top: 10px; font-size: clamp(46px, 7.4vw, 108px); font-weight: 800; letter-spacing: -.06em; line-height: .86; white-space: nowrap }
+.why .was .n { color: #77766f; text-decoration: line-through .06em }
+.why .goal .n { color: var(--pri) }
+.why .nums p { margin-top: 12px; max-width: 26ch; font-size: 14.5px; color: #b9b8b2 }
+.why .nums .go { margin-bottom: clamp(40px, 5vw, 70px); background: #2a2a28; font-size: clamp(14px, 1.8vw, 22px) }
+.notes { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: clamp(34px, 5vw, 70px) 0 calc(-1 * clamp(44px, 6vw, 84px)) }
+.notes figure { display: grid; align-content: space-between; gap: 22px; padding: 22px; border-radius: var(--r-2); background: var(--tile); color: var(--ink); box-shadow: var(--sh-1) }
+.notes figure:nth-child(1) { rotate: -2.5deg; translate: 10px 0 }
+.notes figure:nth-child(2) { rotate: 1.5deg; translate: 0 20px; z-index: 1 }
+.notes figure:nth-child(3) { rotate: -1deg; translate: -10px 6px }
+.notes blockquote { font-size: 19px; font-weight: 600; letter-spacing: -.02em; line-height: 1.25 }
+.notes figcaption { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--mute) }
+.why + .sec { padding-top: calc(clamp(44px, 6vw, 84px) + clamp(46px, 7vw, 96px)) }
+
+/* fares: two tickets and the pass, lying like objects, the pass out over the edge of its holder */
+.fares { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.15fr); gap: 14px; align-items: stretch }
+.fares .tkt { height: 100%; min-height: 330px; font-size: 16px; --cut: 68% }
+.fares > :nth-child(1) { rotate: -2deg }
+.fares > :nth-child(2) { z-index: 1; rotate: 1.5deg; translate: -20px 12px; filter: drop-shadow(var(--sh-1)) }
+.fares .hold { display: grid; place-items: center; padding: 30px; border-radius: var(--r-3); background: var(--wall) }
+.fares .hold .pass { width: 116%; rotate: -6deg; translate: -7% 9% }
+
+.faq { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: clamp(20px, 4vw, 60px); align-items: start }
+.faq > div:first-child { position: sticky; top: 28px }
+.faq details { border-top: 1.5px solid var(--ink) }
+.faq details:last-child { border-bottom: 1.5px solid var(--ink) }
+.faq summary { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 20px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; cursor: pointer; list-style: none }
+.faq summary::-webkit-details-marker { display: none }
+.faq summary .go { font-size: 13px; transition: transform .35s var(--ease) }
+.faq details[open] summary .go { transform: rotate(90deg) }
+.faq details p { margin-top: -8px; padding-bottom: 22px; max-width: 52ch; font-size: 17px; color: #4b4a45 }
+
+/* the exit: its sign hangs across the edge of the section before it */
+.exit { position: relative; margin-top: clamp(40px, 6vw, 80px) }
+.exit .sign { position: absolute; z-index: 1; right: max(var(--pad), calc((100% - 1240px) / 2 + var(--pad))); top: 0; display: flex; align-items: center; gap: 14px; font-weight: 700; translate: 0 -58%; rotate: -3deg; box-shadow: var(--sh-1) }
+.exit .sign .chev { color: var(--lit) }
+.exit .wrap { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 34px; align-items: end; padding-block: clamp(56px, 8vw, 110px) clamp(46px, 7vw, 96px) }
+.exit h2 { font: 400 clamp(64px, 11vw, 168px)/.88 var(--poster); letter-spacing: 0; text-transform: uppercase }
+.exit form { display: flex; gap: 8px; padding: 8px; border-radius: 999px; background: var(--tile); --focus: var(--ink) }
+.exit input { flex: 1; min-width: 0; padding: 0 18px; border: 0; border-radius: 999px; background: none; font: 17px var(--sans); color: var(--ink) }
+.exit .fine { margin-top: 14px; font-size: 13px }
+.site footer .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding-block: 26px; font-size: 13.5px; color: #b9b8b2 }
+.site footer .lock { font-size: 24px; color: #fff }
+.site footer small { flex-basis: 100%; font-size: 12px }
+
+/* ---------- motion ----------
+   One curve; only transform (and its parts: translate, rotate, scale), opacity and clip-path ever change.
+   A first frame is hidden only when it is about to be played in: .js without .rm. Thumbnails run no script and
+   reduced motion sets .rm, so both show the finished page. */
+.js:not(.rm) .rise { overflow: clip; overflow-clip-margin: 2cqw }
+.js:not(.rm) .rise > * { animation: rise 1s var(--ease) both; animation-delay: calc(var(--d, 0) * 1ms + 80ms) }
+.js:not(.rm) .hero .pill, .js:not(.rm) .hero .quiet > :not(.pill) { animation: up .8s var(--ease) .5s both }
+.js:not(.rm) .hero .obj { animation: land 1.1s var(--ease) .8s both }
+.js:not(.rm) .flaps i { animation: flip .7s var(--ease) both; animation-delay: calc(var(--k) * 70ms + 120ms) }
+.js:not(.rm) .hero.c .obj { animation-delay: 1.05s }
+/* the living detail: the board's status flaps turn over when the row arrives, and again under the pointer */
+.js:not(.rm) .dep [data-r]:not(.in) .flap i { opacity: 0 }
+.js:not(.rm) .dep .in .flap i { animation: flip .6s var(--ease) both; animation-delay: calc(var(--k) * 50ms + var(--row) * 170ms + 250ms) }
+.js:not(.rm) .dep a.r:hover .flap i, .js:not(.rm) .dep a.r:focus-visible .flap i { animation-name: flop; animation-delay: calc(var(--k) * 35ms) }
+.js:not(.rm) .faq details[open] p { animation: up .5s var(--ease) both }
+@keyframes rise { from { transform: translateY(106%) } }
+@keyframes up { from { opacity: 0; transform: translateY(16px) } }
+@keyframes land { from { opacity: 0; translate: 26% -52%; rotate: 20deg; scale: 1.14 } }
+@keyframes flip { from { opacity: 0; transform: perspective(600px) rotateX(-90deg) } 55% { opacity: 1; transform: perspective(600px) rotateX(16deg) } }
+@keyframes flop { from { transform: perspective(600px) rotateX(-90deg) } 55% { transform: perspective(600px) rotateX(16deg) } }
+/* things settle into place the first time they are seen: they start out of line and straighten */
+.js:not(.rm) [data-r] { transition: opacity .8s var(--ease), translate .9s var(--ease), rotate .9s var(--ease); transition-delay: calc(var(--k, 0) * 90ms) }
+.js:not(.rm) [data-r]:not(.in) { opacity: 0; translate: 0 34px }
+.js:not(.rm) [data-r="l"]:not(.in) { translate: -46px 0; rotate: -4deg }
+.js:not(.rm) [data-r="r"]:not(.in) { translate: 46px 0; rotate: 4deg }
+.js:not(.rm) [data-r="t"]:not(.in) { translate: 0 64px; rotate: 7deg }
+.rm, .rm .rail { scroll-behavior: auto }
+.rm *, .rm ::before, .rm ::after { transition: none !important }
+@media (prefers-reduced-motion: reduce) { html, .rail { scroll-behavior: auto } *, ::before, ::after { transition: none !important } }
+
+@media (max-width: 900px) {
+  .fares, .faq, .exit .wrap, .notes { grid-template-columns: minmax(0, 1fr) }
+  .site .nav nav { display: none }
+  .site .nav .btn { margin-left: auto }
+  .site .hd { flex-direction: column; align-items: flex-start }
+  .lines .hd .side { justify-items: start }
+  .track { --pw: 84cqw }
+  .stop { grid-template-columns: minmax(0, 1fr) }
+  .stop .way { flex-direction: column; align-items: stretch; gap: 20px }
+  .stop .way i { flex: none }
+  .notes figure + figure { margin-top: -12px }
+  .notes figure:nth-child(n) { translate: 0 }
+  .notes figure:nth-child(2) { margin-left: 22px }
+  .notes figure:nth-child(odd) { margin-right: 22px }
+  .fares > :nth-child(2) { translate: 10px -16px }
+  .fares .hold { margin-top: 6px }
+  .fares .hold .pass { width: 104%; translate: -3% 12% }
+  .faq > div:first-child { position: static }
+  .exit .sign { translate: 0 -62% }
+  .grid { grid-template-columns: repeat(6, minmax(0, 1fr)) }
+  .t { grid-column: span 6 }
+  .t-pass .pass { translate: 0 }
+}
+/* Phones keep the overlap, recomposed for a tall screen: the type in stacked rows, the object across the middle. */
+@media (max-width: 720px) {
+  .hero.a .stage { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto }
+  .hero.a .word { display: none }
+  .hero.a .rows { grid-area: 1 / 1; display: grid; margin-inline: calc(-1 * var(--pad)); overflow-x: clip; font: 800 31cqw/.84 var(--sans); letter-spacing: -.05em; white-space: nowrap }
+  .hero.a .rows span:nth-child(1) { translate: -12cqw 0 }
+  .hero.a .rows span:nth-child(2) { translate: -41cqw 0 }
+  .hero.a .rows span:nth-child(3) { translate: -26cqw 0 }
+  .hero.a .obj { grid-area: 1 / 1; place-self: center; width: 84cqw; height: 56cqw; margin: 0 }
+  .hero.a .cut { object-position: 50% 50% }
+  .hero.a .quiet { grid-area: 2 / 1; padding: 8cqw 0 10cqw }
+  .hero.b .obj { width: 36cqw; margin-right: 1cqw }
+  .hero.b .quiet { grid-template-columns: minmax(0, 1fr); padding-block: 8cqw 11cqw }
+  .hero.c .stage { --w: calc((100cqw - (var(--m) - 1) * 1.6cqw) / var(--m)); --fh: min(calc(var(--w) * 1.45), 50cqw); grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto auto }
+  .hero.c .pill { grid-area: 1 / 1 }
+  .flaps { grid-area: 2 / 1; grid-template-columns: repeat(var(--m), minmax(0, 1fr)); gap: 1.6cqw }
+  /* the ticket lies on the foot of the last flap and hangs beside the headline */
+  .hero.c .obj { grid-area: 2 / 1 / 4 / 2; place-self: start end; width: 36cqw; margin: calc(var(--rows) * var(--fh) + (var(--rows) - 1) * 1.6cqw - var(--fh) * .36) 2cqw 0 0; font-size: 1.9cqw }
+  .hero.c .quiet { grid-area: 3 / 1; padding: 9cqw 0 8cqw }
+  .hero.c h1 { max-width: 52cqw }
+  .dep .r { gap: 12px }
+  .dep .lead, .dep .hdr { display: none }
+  .dep .r { grid-template-columns: auto minmax(0, 1fr) auto auto }
+  .dep .flap > span { font-size: 11px }
+  .why .nums p, .exit .fine { font-size: 16px }  /* nothing a phone reader has to squint at */
+  .why .nums { flex-direction: column; align-items: flex-start }
+  .why .nums .go { margin: 0; rotate: 90deg }
+}

@@ -1,0 +1,205 @@
+/* Glass: clear glass over one soft, grainy colour field. Calm, light and exact.
+   Shared by the landing page and the brand board. The palette arrives as custom properties on <html>, set by kit_glass.py:
+   --bg (a sheet), --ink and --mute (text on a sheet), --c1 --c2 --c3 (the field), --on-c (text on those three), --acc (the one strong colour),
+   --i2 (the glow in the app icon), --deep (the dark stage), and --ink3 and --deep3 (ink and deep as "r g b", for see-through mixes).
+   Reading text goes on a sheet, on a field colour, or on glass dense enough to carry it over any part of the field. kit_glass.py computes every one of those pairs.
+   Every soft gradient is grainy (DESIGN.md, rule 6): it has var(--grain) in the same background. Glass itself is a flat tint, so it needs none. */
+:root {
+  --f: "Outfit", "Segoe UI", system-ui, sans-serif;
+  --f-hi: "Nirmala UI", "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  /* Corners. A corner nested inside another is the outer radius minus the space between them, never a new number. */
+  --r-1: 10px; --r-2: 20px; --r-3: 32px; --r-4: 48px; --r-ph: 52px;
+  /* Mid-grey noise. Laid over a gradient with background-blend-mode: var(--gb), it lightens and darkens the colour in specks.
+     --gb is overlay on light colours and soft-light on the dark stage, where overlay bites too hard. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='1.7 0 0 0 -.35  1.7 0 0 0 -.35  1.7 0 0 0 -.35  0 0 0 0 1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* What a piece sits on decides these: the glass (tint, how much of it, rim light), the text on it, the shadow under it and the field's colours. */
+  --tint: 255 255 255; --ta: .5; --rim: .85; --hl: .9; --shc: var(--ink3);
+  --sd: .13; --sl: .95; --gb: overlay; --knob: #fff;
+  --on: var(--ink); --on-mute: var(--mute); --btn: var(--ink); --on-btn: var(--bg); --chip: rgb(var(--ink3) / .07); --line: rgb(var(--ink3) / .14); --focus: var(--acc);
+  --f1: var(--c1); --f2: var(--c2); --f3: var(--c3); --fb: var(--bg);
+  /* Two shadow levels: a pane, and the hero's object. */
+  --sh-1: 0 20px 44px -24px rgb(var(--shc) / .42); --sh-2: 0 44px 80px -30px rgb(var(--shc) / .58);
+}
+/* The dark stage: smoked glass, light text, and the field's colours sunk into the dark. The Midnight palette puts this on <html>. */
+.dark {
+  --tint: var(--deep3); --ta: .5; --rim: .3; --hl: .25; --shc: 0 0 0; --sd: .5; --sl: .05; --gb: soft-light; --knob: rgb(255 255 255 / .16);
+  --on: #f6f8ff; --on-mute: #c5cde4; --btn: #fff; --on-btn: var(--deep); --chip: rgb(255 255 255 / .14); --line: rgb(255 255 255 / .18); --focus: #fff;
+  --f1: color-mix(in srgb, var(--c1) 46%, var(--deep)); --f2: color-mix(in srgb, var(--c2) 46%, var(--deep)); --f3: color-mix(in srgb, var(--c3) 46%, var(--deep)); --fb: var(--deep);
+  color: var(--on);
+}
+
+*, *::before, *::after { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 18px/28px var(--f); -webkit-font-smoothing: antialiased }
+img, svg { display: block; max-width: 100% }
+a { color: inherit }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px }
+h1, h2, h3, p, figure, blockquote, dl, dd, ul, ol { margin: 0 }
+h1, h2, h3 { text-wrap: balance }
+p, li, dd, blockquote { text-wrap: pretty }
+.hi { font-family: var(--f-hi) }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+/* ---- text styles (sizes sit on the Tailwind scale) ---- */
+.d-1 { font: 600 96px/96px var(--f); letter-spacing: -.045em }
+.d-2 { font: 600 72px/72px var(--f); letter-spacing: -.04em }
+.d-3 { font: 600 60px/60px var(--f); letter-spacing: -.04em }
+.h-1 { font: 600 48px/52px var(--f); letter-spacing: -.035em }
+.h-2 { font: 600 36px/40px var(--f); letter-spacing: -.03em }
+.h-3 { font: 600 30px/36px var(--f); letter-spacing: -.025em }
+.t-1 { font: 600 24px/32px var(--f); letter-spacing: -.02em }
+.t-2 { font: 500 20px/28px var(--f); letter-spacing: -.01em }
+.b-1 { font: 400 20px/30px var(--f) }
+.b-2 { font: 400 18px/28px var(--f) }
+.b-3 { font: 400 16px/24px var(--f) }
+.c-1 { font: 500 14px/20px var(--f) }
+.mute { color: var(--on-mute) }
+
+/* ---- the field: three soft colours on the base, with grain ---- */
+.field { background: var(--grain),
+    radial-gradient(ellipse 88% 104% at var(--g1, 6% 4%), var(--f1), #0000 100%),
+    radial-gradient(ellipse 78% 96% at var(--g3, 96% 18%), var(--f3), #0000 100%),
+    radial-gradient(ellipse 92% 100% at var(--g2, 56% 108%), var(--f2), #0000 100%),
+    var(--fb);
+  background-blend-mode: var(--gb), normal, normal, normal, normal }
+/* a ball of the field's colour, lit from the top left */
+.orb { display: grid; place-content: center; text-align: center; aspect-ratio: 1; border-radius: 50%; color: var(--on-c);
+  background: var(--grain), radial-gradient(circle at 30% 24%, rgb(255 255 255 / var(--hl)), #0000 44%), radial-gradient(circle at 74% 84%, var(--o2, var(--c3)), #0000 62%), var(--o1, var(--c1));
+  background-blend-mode: overlay, normal, normal, normal;
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / var(--rim)), inset -3px -4px 10px rgb(var(--shc) / .14) }
+
+/* ---- the glass: a flat tint, the backdrop blurred and enriched behind it, a rim lit from the top left ---- */
+.glass { color: var(--on); background: rgb(var(--tint) / var(--ta)); -webkit-backdrop-filter: blur(var(--blur, 18px)) saturate(1.6); backdrop-filter: blur(var(--blur, 18px)) saturate(1.6);
+  box-shadow: inset 1px 1px 0 rgb(255 255 255 / var(--rim)), inset -1px -1px 0 rgb(255 255 255 / calc(var(--rim) * .4)), inset 0 0 0 1px rgb(255 255 255 / calc(var(--rim) * .3)), var(--sh, var(--sh-1)) }
+
+/* ---- the stage: the name set as wide as its box, on a field, with the lens over its letters (the landing page's hero, and the board's cover) ----
+   --w is the name's width in ems and --gaps its letter gaps, both set by kit_glass.py, so any name from 3 to 10 letters fills the width.
+   A short name stops growing at --cap (54% of the screen's height, and never over 640 px) and spreads its letters out to the edges instead (--sp). */
+.stage { width: min(100% - 48px, 1600px); margin: 0 auto; container-type: inline-size }
+.stage > * { --F: min(calc(100cqw / var(--w)), var(--cap, 54vh), 640px); --sp: max(0px, calc((100cqw - var(--w) * var(--F)) / var(--gaps))) }
+.st { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) }
+.st > * { grid-area: 1 / 1 }
+/* The field under the type. It is anchored to the stage's top left corner and measured in the stage's own width,
+   so the copy inside the lens lines up with it by itself, wherever the lens goes. The section clips it. */
+.st::before, .lens-in::before { content: ""; position: absolute; z-index: -1; left: calc(var(--ox) * -1); top: calc(var(--oy) * -1); width: calc(100cqw + var(--ox) * 2); height: calc(100% + var(--oy) + var(--down, 720px));
+  background: var(--grain),
+    radial-gradient(circle 48cqw at calc(var(--ox) + 6cqw) calc(var(--oy) - 4cqw), var(--f1), #0000 100%),
+    radial-gradient(circle 44cqw at calc(var(--ox) + 94cqw) calc(var(--oy) + 4cqw), var(--f3), #0000 100%),
+    radial-gradient(circle 52cqw at calc(var(--ox) + 52cqw) calc(var(--oy) + 46cqw), var(--f2), #0000 100%),
+    var(--fb);
+  background-blend-mode: var(--gb), normal, normal, normal, normal }
+.st::before { --ox: 50vw; --oy: var(--up, 400px) }
+.lens-in::before { --ox: 110cqw; --oy: 60cqw; height: 180cqw }
+.rows { display: grid; justify-items: start; font: 700 var(--F)/.92 var(--f); color: var(--on) }
+.nm { margin-right: calc(var(--sp) * -1); letter-spacing: calc(-.045em + var(--sp)); white-space: nowrap }
+.rows .nm:nth-child(n + 2) { display: none }
+/* The lens: a round drop of glass that magnifies what is under it. Inside it is a second copy of the field and the type, lined up
+   with the first and scaled from the lens's own centre. --la and --li, from kit_glass.py, put that centre on a letter.
+   The lens moves by transform alone (--dx, --dy), and the copy inside moves the other way, so the letters stay where they are. */
+.lens { --ls: calc(var(--F) * .9); --m: 1.28; --lx: clamp(var(--ls) / 2, calc(var(--la) * var(--F) + var(--li) * var(--sp)), 100cqw - var(--ls) / 2); --ly: calc(var(--F) * .47);
+  position: absolute; z-index: 1; left: calc(var(--lx) - var(--ls) / 2); top: calc(var(--ly) - var(--ls) / 2); width: var(--ls); height: var(--ls); border-radius: 50%; overflow: hidden;
+  transform: translate(var(--dx, 0px), var(--dy, 0px)); transition: transform .8s var(--ease);
+  box-shadow: 0 calc(var(--ls) * .14) calc(var(--ls) * .22) calc(var(--ls) * -.1) rgb(var(--shc) / .55) }
+.lens-in { position: absolute; isolation: isolate; left: calc(var(--ls) / 2 - var(--lx)); top: calc(var(--ls) / 2 - var(--ly)); width: 100cqw; transform-origin: var(--lx) var(--ly);
+  transform: translate(calc(var(--dx, 0px) * -1 * var(--m)), calc(var(--dy, 0px) * -1 * var(--m))) scale(var(--m)); transition: transform .8s var(--ease) }
+/* the thick edge of the drop blurs what is behind it; the rim catches the light */
+.lens::before { content: ""; position: absolute; inset: 0; z-index: 2; border-radius: 50%; -webkit-backdrop-filter: blur(5px); backdrop-filter: blur(5px);
+  -webkit-mask: radial-gradient(closest-side, #0000 80%, #000 97%); mask: radial-gradient(closest-side, #0000 80%, #000 97%) }
+.lens::after { content: ""; position: absolute; inset: 0; z-index: 3; border-radius: 50%;
+  box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / calc(var(--rim) * .7)), inset calc(var(--ls) * .03) calc(var(--ls) * .04) calc(var(--ls) * .06) calc(var(--ls) * -.03) rgb(255 255 255 / var(--hl)),
+    inset calc(var(--ls) * -.04) calc(var(--ls) * -.05) calc(var(--ls) * .08) calc(var(--ls) * -.04) rgb(255 255 255 / calc(var(--hl) * .7)), inset 0 0 calc(var(--ls) * .16) rgb(255 255 255 / calc(var(--hl) * .3)) }
+
+
+/* Fluted glass: the ribs bend what is behind them. Chrome draws the filter in glyphs.svg; a browser that can't keeps the plain blur declared first. */
+.flute { -webkit-backdrop-filter: blur(6px) saturate(1.5); backdrop-filter: blur(6px) saturate(1.5) }
+.flute { -webkit-backdrop-filter: url(#flute) blur(2px) saturate(1.5); backdrop-filter: url(#flute) blur(2px) saturate(1.5) }
+/* ---- soft controls: one surface, raised out of it or pressed into it, lit from the top left ----
+   Kurian's neumorphic references (styles/glass style/). They live on sheets and on the phone's screen: places where glass has nothing behind it to show.
+   --lift raises a tile, --lift-s raises a small control, --press sinks a well. The three are declared again inside .dark, so they pick up its light and shadow. */
+:root, .dark {
+  --lift: 8px 8px 20px rgb(var(--shc) / var(--sd)), -8px -8px 20px rgb(255 255 255 / var(--sl));
+  --lift-s: 2px 3px 7px rgb(var(--shc) / calc(var(--sd) * 1.7)), -2px -2px 6px rgb(255 255 255 / var(--sl));
+  --press: inset 2px 3px 7px rgb(var(--shc) / calc(var(--sd) * 1.5)), inset -2px -2px 6px rgb(255 255 255 / var(--sl));
+}
+.soft { background: var(--bg); box-shadow: var(--lift) }
+.well { background: var(--bg); box-shadow: var(--press) }
+/* a switch: a pressed track and a raised thumb */
+.sw { flex: none; position: relative; width: 48px; height: 28px; border-radius: 999px; background: var(--acc); box-shadow: inset 2px 2px 5px rgb(0 0 0 / .3) }
+.sw::after { content: ""; position: absolute; right: 3px; top: 3px; width: 22px; height: 22px; border-radius: 50%; background: #fff; box-shadow: 1px 2px 4px rgb(0 0 0 / .32) }
+.sw.off { background: rgb(var(--shc) / .06); box-shadow: var(--press) }
+.sw.off::after { right: auto; left: 3px }
+/* a slider: a pressed track, filled to --v, with a raised thumb at the end of the fill */
+.sl { position: relative; height: 10px; border-radius: 999px; background: rgb(var(--shc) / .08); box-shadow: var(--press) }
+.sl i { display: block; width: var(--v, 68%); height: 100%; border-radius: 999px; background: var(--fill, var(--acc)) }
+.sl::after { content: ""; position: absolute; left: var(--v, 68%); top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #fff; box-shadow: 1px 2px 5px rgb(0 0 0 / .3) }
+/* a segmented control: a pressed well of choices, the chosen one raised; the bars stand in for their labels */
+.seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 4px; padding: 4px; border-radius: 999px; background: rgb(var(--shc) / .06); box-shadow: var(--press) }
+.seg i { display: grid; place-items: center; height: 26px; border-radius: 999px }
+.seg i::after { content: ""; width: 44%; height: 4px; border-radius: 999px; background: var(--line) }
+.seg .on { background: var(--knob); box-shadow: var(--lift-s) }
+.seg .on::after { background: var(--acc) }
+/* a knob: a raised dial, a ring of ticks round it, part of the ring lit */
+.knob { flex: none; position: relative; width: var(--k, 56px); aspect-ratio: 1; margin: 9px; border-radius: 50%; background: var(--knob); box-shadow: var(--lift-s) }
+.knob::before { content: ""; position: absolute; inset: -9px; border: 3px dotted rgb(var(--shc) / .3); border-top-color: var(--tick, var(--acc)); border-right-color: var(--tick, var(--acc)); border-radius: 50%; transform: rotate(-30deg) }
+.knob::after { content: ""; position: absolute; right: 20%; top: 16%; width: 13%; aspect-ratio: 1; border-radius: 50%; background: var(--tick, var(--acc)) }
+
+/* ---- small parts ---- */
+.tag { display: inline-flex; align-items: center; gap: 8px; padding: 4px 12px 4px 10px; border-radius: 999px; background: var(--chip); color: var(--on); font: 500 14px/20px var(--f); white-space: nowrap }
+.tag::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--dot, var(--acc)) }
+.dark .tag { --dot: #fff }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--btn); color: var(--on-btn); font: 600 17px/24px var(--f); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform .4s var(--ease) }
+.btn:hover, .btn:focus-visible { transform: translateY(-2px) scale(1.03) }
+.btn:active { transform: scale(.96) }
+.btn.sm { min-height: 40px; padding: 0 18px; font-size: 15px }
+.btn.quiet { background: var(--bg); color: var(--on); box-shadow: var(--lift-s) }
+
+/* ---- the logo: a glass symbol in an app icon, and the name beside it ---- */
+.icon { display: grid; place-items: center; flex: none; width: var(--is, 120px); aspect-ratio: 1; border-radius: calc(var(--is, 120px) * .28);
+  background: var(--grain), radial-gradient(circle at 26% 20%, var(--i2), #0000 64%), var(--acc); background-blend-mode: overlay, normal, normal;
+  box-shadow: inset calc(var(--is, 120px) * .012) calc(var(--is, 120px) * .012) 0 rgb(255 255 255 / .5), inset 0 0 0 calc(var(--is, 120px) * .01) rgb(255 255 255 / .18) }
+.icon svg { width: 62%; height: 62%; fill: #fff }
+.lockup { display: inline-flex; align-items: center; gap: .42em; font: 600 var(--ls, 28px)/1.1 var(--f); letter-spacing: -.035em; white-space: nowrap }
+.lockup .icon { --is: 1.3em }
+
+/* ---- the product's phone (screens.py draws it; kit_glass.py dresses it): a slab of clear glass, which blurs what is behind its rim ---- */
+.sc { -webkit-backdrop-filter: blur(22px) saturate(1.6); backdrop-filter: blur(22px) saturate(1.6) }
+.sc-sym .icon { --is: 2em }
+/* the profile on the board is a phone of the same glass */
+.ph { width: var(--pw, 290px); padding: 10px; border-radius: var(--r-ph); --ta: .34; --blur: 22px }
+.ph-sc { display: flex; flex-direction: column; gap: 10px; height: calc(var(--pw, 290px) * 2); padding: 14px 12px 12px; border-radius: calc(var(--r-ph) - 10px); background: rgb(var(--tint) / .42); overflow: hidden; text-align: left }
+.ph-bar { display: flex; justify-content: space-between; padding: 0 10px; font: 600 12px/16px var(--f) }
+
+/* ---- QR code ---- */
+.qr { width: 96px; height: 96px; fill: var(--qr, var(--ink)) }
+
+/* ---- launch posts: Instagram post and story, WhatsApp forward (on the board and on the posts page) ---- */
+.launch { display: grid; grid-template-columns: 420px 270px 1fr; gap: 32px; align-items: start }
+.igp { position: relative; display: grid; align-content: space-between; justify-items: start; width: 420px; height: 420px; padding: 28px; border-radius: var(--r-3); overflow: hidden; color: var(--on) }
+.igp .lockup { --ls: 22px }
+.igp-t { position: relative; font: 600 var(--fs, 56px)/1 var(--f); letter-spacing: -.045em; text-wrap: balance }
+.igp .drop { position: absolute; right: -72px; top: -72px; width: 230px; height: 230px; border-radius: 50%; --ta: .16; --blur: 3px; --sh: var(--sh-2) }
+.igp .tag { position: relative; background: rgb(var(--tint) / .6) }
+.cap { margin-top: 16px; max-width: 420px; font: 400 14px/20px var(--f); color: var(--on-mute) }
+.cap b { color: var(--on); font-weight: 600 }
+.story { display: grid; align-content: space-between; justify-items: start; width: 270px; height: 480px; padding: 24px 20px; border-radius: var(--r-3); overflow: hidden }
+.story .lockup { --ls: 20px }
+.story-t { font: 600 var(--fs, 44px)/1 var(--f); letter-spacing: -.045em; text-wrap: balance }
+.story-n { padding: 12px 16px; border-radius: var(--r-2); font: 400 14px/20px var(--f) }
+.story-n:empty { display: none }
+.wa { border-radius: var(--r-3); overflow: hidden; background: #0b141a; color: #e9edef; font: 400 14px/20px var(--f) }
+.wa header { padding: 12px 16px; background: #1f2c34 }
+.wa header b { display: block; font-weight: 600 }
+.wa header small { color: #8696a0 }
+.wa-b { display: grid; justify-items: end; gap: 8px; padding: 20px 16px }
+.wa-m { --pad: 6px; max-width: 320px; padding: var(--pad); border-radius: var(--r-2) var(--r-1) var(--r-2) var(--r-2); background: #005c4b }
+.wa-m p { padding: 6px 8px 2px }
+.wa-m time { display: block; text-align: right; padding: 0 8px 4px; font-size: 11px; color: #a7c4bd }
+.wa-l { display: grid; grid-template-columns: 84px 1fr; border-radius: calc(var(--r-2) - var(--pad)); overflow: hidden; background: #024a3d }
+.wa-l .icon { --is: 84px; border-radius: 0; box-shadow: none }
+.wa-l div { padding: 8px 12px }
+.wa-l b { display: block; font-weight: 600 }
+.wa-l small { color: #a7c4bd }
+
+/* Stillness: the visitor asked for less motion, or the page was opened with ?reduce (the head script sets .rm). */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+.rm *, .rm *::before, .rm *::after { animation: none !important; transition: none !important }

@@ -1,0 +1,38 @@
+<!-- Glass symbols: one family. Each is two layers of white glass, the second at 55%. Inlined once per page; pieces point at them with <use>.
+     The filter at the end is fluted glass: brand.css points a backdrop-filter at it. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true" fill="#fff">
+  <symbol id="gl-drop" viewBox="0 0 100 100">
+    <path d="M50 10C50 10 20 44 20 62a30 30 0 0 0 60 0C80 44 50 10 50 10Z"/>
+    <circle cx="79" cy="24" r="9" opacity=".55"/>
+  </symbol>
+  <symbol id="gl-lens" viewBox="0 0 100 100">
+    <circle cx="44" cy="44" r="25" fill="none" stroke="#fff" stroke-width="11"/>
+    <path d="M65 65 85 85" fill="none" stroke="#fff" stroke-width="11" stroke-linecap="round" opacity=".55"/>
+  </symbol>
+  <symbol id="gl-spark" viewBox="0 0 100 100">
+    <path d="M44 14c4 24 16 36 40 40-24 4-36 16-40 40-4-24-16-36-40-40 24-4 36-16 40-40Z"/>
+    <path d="M80 8c1.5 9 6 13.5 15 15-9 1.5-13.5 6-15 15-1.5-9-6-13.5-15-15 9-1.5 13.5-6 15-15Z" opacity=".55"/>
+  </symbol>
+  <symbol id="gl-pair" viewBox="0 0 100 100">
+    <circle cx="36" cy="50" r="26"/>
+    <circle cx="64" cy="50" r="26" opacity=".55"/>
+  </symbol>
+  <symbol id="gl-wave" viewBox="0 0 100 100" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round">
+    <path d="M12 40c13-13 25-13 38 0s25 13 38 0"/>
+    <path d="M12 66c13-13 25-13 38 0s25 13 38 0" opacity=".55"/>
+  </symbol>
+  <symbol id="gl-prism" viewBox="0 0 100 100">
+    <path d="M50 14 12 82h38Z"/>
+    <path d="M50 14 88 82H50Z" opacity=".55"/>
+  </symbol>
+  <!-- the arrow every button and link shares -->
+  <symbol id="gl-go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M5 12h14M13 6l6 6-6 6"/>
+  </symbol>
+  <!-- Fluted glass. A map 28 px wide, red rising from left to right, is tiled across the pane; each rib then shifts what is behind it sideways, as a row of small lenses would. -->
+  <filter id="flute" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+    <feImage href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='8'%3E%3ClinearGradient id='g'%3E%3Cstop offset='0' stop-color='%23000080'/%3E%3Cstop offset='1' stop-color='%23ff0080'/%3E%3C/linearGradient%3E%3Crect width='28' height='8' fill='url(%23g)'/%3E%3C/svg%3E" x="0" y="0" width="28" height="8" result="rib"/>
+    <feTile in="rib" result="ribs"/>
+    <feDisplacementMap in="SourceGraphic" in2="ribs" scale="34" xChannelSelector="R" yChannelSelector="B"/>
+  </filter>
+</svg>

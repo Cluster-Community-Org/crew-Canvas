@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="en" data-palette="{{palette}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{name}} brand kit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<style>
+{{css}}
+
+/* ===== brand kit board: every piece on one page, like a studio case study ===== */
+body { background: #17110d; color: var(--paper) }
+.wrap { width: 1200px; margin: 0 auto }
+.plate { padding: 72px 0; border-top: 1px solid rgb(255 255 255 / .1) }
+.plate-h { display: flex; align-items: baseline; gap: 16px; margin-bottom: 32px }
+.plate-h h2 { font: 600 36px/40px var(--f-label); text-transform: uppercase; letter-spacing: .04em }
+.plate-h p { font: 400 14px/20px var(--f-mono); color: rgb(245 230 196 / .6) }
+.tile { position: relative; display: grid; place-items: center; border-radius: var(--r-3); overflow: hidden; color: var(--ink) }
+.note { font: 400 12px/16px var(--f-mono); letter-spacing: .04em; color: rgb(245 230 196 / .6) }
+.tile > .note { position: absolute; left: 16px; bottom: 12px; color: inherit; opacity: .7 }
+
+/* cover */
+.cover { position: relative; padding: 48px 0 88px; --field: var(--p1); --rx: 26%; --ry: 55% }
+.cover-g { display: grid; grid-template-columns: 460px minmax(0, 1fr); gap: 72px; align-items: center }
+.cover .label { --lw: 440px; transform: rotate(-3deg); box-shadow: 16px 16px 0 rgb(0 0 0 / .28) }
+.cover-c { display: grid; gap: 24px; justify-items: start }
+.cover-c .tl { font-size: 128px }
+.cover-m { display: grid; grid-template-columns: auto auto; gap: 4px 24px; padding: 16px 20px; border: 2px solid var(--ink); border-radius: var(--r-3); background: var(--paper); color: var(--ink); font: 400 14px/20px var(--f-mono) }
+.cover-m dt { opacity: .6 }
+.pal { display: flex; align-items: center; gap: 8px; margin-bottom: 40px; font: 500 12px/16px var(--f-mono); text-transform: uppercase; letter-spacing: .08em }
+.pal a { padding: 4px 12px; border: 2px solid var(--ink); border-radius: 999px; background: var(--paper); color: var(--ink); text-decoration: none }
+.pal a.on { background: var(--ink); color: var(--p3) }
+
+/* logo suite */
+.logos { display: grid; grid-template-columns: 1.1fr 1fr 1fr; grid-template-rows: 300px 300px; gap: 16px }
+.logos .a { grid-row: span 2; background: var(--paper) }
+.logos .a .label { --lw: 330px }
+.logos .b { --field: var(--p1); gap: 16px; align-content: center }
+.logos .b .lockup { --ls: 56px }
+.logos .c { background: var(--ink); gap: 16px; align-content: center; container-type: inline-size }
+.logos .c .badge { width: 120px }
+.logos .c .tl { font-size: 48px }
+.logos .d { --field: var(--p2); grid-column: span 2; grid-auto-flow: column; gap: 32px; align-items: end; justify-content: center; align-content: center }
+.logos .d .icon { box-shadow: inset 0 0 0 calc(var(--is) * .03) var(--ink), 6px 6px 0 rgb(0 0 0 / .25) }
+
+/* colour */
+.chips { display: grid; grid-template-columns: 2fr 1.4fr 1.4fr 1fr 1fr; gap: 0; border-radius: var(--r-3); overflow: hidden }
+.chip { display: grid; align-content: end; gap: 4px; height: 280px; padding: 20px; color: var(--paper) }
+.chip b { font: 600 24px/28px var(--f-label); text-transform: uppercase; letter-spacing: .04em }
+.chip small { font: 400 14px/20px var(--f-mono) }
+.chip.c1 { background: var(--p1) } .chip.c2 { background: var(--p2) } .chip.c3 { background: var(--p3); color: var(--ink) } .chip.c4 { background: var(--paper); color: var(--ink) } .chip.c5 { background: var(--ink) }
+.c1 b::after { content: var(--n1) } .c2 b::after { content: var(--n2) } .c3 b::after { content: var(--n3) } .c4 b::after { content: var(--n4) } .c5 b::after { content: var(--n5) }
+.c1 small::after { content: var(--h1) } .c2 small::after { content: var(--h2) } .c3 small::after { content: var(--h3) } .c4 small::after { content: var(--h4) } .c5 small::after { content: var(--h5) }
+.c5 { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12) }
+
+/* type */
+.type { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px }
+.type .tile { justify-items: start; align-content: center; gap: 12px; padding: 40px; background-color: var(--paper) }
+.type .big { background-color: var(--p1); color: var(--paper); grid-row: span 2 }
+.type .big .tl { font-size: 180px }
+.type .big .tl + .tl { font-size: 48px; max-width: 520px }
+.type .lab { font: 600 48px/48px var(--f-label); text-transform: uppercase; letter-spacing: .03em }
+.type .hi { font-size: 96px; line-height: 1.1; color: var(--p1) }
+.type .tile small { font: 400 12px/16px var(--f-mono); opacity: .65 }
+
+/* devices and emblems */
+.devs { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px }
+.devs .tile { height: 168px }
+.devs .s { background: var(--p3) } .devs .s i { width: 96px; height: 72px; background: var(--paper); --h: 6px }
+.devs .w { background: var(--paper) } .devs .w i { width: 100%; height: 72px; align-self: start; --field: var(--p2); background: var(--p2) }
+.devs .r { background: var(--p2); gap: 12px; align-content: center }
+.devs .bu { background: var(--p1) } .devs .bu .burst { width: 104px; font: 400 30px/36px var(--f-display) }
+.devs .g { background: var(--p3) }
+.ems { display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px; margin-top: 16px }
+.em { display: grid; justify-items: center; gap: 12px; padding: 24px 0 16px; border-radius: var(--r-3); background: rgb(255 255 255 / .05); container-type: inline-size }
+.em .badge { width: 108px; box-shadow: 0 0 0 3px var(--ink), 0 0 0 8px var(--p3), 0 0 0 11px var(--ink) }
+.em.on { background: var(--p1) }
+.em small { font: 500 12px/16px var(--f-mono); text-transform: uppercase; letter-spacing: .08em }
+
+/* voice */
+.voice { display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px }
+.voice .tile { justify-items: start; align-content: center; gap: 20px; padding: 40px }
+.voice .t { --field: var(--p2); color: var(--paper) }
+.voice .t .tl { font-size: 72px }
+.voice .w { background: var(--paper); gap: 16px }
+.voice .w p { font: 500 20px/28px var(--f-body) }
+.voice .w s { opacity: .5 }
+.words { display: flex; gap: 16px; flex-wrap: wrap }
+
+/* website */
+.sites { display: grid; grid-template-columns: 800px 1fr; gap: 24px }
+.browser { border-radius: var(--r-3); overflow: hidden; background: #2a211b; box-shadow: 0 24px 60px rgb(0 0 0 / .5) }
+.browser header { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 12px; font: 400 12px/16px var(--f-mono); color: rgb(245 230 196 / .7) }
+.browser header i { width: 9px; height: 9px; border-radius: 50%; background: #55463b }
+.browser header span { margin-left: 8px }
+.browser .vp { width: var(--bw); height: calc(var(--bw) * .625); overflow: hidden }
+.browser iframe { width: 1280px; height: 800px; border: 0; transform-origin: 0 0; transform: scale(calc(var(--k))); pointer-events: none; background: var(--paper) }
+.sites .side { display: grid; gap: 24px; align-content: start }
+.sites a { color: var(--p3); font: 500 12px/16px var(--f-mono); text-transform: uppercase; letter-spacing: .08em }
+.screen { display: grid; grid-template-columns: auto 1fr; gap: 56px; align-items: center; padding: 48px 72px; border-radius: var(--r-3); --field: var(--p2); --rx: 20% }
+.screen .sc { transform: rotate(-3deg) }
+.callouts { display: grid; gap: 16px }
+.callouts .card { padding: 16px 20px; color: var(--ink) }
+
+/* poster and sticker sheet */
+.wall { display: grid; grid-template-columns: 520px 1fr; gap: 32px; align-items: start }
+.board { display: grid; place-items: center; padding: 48px 0; border-radius: var(--r-3); background: #7a5233; background-image: radial-gradient(rgb(0 0 0 / .18) 1.5px, #0000 2px); background-size: 9px 9px; box-shadow: inset 0 0 0 12px #5a3a22 }
+.poster { position: relative; display: grid; justify-items: center; align-content: space-between; gap: 12px; width: 420px; min-height: 594px; padding: 24px 24px 20px; background-color: var(--p3); background-image: repeating-conic-gradient(from -3.75deg at 50% 44%, #0000 0 7.5deg, rgb(0 0 0 / .1) 7.5deg 15deg); border: 10px solid var(--paper); outline: 3px solid var(--ink); outline-offset: -3px; text-align: center; color: var(--ink); transform: rotate(-2deg); box-shadow: 0 16px 30px rgb(0 0 0 / .45); container-type: inline-size }
+.poster::before { content: ""; position: absolute; left: 50%; top: -22px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--p1); box-shadow: 0 0 0 3px var(--ink), 3px 5px 0 3px rgb(0 0 0 / .3) }
+.poster .tl { font-size: 44px }
+.poster .badge { width: 96px }
+.poster-f { font: 600 20px/24px var(--f-label); text-transform: uppercase; letter-spacing: .05em; text-wrap: balance }
+.poster-b { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; width: 100%; padding: 12px; background: var(--paper); border: var(--bw) solid var(--ink); border-radius: var(--r-2); text-align: left }
+.qr { width: 92px; height: 92px; fill: var(--ink) }
+.poster-b b { display: block; font: 600 24px/24px var(--f-label); text-transform: uppercase; letter-spacing: .03em }
+.poster-b small { font: 400 12px/16px var(--f-body) }
+.sheet { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 28px 20px; place-items: center; padding: 48px 32px; border-radius: var(--r-3); background: #dcd6c9; container-type: inline-size }
+.sheet > .note { position: absolute; left: 20px; top: 14px; color: #5a5348 }
+.sheet .badge { width: 132px }
+.sheet .burst { width: 140px; font: 600 20px/20px var(--f-label); text-transform: uppercase; letter-spacing: .03em }
+.sheet .burst b { font: 400 40px/40px var(--f-display) }
+.sheet .rot1 { transform: rotate(-5deg) } .sheet .rot2 { transform: rotate(4deg) }
+
+/* pitch and receipt */
+.proof { display: grid; grid-template-columns: 1fr 320px; gap: 32px; align-items: start }
+.pitch { display: grid; gap: 20px; padding: 40px; border-radius: var(--r-3); background: var(--paper); color: var(--ink) }
+.pitch header { display: flex; align-items: center; justify-content: space-between; padding-bottom: 20px; border-bottom: 3px solid var(--ink) }
+.pitch .lockup { --ls: 36px }
+.pitch-g { display: grid; grid-template-columns: 1fr 1fr; gap: 20px 40px }
+.pitch h3 { margin-bottom: 4px; font: 500 12px/16px var(--f-mono); text-transform: uppercase; letter-spacing: .08em; opacity: .6 }
+.pitch p { font: 500 18px/28px var(--f-body) }
+.pitch ul { list-style: none; padding: 0; font: 500 18px/28px var(--f-body) }
+.pitch li::before { content: "◆ "; color: var(--p1) }
+.panel { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding-top: 20px; border-top: 3px solid var(--ink) }
+.panel div { display: grid; gap: 12px; justify-items: start; align-content: start }
+.panel p { font: 400 14px/20px var(--f-body) }
+.fixed { display: flex; align-items: center; gap: 16px; padding: 12px 16px; border: var(--bw) solid var(--ink); border-radius: var(--r-2); background: var(--p3) }
+.receipt { transform: rotate(2deg); box-shadow: 0 16px 30px rgb(0 0 0 / .4) }
+.receipt .ctr { text-align: center }
+</style>
+</head>
+<body>
+{{emblems}}
+
+<section class="cover rays grain worn">
+  <div class="wrap">
+    {{palette_nav}}
+    <div class="cover-g">
+      {{label}}
+      <div class="cover-c">
+        <span class="ribbon">Brand kit</span>
+        <h1><span class="tl" data-t="{{name}}">{{name}}</span></h1>
+        <span class="plaque">{{tagline}}</span>
+        <dl class="cover-m"><dt>Built in</dt><dd>{{stat_time}}</dd><dt>By</dt><dd>10 agents and 1 human</dd><dt>Style</dt><dd>Tapri, {{palette_label}}</dd><dt>Symbol</dt><dd>{{emblem}}</dd></dl>
+      </div>
+    </div>
+  </div>
+</section>
+
+<main class="wrap">
+  <section class="plate">
+    <div class="plate-h"><h2>Logo suite</h2><p>A matchbox label, a sideways lockup, a stacked mark and the app icon.</p></div>
+    <div class="logos">
+      <div class="tile a grain">{{label}}</div>
+      <div class="tile b rays grain"><span class="lockup"><span class="icon rays" style="--is:88px;--field:var(--p3)"><svg aria-hidden="true"><use href="#em-{{emblem}}"/></svg></span><span class="tl" data-t="{{name}}">{{name}}</span></span><span class="note">Sideways lockup</span></div>
+      <div class="tile c grain"><span class="badge"><svg aria-hidden="true"><use href="#em-{{emblem}}"/></svg></span><span class="tl cream" data-t="{{name}}">{{name}}</span><span class="note" style="color:var(--paper)">Stacked, on dark</span></div>
+      <div class="tile d rays grain">
+        <span class="icon rays" style="--is:144px;--field:var(--p1)"><svg aria-hidden="true"><use href="#em-{{emblem}}"/></svg></span>
+        <span class="icon rays" style="--is:88px;--field:var(--p3)"><svg aria-hidden="true"><use href="#em-{{emblem}}"/></svg></span>
+        <span class="icon rays" style="--is:56px;--field:var(--p1)"><svg aria-hidden="true"><use href="#em-{{emblem}}"/></svg></span>
+        <span class="icon rays" style="--is:32px;--field:var(--p1)"><svg aria-hidden="true"><use href="#em-{{emblem}}"/></svg></span>
+        <span class="note" style="color:var(--paper)">App icon, down to 32 px</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="plate">
+    <div class="plate-h"><h2>Colour</h2><p>Five flat inks, sized by how much of each we use.</p></div>
+    <div class="chips grain">
+      <div class="chip c1"><b></b><small></small></div><div class="chip c2"><b></b><small></small></div><div class="chip c3"><b></b><small></small></div><div class="chip c4"><b></b><small></small></div><div class="chip c5"><b></b><small></small></div>
+    </div>
+  </section>
+
+  <section class="plate">
+    <div class="plate-h"><h2>Website</h2><p>One brand, three hero layouts. Kurian picks one on stage.</p></div>
+    <div class="sites">
+      <div><div class="browser" style="--bw:800px;--k:.625"><header><i></i><i></i><i></i><span>{{slug}} · layout A, the label</span></header><div class="vp"><iframe src="site-label.html" title="Landing page, label layout" sandbox tabindex="-1" loading="lazy"></iframe></div></div>
+        <p style="margin-top:12px"><a href="site-label.html" target="_blank" rel="noopener">Open the full page ↗</a></p></div>
+      <div class="side">
+        <div><div class="browser" style="--bw:376px;--k:.29375"><header><i></i><i></i><i></i><span>layout B, the poster</span></header><div class="vp"><iframe src="site-poster.html" title="Landing page, poster layout" sandbox tabindex="-1" loading="lazy"></iframe></div></div>
+          <p style="margin-top:12px"><a href="site-poster.html" target="_blank" rel="noopener">Open ↗</a></p></div>
+        <div><div class="browser" style="--bw:376px;--k:.29375"><header><i></i><i></i><i></i><span>layout C, the shutter</span></header><div class="vp"><iframe src="site-shutter.html" title="Landing page, shutter layout" sandbox tabindex="-1" loading="lazy"></iframe></div></div>
+          <p style="margin-top:12px"><a href="site-shutter.html" target="_blank" rel="noopener">Open ↗</a></p></div>
+        <p class="note">{{credit}}</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="plate">
+    <div class="plate-h"><h2>Launch kit</h2><p>Instagram post, Instagram story, WhatsApp forward.</p></div>
+    {{launch}}
+  </section>
+
+  <section class="plate">
+    <div class="plate-h"><h2>Notice board poster and stickers</h2><p>An A4 poster with a QR code, and a sheet of six stickers.</p></div>
+    <div class="wall">
+      <div class="board"><div class="poster grain worn">
+        <span class="ribbon" style="--rb:var(--ink);--rc:var(--p3)">{{tagline}}</span>
+        <span class="tl red" data-t="{{hero}}">{{hero}}</span>
+        <span class="badge"><svg aria-hidden="true"><use href="#em-{{emblem}}"/></svg></span>
+        <p class="poster-f">{{f1_title}} ◆ {{f2_title}} ◆ {{f3_title}}</p>
+        <div class="poster-b">{{qr}}<div><b>Scan to {{cta}}</b><small>{{free_tier}} Pro is {{price}} {{price_period}}.</small></div></div>
+      </div></div>
+      <div class="sheet">
+        <span class="note">Sticker sheet, kiss cut</span>
+        <span class="sticker"><span class="badge"><svg aria-hidden="true"><use href="#em-{{emblem}}"/></svg></span></span>
+        <span class="sticker rot1"><span class="stk pill" style="--sb:var(--p1)"><span class="tl" data-t="{{name}}">{{name}}</span></span></span>
+        <span class="sticker rot2"><span class="stk notch">{{sticker1}}</span></span>
+        <span class="sticker"><span class="stk" style="--sb:var(--p2);--sc:var(--paper)">{{sticker2}}</span></span>
+        <span class="sticker rot1"><span class="burst"><b>{{price}}</b>{{price_period}}</span></span>
+        <span class="sticker rot2"><span class="stk pill" style="--sb:var(--ink);--sc:var(--p3)">{{sticker3}}</span></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="plate">
+    <div class="plate-h"><h2>Product screen</h2><p>The app's home screen, and the three features it is built on.</p></div>
+    <div class="screen rays grain">
+      {{phone}}
+      <div class="callouts">
+        <div class="card lift"><h3 class="title-2">{{f1_title}}</h3><p>{{f1_line}}</p></div>
+        <div class="card lift"><h3 class="title-2">{{f2_title}}</h3><p>{{f2_line}}</p></div>
+        <div class="card lift"><h3 class="title-2">{{f3_title}}</h3><p>{{f3_line}}</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="plate">
+    <div class="plate-h"><h2>Pitch and run receipt</h2><p>One page for the Shark, and the bill for building all of this.</p></div>
+    <div class="proof">
+      <article class="pitch grain">
+        <header><span class="lockup"><span class="icon rays" style="--is:56px"><svg aria-hidden="true"><use href="#em-{{emblem}}"/></svg></span><span class="tl red" data-t="{{name}}">{{name}}</span></span><span class="plaque">The pitch</span></header>
+        <div class="pitch-g">
+          <div><h3>Problem</h3><p>{{problem}}</p></div>
+          <div><h3>The gap</h3><p>{{gap}}</p></div>
+          <div><h3>What we build</h3><ul><li>{{f1_title}}</li><li>{{f2_title}}</li><li>{{f3_title}}</li></ul></div>
+          <div><h3>Price</h3><p>Free: {{free_tier}}<br>Pro: {{price}} {{price_period}}. {{paid_includes}}</p></div>
+        </div>
+        <div class="panel">
+          <div><span class="rubber {{j1_class}}">{{j1}}</span><p>{{j1_line}}</p></div>
+          <div><span class="rubber {{j2_class}}">{{j2}}</span><p>{{j2_line}}</p></div>
+          <div><span class="rubber {{j3_class}}">{{j3}}</span><p>{{j3_line}}</p></div>
+        </div>
+        <div class="fixed"><span class="tag">One fix, applied</span><p>{{fix}}</p></div>
+      </article>
+      <div class="receipt stamp">
+        <h3>{{name}}</h3>
+        <p class="ctr">Run receipt</p>
+        <hr><dl>{{receipt_rows}}</dl><hr>
+        <dl><dt>Time</dt><dd>{{stat_time}}</dd><dt>Agents</dt><dd>10</dd><dt>Human calls</dt><dd>{{stat_calls}}</dd><dt>Tokens</dt><dd>{{stat_tokens}}</dd><dt class="tot">Total</dt><dd class="tot">{{stat_cost}}</dd></dl>
+        <div class="barcode"></div>
+        <p class="ctr" style="margin-top:12px">Thank you. Phir milenge.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="plate">
+    <div class="plate-h"><h2>Type</h2><p>Truck lettering for headlines, a condensed label face, a plain reading face. Hindi rides alongside.</p></div>
+    <div class="type">
+      <div class="tile big rays grain"><span class="tl" data-t="Aa">Aa</span><span class="tl" data-t="{{hero}}">{{hero}}</span><small>Bowlby One. Capitals, two tone fill, block shadow.</small></div>
+      <div class="tile grain"><span class="lab">What you get ◆ {{price}} {{price_period}}</span><p class="body-2">{{sub}}</p><small>Teko for labels. Mukta for reading.</small></div>
+      <div class="tile grain"><span class="hi">{{name_hi}}</span><small>Modak for Hindi.</small></div>
+    </div>
+  </section>
+
+  <section class="plate">
+    <div class="plate-h"><h2>Voice</h2><p>How {{name}} talks.</p></div>
+    <div class="voice">
+      <div class="tile t rays grain"><span class="tl" data-t="{{tagline}}">{{tagline}}</span>
+        <div class="words"><span class="sticker"><span class="stk pill">{{voice1}}</span></span><span class="sticker"><span class="stk notch" style="--sb:var(--p1);--sc:var(--paper)">{{voice2}}</span></span><span class="sticker"><span class="stk" style="--sb:var(--paper)">{{voice3}}</span></span></div></div>
+      <div class="tile w grain"><span class="tag">We say</span><p>{{we_say}}</p><span class="tag warn">We never say</span><p><s>{{we_dont}}</s></p></div>
+    </div>
+  </section>
+
+  <section class="plate">
+    <div class="plate-h"><h2>Print devices and symbols</h2><p>The pieces every layout is built from. One symbol is picked per brand.</p></div>
+    <div class="devs">
+      <div class="tile rays grain" style="--field:var(--p1)"><span class="note" style="color:var(--paper)">Sunburst</span></div>
+      <div class="tile s grain"><i class="stamp"></i><span class="note">Stamp edge</span></div>
+      <div class="tile w grain"><i class="awning"></i><span class="note">Awning</span></div>
+      <div class="tile r grain"><span class="ribbon">Ribbon</span><span class="plaque">Plaque</span></div>
+      <div class="tile bu grain"><span class="burst">{{price}}</span><span class="note" style="color:var(--paper)">Burst</span></div>
+      <div class="tile g dots grain"><span class="note">Halftone and grain</span></div>
+    </div>
+    <div class="ems">{{emblem_row}}</div>
+  </section>
+</main>
+
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Modak&family=Teko:wght@500;600;700&family=Mukta:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap">
+</body>
+</html>

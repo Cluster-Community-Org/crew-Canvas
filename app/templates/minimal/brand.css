@@ -1,0 +1,131 @@
+/* Minimal: one shape, one colour and a lot of white space. Quiet, exact, confident, like a brand guideline.
+   Shared by the landing page and the brand board. The palette arrives as custom properties on <html>, set by kit_minimal.py:
+   --paper and --wash (the page and a soft panel on it), --ink, --grey (quiet text on paper), --grey2 (quiet text on ink), --line (a hairline),
+   --acc-p and --on-acc-p (the one colour and the text on it, on paper), --acc-i and --on-acc-i (the same on ink), and --ink3 and --paper3 (ink and paper as "r g b", for hairlines on either).
+   Everything is flat: no gradient, no shadow, no blur. Depth comes from overlap alone: where the brand's shape lies over type,
+   the letters under it change colour. kit_minimal.py checks every text pair. */
+:root {
+  --f: "Geist", "Inter", "Segoe UI", system-ui, sans-serif;
+  --f-hi: "Nirmala UI", "Noto Sans Devanagari", "Kohinoor Devanagari", sans-serif;
+  --ease: cubic-bezier(.22, 1, .36, 1);
+  /* Corners. A corner nested inside another is the outer radius minus the space between them, never a new number. */
+  --r-1: 6px; --r-2: 12px; --r-3: 20px;
+  /* What a piece sits on decides these: its ground, the text on it, the quiet text, the hairline and the two lighter steps of type. */
+  --bg: var(--paper); --on: var(--ink); --on-mute: var(--grey); --rule: var(--line); --acc: var(--acc-p); --on-acc: var(--on-acc-p); --focus: var(--acc);
+  --tone-2: color-mix(in srgb, var(--on) 36%, var(--bg)); --tone-3: color-mix(in srgb, var(--on) 14%, var(--bg));
+}
+/* The page turned over: ink for the ground, paper for the type. */
+.inv { --bg: var(--ink); --on: var(--paper); --on-mute: var(--grey2); --rule: rgb(var(--paper3) / .22); --acc: var(--acc-i); --on-acc: var(--on-acc-i); --focus: var(--paper);
+  --tone-2: color-mix(in srgb, var(--on) 36%, var(--bg)); --tone-3: color-mix(in srgb, var(--on) 14%, var(--bg));
+  background: var(--bg); color: var(--on) }
+
+*, *::before, *::after { box-sizing: border-box }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 400 18px/28px var(--f); -webkit-font-smoothing: antialiased }
+img, svg { display: block; max-width: 100% }
+a { color: inherit }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px }
+h1, h2, h3, p, figure, blockquote, dl, dd, ul, ol { margin: 0 }
+h1, h2, h3 { text-wrap: balance }
+p, li, dd, blockquote { text-wrap: pretty }
+.hi { font-family: var(--f-hi) }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+
+/* ---- text styles (sizes sit on the Tailwind scale) ---- */
+.h-1 { font: 600 60px/60px var(--f); letter-spacing: -.045em }
+.h-2 { font: 600 48px/52px var(--f); letter-spacing: -.04em }
+.h-3 { font: 600 30px/36px var(--f); letter-spacing: -.03em }
+.t-1 { font: 500 24px/32px var(--f); letter-spacing: -.02em }
+.t-2 { font: 500 20px/28px var(--f); letter-spacing: -.015em }
+.b-1 { font: 400 20px/30px var(--f); letter-spacing: -.005em }
+.b-2 { font: 400 18px/28px var(--f) }
+.b-3 { font: 400 16px/24px var(--f) }
+/* the small capital label every section and every plate opens with, as on a brand sheet */
+.lab { display: flex; align-items: baseline; gap: 12px; font: 600 12px/16px var(--f); letter-spacing: .1em; text-transform: uppercase; color: var(--on) }
+.lab b { font-weight: 600; color: var(--on-mute) }
+.mute { color: var(--on-mute) }
+
+/* ---- small parts ---- */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 24px; border: 0; border-radius: 999px; background: var(--on); color: var(--bg); font: 500 16px/24px var(--f); letter-spacing: -.01em; text-decoration: none; white-space: nowrap; cursor: pointer; transition: transform .4s var(--ease) }
+.btn:hover, .btn:focus-visible { transform: translateY(-2px) }
+.btn:active { transform: scale(.97) }
+.btn.sm { min-height: 40px; padding: 0 18px; font-size: 15px }
+.btn.acc { background: var(--acc); color: var(--on-acc) }
+.btn.line { background: none; color: var(--on); box-shadow: inset 0 0 0 1px var(--on) }
+
+/* ---- the logo: the shape, and the name beside it ---- */
+.mk { width: var(--ms, 1em); height: var(--ms, 1em); color: var(--acc) }
+.lockup { display: inline-flex; align-items: center; gap: .34em; font: 600 var(--ls, 24px)/1.1 var(--f); letter-spacing: -.045em; white-space: nowrap }
+.lockup .mk { --ms: .84em; flex: none }
+.icon { display: grid; place-items: center; flex: none; width: var(--is, 120px); aspect-ratio: 1; border-radius: calc(var(--is, 120px) * .22); background: var(--acc); color: var(--on-acc) }
+.icon svg { width: 54%; height: 54% }
+
+/* ---- the stage: the name set as wide as its box, and the shape over its letters (the landing page's hero, and the board's cover) ----
+   --w is the name's width in ems and --gaps its letter gaps, both set by kit_minimal.py, so any name from 3 to 10 letters fills the width.
+   A short name stops growing at --cap (54% of the screen's height, and never over 640 px) and spreads its letters out to the edges instead (--sp). */
+.stage { width: min(100% - 48px, 1600px); margin: 0 auto; container-type: inline-size }
+.stage > * { --F: min(calc(100cqw / var(--w)), var(--cap, 54vh), 640px); --sp: max(0px, calc((100cqw - var(--w) * var(--F)) / var(--gaps))) }
+.st { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) }
+.st > * { grid-area: 1 / 1 }
+.rows { display: grid; justify-items: start; margin: 0; font: 700 var(--F)/.92 var(--f); color: var(--on) }
+.nm { margin-right: calc(var(--sp) * -1); letter-spacing: calc(-.055em + var(--sp)); white-space: nowrap }
+.rows .nm:nth-child(n + 2) { display: none }
+/* The cut: the shape, in the one colour, lying over the type. Inside it is a second copy of the type, lined up with the first and set in
+   the colour of the ground, as if the letters were cut out of the shape. So they change colour exactly where the shape covers them,
+   on paper and on ink alike, and the word still reads.
+   --la and --li, from kit_minimal.py, put the shape's centre on a letter. It moves by transform alone (--dx, --dy), and the copy inside
+   moves the other way, so the letters stay where they are. --ss is its width, --ar its height as a share of that,
+   --row the line it sits on (in type sizes from the top) and --drop how far below that line's middle. */
+.cut { --ss: calc(var(--F) * .8); --hh: calc(var(--ss) * var(--ar, 1)); --lx: clamp(var(--ss) / 2, calc(var(--la) * var(--F) + var(--li) * var(--sp)), 100cqw - var(--ss) / 2); --ly: calc(var(--F) * (var(--row, .5) + var(--drop, 0)));
+  position: absolute; z-index: 1; left: calc(var(--lx) - var(--ss) / 2); top: calc(var(--ly) - var(--hh) / 2); width: var(--ss); height: var(--hh); overflow: hidden; background: var(--acc);
+  transform: translate(var(--dx, 0px), var(--dy, 0px)); transition: transform .8s var(--ease) }
+.cut-in { position: absolute; left: calc(var(--ss) / 2 - var(--lx)); top: calc(var(--hh) / 2 - var(--ly)); width: 100cqw;
+  transform: translate(calc(var(--dx, 0px) * -1), calc(var(--dy, 0px) * -1)); transition: transform .8s var(--ease) }
+.cut-in > * { color: var(--bg) }
+/* the six shapes */
+[data-shape="dot"] .cut, [data-shape="ring"] .cut { border-radius: 50% }
+[data-shape="ring"] .cut { -webkit-mask: radial-gradient(closest-side, #0000 calc(52% - 1px), #000 52%); mask: radial-gradient(closest-side, #0000 calc(52% - 1px), #000 52%) }
+[data-shape="half"] .cut { --ar: .5; border-radius: 999px 999px 0 0 }
+[data-shape="arc"] .cut { border-radius: 999px 0 0 0 }
+/* the bar sits low, across the feet of the letters, where it underlines the word; through the middle it would strike the word out */
+[data-shape="bar"] .cut { --ar: .2; --ss: calc(var(--F) * 1.25); --drop: .3; border-radius: 999px }
+
+/* ---- the phone: drawn by screens.py (screens.css, inlined after this) and dressed by the --sc-* properties on <html>. 280 px wide
+   wherever it stands; its symbol is the app icon, in the phone's own colour even on ink. ---- */
+.sc { --sc-fs: calc(280px / 18) }
+.sc-sym .icon { --is: 2em; background: var(--sc-accent); color: var(--sc-on-accent) }
+
+/* ---- QR code ---- */
+.qr { width: 96px; height: 96px; fill: var(--qr, var(--ink)) }
+
+/* ---- launch posts: Instagram post and story, WhatsApp forward (on the board and on the posts page) ---- */
+.launch { display: grid; grid-template-columns: 420px 270px 1fr; gap: 32px; align-items: start }
+.igp { position: relative; display: grid; align-content: space-between; justify-items: start; width: 420px; height: 420px; padding: 28px; overflow: hidden; background: var(--wash); color: var(--ink) }
+.igp .lockup { --ls: 20px }
+.igp-t { position: relative; max-width: 78%; font: 600 var(--fs, 56px)/1 var(--f); letter-spacing: -.05em; text-wrap: balance }
+.igp > .mk { position: absolute; right: -56px; bottom: -56px; --ms: 240px }
+.cap { margin-top: 16px; max-width: 420px; font: 400 14px/20px var(--f); color: var(--on-mute) }
+.cap b { color: var(--on); font-weight: 600 }
+.story { position: relative; display: grid; align-content: space-between; justify-items: start; width: 270px; height: 480px; padding: 24px 20px; overflow: hidden }
+.story .lockup { --ls: 18px }
+.story-t { position: relative; font: 600 var(--fs, 44px)/1 var(--f); letter-spacing: -.05em; text-wrap: balance }
+.story > .mk { position: absolute; right: -72px; top: 96px; --ms: 220px }
+.story-n { position: relative; font: 400 14px/20px var(--f); color: var(--on-mute) }
+.story-n:empty { display: none }
+.story .btn { position: relative }
+.wa { border-radius: var(--r-3); overflow: hidden; background: #0b141a; color: #e9edef; font: 400 14px/20px var(--f) }
+.wa header { padding: 12px 16px; background: #1f2c34 }
+.wa header b { display: block; font-weight: 600 }
+.wa header small { color: #8696a0 }
+.wa-b { display: grid; justify-items: end; gap: 8px; padding: 20px 16px }
+.wa-m { --pad: 6px; max-width: 320px; padding: var(--pad); border-radius: var(--r-2) var(--r-1) var(--r-2) var(--r-2); background: #005c4b }
+.wa-m p { padding: 6px 8px 2px }
+.wa-m time { display: block; text-align: right; padding: 0 8px 4px; font-size: 11px; color: #a7c4bd }
+.wa-l { display: grid; grid-template-columns: 84px 1fr; border-radius: calc(var(--r-2) - var(--pad)); overflow: hidden; background: #024a3d }
+.wa-l .icon { --is: 84px; border-radius: 0 }
+.wa-l div { padding: 8px 12px }
+.wa-l b { display: block; font-weight: 600 }
+.wa-l small { color: #a7c4bd }
+
+/* Stillness: the visitor asked for less motion, or the page was opened with ?reduce (the head script sets .rm). */
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } }
+.rm *, .rm *::before, .rm *::after { animation: none !important; transition: none !important }

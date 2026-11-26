@@ -1,0 +1,9 @@
+<!-- Minimal's shapes: six marks, each one plain figure, drawn in the current colour. Inlined once per page; pieces point at them with <use>. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="mk-dot" viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="currentColor"/></symbol>
+  <symbol id="mk-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="32" fill="none" stroke="currentColor" stroke-width="20"/></symbol>
+  <symbol id="mk-half" viewBox="0 0 100 100"><path d="M8 71a42 42 0 0 1 84 0Z" fill="currentColor"/></symbol>
+  <symbol id="mk-arc" viewBox="0 0 100 100"><path d="M10 90A80 80 0 0 1 90 10V90Z" fill="currentColor"/></symbol>
+  <symbol id="mk-bar" viewBox="0 0 100 100"><rect x="8" y="36" width="84" height="28" rx="14" fill="currentColor"/></symbol>
+  <symbol id="mk-square" viewBox="0 0 100 100"><rect x="12" y="12" width="76" height="76" fill="currentColor"/></symbol>
+</svg>

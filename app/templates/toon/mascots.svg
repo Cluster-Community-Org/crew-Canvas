@@ -1,0 +1,116 @@
+<!-- Toon's mascots: six bodies and one shared rig (a face, and arms, legs, gloves and shoes in three poses), all on one 288 by 288 sheet
+     so any body takes any pose. A mascot is three or four <use>s stacked: the pose's limbs, the body, the face, and a front hand if the pose has one.
+     brand.css colours them: m-l is a limb, m-o an outline, m-t a thin line; m-b, m-2, m-3, m-w and m-k are the fills. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <clipPath id="tn-round"><circle cx="120" cy="112" r="58"/></clipPath>
+    <!-- an open glove, wrist at 0 27; a thumbs-up and a pointing finger, wrist at -28 4; a fist; a sneaker, ankle at 0 0, toe to the right -->
+    <g id="tn-hand">
+      <path class="m-o m-w" d="M-11 16C-20 10-23 0-19-6C-23-16-18-25-13-23C-8-21-7-14-7-10C-8-22-5-31 0-31C5-31 8-22 7-10C7-14 8-21 13-23C18-25 23-16 19-6C21-2 21 2 20 4C28-2 36 2 33 9C31 14 24 15 18 13C17 15 14 17 11 16Z"/>
+      <path class="m-t" d="M-6 1v7M0 2v7M6 1v7"/>
+      <rect class="m-o m-w" x="-13" y="14" width="26" height="13" rx="6.5"/>
+    </g>
+    <g id="tn-thumb">
+      <path class="m-o m-w" d="M-16-6C-16-12-10-13-7-12L-7-27C-7-36 7-36 7-27L7-12L12-12C18-12 20-8 20-2L20 12C20 18 16 20 10 20L-8 20C-14 20-16 16-16 10Z"/>
+      <path class="m-t" d="M8-3H19M8 5H19M8 12H18"/>
+      <rect class="m-o m-w" x="-29" y="-9" width="13" height="28" rx="6.5"/>
+    </g>
+    <g id="tn-point">
+      <path class="m-o m-w" d="M-14-12H2C8-14 12-12 13-9H34C42-9 42 3 34 3H17V10C17 16 13 18 7 18H-8C-14 18-16 14-16 8V-6C-16-10-16-12-14-12Z"/>
+      <path class="m-t" d="M7 4H17M7 11H16"/>
+      <rect class="m-o m-w" x="-29" y="-11" width="13" height="28" rx="6.5"/>
+    </g>
+    <g id="tn-fist">
+      <path class="m-o m-w" d="M-14-10C-18-2-18 8-12 13C-4 18 8 17 14 11C19 5 18-6 12-11C4-16-8-16-14-10Z"/>
+      <path class="m-t" d="M-5-13v8M2-14v8M9-12v7"/>
+    </g>
+    <g id="tn-shoe">
+      <rect class="m-o m-w" x="-8" y="-13" width="16" height="13" rx="5"/>
+      <path class="m-o m-2" d="M-11-3C-14 6-14 12-12 15H27C33 15 33 6 25 3C18 1 12-1 9-5C6-9-8-9-11-3Z"/>
+      <rect class="m-o m-w" x="-15" y="13" width="48" height="9" rx="4.5"/>
+      <path class="m-t" d="M15 2C13 6 13 10 14 13"/>
+    </g>
+  </defs>
+
+  <!-- the face: pie-cut eyes that touch, floating brows, a wide open smile -->
+  <symbol id="tn-face" viewBox="-24 -8 288 288">
+    <ellipse class="m-o m-w" cx="108" cy="98" rx="11.5" ry="17"/><ellipse class="m-o m-w" cx="132" cy="98" rx="11.5" ry="17"/>
+    <ellipse class="m-k" cx="111" cy="103" rx="6.5" ry="10"/><ellipse class="m-k" cx="135" cy="103" rx="6.5" ry="10"/>
+    <path class="m-w" d="M111 103l3-11l6 7zM135 103l3-11l6 7z"/>
+    <path class="m-t" d="M97 76q9-8 18-3M126 73q9-5 18 3"/>
+    <path class="m-o m-k" d="M100 124C106 146 134 146 140 124C128 129 112 129 100 124Z"/>
+    <path class="m-2" d="M111 137C116 132 125 132 130 137C125 141 116 141 111 137Z"/>
+  </symbol>
+
+  <!-- pose: wave. Standing, one glove up. -->
+  <symbol id="tn-wave-back" viewBox="-24 -8 288 288">
+    <ellipse class="m-k" cx="120" cy="263" rx="62" ry="6"/>
+    <path class="m-l" d="M106 150C104 185 100 215 98 240M134 150C136 185 140 215 142 240"/>
+    <use href="#tn-shoe" transform="translate(98 240) scale(-1 1)"/><use href="#tn-shoe" transform="translate(142 240)"/>
+    <path class="m-l" d="M78 118C54 124 44 142 48 164M162 114C190 116 204 98 200 78"/>
+    <use href="#tn-hand" transform="translate(48 188) rotate(180)"/>
+    <use href="#tn-hand" transform="translate(203 52) rotate(8)"/>
+  </symbol>
+  <!-- pose: walk. Mid-stride, pointing the way. -->
+  <symbol id="tn-walk-back" viewBox="-24 -8 288 288">
+    <ellipse class="m-k" cx="122" cy="263" rx="74" ry="6"/>
+    <path class="m-l" d="M108 150C102 182 86 204 66 222M132 150C142 180 158 206 172 232"/>
+    <use href="#tn-shoe" transform="translate(66 226) rotate(38)"/><use href="#tn-shoe" transform="translate(172 238) rotate(-14)"/>
+    <path class="m-l" d="M80 110C56 112 42 128 40 150M160 108C184 104 196 90 202 72"/>
+    <use href="#tn-hand" transform="translate(38 174) rotate(190)"/>
+    <use href="#tn-point" transform="translate(213 50) rotate(-58)"/>
+  </symbol>
+  <!-- pose: thumb. One fist on the hip, one thumb up. -->
+  <symbol id="tn-thumb-back" viewBox="-24 -8 288 288">
+    <ellipse class="m-k" cx="122" cy="263" rx="64" ry="6"/>
+    <path class="m-l" d="M106 150C104 185 102 215 100 240M134 150C146 180 136 212 150 240"/>
+    <use href="#tn-shoe" transform="translate(100 240) scale(-1 1)"/><use href="#tn-shoe" transform="translate(150 240)"/>
+    <path class="m-l" d="M80 108C38 112 36 150 76 152M160 112C182 122 196 116 206 104"/>
+    <use href="#tn-thumb" transform="translate(222 91) rotate(-20)"/>
+  </symbol>
+  <symbol id="tn-thumb-front" viewBox="-24 -8 288 288"><use href="#tn-fist" transform="translate(80 152)"/></symbol>
+
+  <!-- the six bodies -->
+  <symbol id="tn-sunny" viewBox="-24 -8 288 288">
+    <path class="m-o m-b" d="M120 42L134.2 58.9L155 51.4L158.9 73.1L180.6 77L173.1 97.8L190 112L173.1 126.2L180.6 147L158.9 150.9L155 172.6L134.2 165.1L120 182L105.8 165.1L85 172.6L81.1 150.9L59.4 147L66.9 126.2L50 112L66.9 97.8L59.4 77L81.1 73.1L85 51.4L105.8 58.9Z"/>
+  </symbol>
+  <symbol id="tn-daisy" viewBox="-24 -8 288 288">
+    <g class="m-o m-w"><circle cx="120" cy="69" r="21"/><circle cx="150.4" cy="81.6" r="21"/><circle cx="163" cy="112" r="21"/><circle cx="150.4" cy="142.4" r="21"/><circle cx="120" cy="155" r="21"/><circle cx="89.6" cy="142.4" r="21"/><circle cx="77" cy="112" r="21"/><circle cx="89.6" cy="81.6" r="21"/></g>
+    <g class="m-w"><circle cx="120" cy="69" r="18.5"/><circle cx="150.4" cy="81.6" r="18.5"/><circle cx="163" cy="112" r="18.5"/><circle cx="150.4" cy="142.4" r="18.5"/><circle cx="120" cy="155" r="18.5"/><circle cx="89.6" cy="142.4" r="18.5"/><circle cx="77" cy="112" r="18.5"/><circle cx="89.6" cy="81.6" r="18.5"/></g>
+    <circle class="m-o m-b" cx="120" cy="112" r="40"/>
+  </symbol>
+  <symbol id="tn-cuppa" viewBox="-24 -8 288 288">
+    <path class="m-l" d="M130 52L141 18L162 11"/><path d="M130 52L141 18L162 11" fill="none" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="stroke:var(--c2)"/>
+    <path class="m-o m-b" d="M72 72L83 168C83.500 172 87 175 92 175H148C153 175 156.500 172 157 168L168 72Z"/>
+    <path class="m-o m-3" d="M79.500 138H160.500L157.500 164H82.500Z"/>
+    <path class="m-o m-w" d="M80 58C82 46 158 46 160 58Z"/>
+    <rect class="m-o m-w" x="64" y="56" width="112" height="18" rx="7"/>
+  </symbol>
+  <symbol id="tn-globo" viewBox="-24 -8 288 288">
+    <circle class="m-3" cx="120" cy="112" r="58"/>
+    <g class="m-b" clip-path="url(#tn-round)">
+      <path class="m-o" d="M56 70C78 56 96 60 104 50C116 44 126 58 116 68C106 76 92 70 86 82C80 94 64 90 56 100Z"/>
+      <path class="m-o" d="M150 54C162 60 160 74 172 78C184 82 186 96 180 104V50Z"/>
+      <path class="m-o" d="M70 150C84 140 96 148 104 142C116 136 128 146 122 158C118 168 104 166 98 176H70Z"/>
+      <path class="m-o" d="M150 140C160 132 176 138 182 130V160C170 166 156 160 150 150Z"/>
+    </g>
+    <circle class="m-o" cx="120" cy="112" r="58" fill="none"/>
+  </symbol>
+  <symbol id="tn-bulby" viewBox="-24 -8 288 288">
+    <path class="m-t" d="M120 24v12M76 40l7 10M164 40l-7 10M48 76l11 5M192 76l-11 5"/>
+    <path class="m-o m-w" d="M97 160h46v22c0 4-3 7-7 7h-32c-4 0-7-3-7-7z"/>
+    <path class="m-t" d="M98 171h44"/>
+    <path class="m-o m-b" d="M120 46C152 46 174 70 174 100C174 122 160 136 152 146C148 152 147 157 147 162H93C93 157 92 152 88 146C80 136 66 122 66 100C66 70 88 46 120 46Z"/>
+  </symbol>
+  <symbol id="tn-twinkle" viewBox="-24 -8 288 288">
+    <path class="m-o m-b" transform="translate(120 110) scale(1.14) translate(-120 -116)" d="M120 44L143.500 83.600L188.500 93.800L158 128.400L162.300 174.200L120 156L77.700 174.200L82 128.400L51.500 93.800L96.500 83.600Z"/>
+  </symbol>
+
+  <!-- what goes round the mascot: a sticker burst (with its own block of shadow), a sparkle and a cloud -->
+  <symbol id="tn-burst" viewBox="-6 -6 112 120">
+    <path class="m-o m-n m-k" transform="translate(0 7)" d="M50 0L58 9.8L69.1 3.8L72.8 15.9L85.4 14.6L84.1 27.2L96.2 30.9L90.2 42L100 50L90.2 58L96.2 69.1L84.1 72.8L85.4 85.4L72.8 84.1L69.1 96.2L58 90.2L50 100L42 90.2L30.9 96.2L27.2 84.1L14.6 85.4L15.9 72.8L3.8 69.1L9.8 58L0 50L9.8 42L3.8 30.9L15.9 27.2L14.6 14.6L27.2 15.9L30.9 3.8L42 9.8Z"/>
+    <path class="m-o m-n m-s" d="M50 0L58 9.8L69.1 3.8L72.8 15.9L85.4 14.6L84.1 27.2L96.2 30.9L90.2 42L100 50L90.2 58L96.2 69.1L84.1 72.8L85.4 85.4L72.8 84.1L69.1 96.2L58 90.2L50 100L42 90.2L30.9 96.2L27.2 84.1L14.6 85.4L15.9 72.8L3.8 69.1L9.8 58L0 50L9.8 42L3.8 30.9L15.9 27.2L14.6 14.6L27.2 15.9L30.9 3.8L42 9.8Z"/>
+  </symbol>
+  <symbol id="tn-spark" viewBox="-4 -4 48 48"><path class="m-o m-n m-w" d="M20 0C22 13 27 18 40 20C27 22 22 27 20 40C18 27 13 22 0 20C13 18 18 13 20 0Z"/></symbol>
+  <symbol id="tn-cloud" viewBox="-4 -4 128 64"><path class="m-o m-n m-w" d="M22 54C6 54 2 38 15 33C12 18 31 11 40 22C46 5 73 5 77 22C91 13 108 26 99 39C114 40 112 54 99 54Z"/></symbol>
+</svg>
