@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Start here · Crew Canvas (mockup)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+/* MOCKUP of the new home page: watch a run, bring a key, start the run, in that order.
+   Every piece is the canvas's own (index.html / home.html): top bar and its section chips, crew rail, dotted board,
+   numbered section frames, paper cards, stickies, talking cursors, pick tiles and the bottom bar with its "your call" tone. */
+:root {
+  color-scheme: dark;
+  --fg: #e7eaee; --muted: #8b95a2; --accent: #9db8ff; --ok: #5ee08f; --wait: #f6c453; --bad: #ff7a85;
+  --paper: #f4f3ee; --ink: #15191e; --ink-2: #555c66; --rule: #dcdad2; --note: #fde68a;
+  --sans: "Geist", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html { background: #0b0e12; scroll-behavior: smooth }
+body { margin: 0; color: var(--fg); font: 14px/1.5 var(--sans) }
+h1, h2, h3, p, dl, dd, ol { margin: 0 }
+ol { padding: 0; list-style: none }
+img, video { display: block; max-width: 100%; height: auto }
+button, input { font: inherit; color: inherit }
+button { cursor: pointer }
+a { color: inherit; text-decoration: none }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 4px; border: 1px solid #2f3945; color: var(--muted); background: #0a0c10 }
+.px { image-rendering: pixelated; display: block; flex: none; border-radius: 4px; background: #1a2029 }
+
+/* ---- shell: the canvas's top bar (with its section chips) and crew rail ---- */
+.c-top { position: sticky; top: 0; z-index: 5; height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 14px; background: #0e1217; border-bottom: 1px solid #1c232b; white-space: nowrap; font-size: 13px }
+.c-home { display: flex; align-items: center; gap: 12px; min-width: 0 }
+.c-logo { flex: none; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--accent); color: #0b0e12; font-weight: 700 }
+.c-crumb { color: var(--muted) } .c-crumb i { font-style: normal; color: #3d4856; margin: 0 4px } .c-crumb b { color: #fff; font-weight: 600 }
+.c-secs { display: flex; gap: 6px; margin-left: 20px; margin-right: auto; font: 500 11.5px var(--mono); color: #6b7581 }
+.c-secs a { padding: 3px 10px; border-radius: 99px; border: 1px solid #222a34; transition: color .3s, border-color .3s }
+.c-secs a.on { color: var(--fg); border-color: #4b5664 }
+.c-secs a.done { color: var(--ok); border-color: #263a2f }
+.c-secs em { font-style: normal; margin-left: 7px; opacity: .7 }
+.c-follow { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid #222a34; background: #161b22; font: 500 12px var(--sans); color: #c3cad3 }
+.c-follow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok) }
+.c-follow.none { border-color: var(--wait); color: #f3d68b } .c-follow.none::before { background: var(--wait) }
+.c-link { color: var(--muted); font-size: 12.5px } .c-link:hover { color: #fff }
+.c-team { position: fixed; left: 0; top: 44px; bottom: 0; width: 196px; z-index: 4; display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; overflow: auto; background: #0d1014; border-right: 1px solid #1e252d; font-size: 13px; color: #959fab }
+.b-sec { padding: 11px 8px 4px; font-size: 11.5px; color: #5c6673; font-weight: 500 }
+.b-mem { display: flex; align-items: center; gap: 9px; padding: 3px 8px; border-radius: 6px; min-width: 0 }
+.b-mem > div { min-width: 0; line-height: 1.2 }
+.b-mem b { display: block; font-weight: 500; color: #c3cad3; font-size: 13px }
+.b-st { display: block; font-size: 11px; color: #5c6673; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.b-mem .av { position: relative; flex: none } .b-mem .av .px { border-radius: 6px }
+.b-mem .av i { position: absolute; right: -3px; bottom: -3px; width: 9px; height: 9px; border-radius: 50%; background: #2e6b47; border: 2px solid #0d1014 }
+.b-mem.you { background: rgb(246 196 83 / .1) } .b-mem.you .b-st { color: var(--wait) }
+
+/* ---- the board and its numbered section frames ---- */
+.board { margin-left: 196px; min-height: calc(100vh - 44px); padding: 32px 32px 120px; background-image: radial-gradient(#222a35 1.5px, transparent 1.7px); background-size: 28px 28px }
+.page { max-width: 1180px; margin: 0 auto; display: grid; gap: 32px; container-type: inline-size }
+.c-sec { position: relative; border-radius: 28px; background: rgb(255 255 255 / .022); border: 1.5px solid #1f2731; padding: 84px 32px 32px; scroll-margin-top: 64px; transition: border-color .4s, opacity .4s }
+.c-sec > h2 { position: absolute; left: 32px; top: 20px; font: 600 34px var(--sans); letter-spacing: -.02em; color: #465262 }
+.c-sec > h2 i { font-style: normal; color: #2c3541; margin-right: 14px }
+.c-sec > em { position: absolute; right: 32px; top: 36px; font: 500 11.5px var(--mono); font-style: normal; color: #6b7581 }
+.c-sec.now { border-color: #4b5664 }   /* the step you are on, as the canvas marks the section being worked */
+.c-sec.now > h2 { color: #c3cad3 }
+.c-sec.done > h2 i, .c-sec.done > em { color: var(--ok) }
+/* a step you have not reached yet is a ghost frame, as an empty slot is on the canvas */
+.c-sec.ghost { background: none; border-style: dashed; border-color: #313b47; padding-bottom: 32px }
+.c-sec.ghost > .body { display: none }
+.c-sec .peek { display: none }
+.c-sec.ghost .peek { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font: 12.5px var(--mono); color: #556170 }
+.c-sec.done > .body { display: none }
+.c-sec .sum { display: none }
+.c-sec.done .sum { display: block }
+
+/* paper cards, stickies, cursors, pick tiles, the bottom bar (all from the canvas) */
+.kc { min-width: 0; display: flex; flex-direction: column; border-radius: 13px; background: var(--paper); color: var(--ink); font-size: 14.5px; line-height: 1.45; box-shadow: 0 12px 34px rgb(0 0 0 / .4) }
+.kc > header { flex: none; display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 12px; border-radius: 11px 11px 0 0; background: color-mix(in srgb, var(--c) 42%, var(--paper)); font-size: 14px; white-space: nowrap; min-width: 0 }
+.kc > header b { font-weight: 700; overflow: hidden; text-overflow: ellipsis }
+.kc > header .px { border-radius: 6px; background: rgb(21 25 30 / .13) }
+.kc-who { flex: 1 1 0; min-width: 0; font-size: 12.5px; color: rgb(21 25 30 / .62); overflow: hidden; text-overflow: ellipsis }
+.kc-st { flex: none; margin-left: auto; font: 500 11.5px var(--mono); color: rgb(21 25 30 / .7) }
+.kc-body { padding: 12px 14px; display: grid; gap: 8px }
+.c-sticky { display: grid; align-content: space-between; gap: 10px; padding: 14px 16px; background: var(--note); color: #1d1a0f; font-size: 17px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; transform: rotate(-2deg); box-shadow: 0 12px 30px rgb(0 0 0 / .4) }
+.c-sticky footer { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 500; letter-spacing: 0; color: #5c5330 }
+.c-sticky footer .px { border-radius: 50% }
+.c-sticky.ghost { background: transparent; border: 2px dashed #313b47; box-shadow: none; color: #6b7581 }
+.c-sticky.ghost footer { color: #556170 }
+.cur { position: absolute; display: block; z-index: 2 }
+.cur svg { display: block; width: 18px; height: 22px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .5)) }
+.cur path { fill: var(--c); stroke: #0b0e12; stroke-width: 1.5; stroke-linejoin: round }
+.cur-l { position: absolute; left: 13px; top: 17px; width: max-content; display: grid; gap: 1px; padding: 3px 10px 3px 4px; border-radius: 4px 14px 14px 14px; background: var(--c); color: #0b0e12; white-space: nowrap; font-size: 12.5px; font-weight: 600; box-shadow: 0 6px 16px rgb(0 0 0 / .4) }
+.cur-l > span:first-child { display: flex; align-items: center; gap: 6px }
+.cur-l .px { border-radius: 50%; background: rgb(11 14 18 / .2) }
+.cur-c { max-width: 270px; padding: 0 2px 3px 4px; font-size: 12px; font-weight: 500; white-space: normal }
+.says { position: static } .says .cur-l { position: static; width: fit-content; max-width: 100% } .says .cur-c { max-width: none }
+.c-prompt { min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 8px 8px 16px; border-radius: 12px; background: rgb(21 26 33 / .96); border: 1px solid #2f3945; box-shadow: 0 16px 40px rgb(0 0 0 / .5); font-size: 13.5px; color: #c3cad3 }
+.c-prompt b { color: #fff; font-weight: 600 }
+.c-prompt > span:not(.dia):not(.c-dot) { flex: 1; min-width: 0 }
+.c-prompt input { flex: 1; width: 0; min-width: 0; height: 30px; border: 0; outline: 0; background: none; color: var(--fg); font: 14.5px/21px var(--sans) }
+.c-prompt input::placeholder { color: #6b7581 }
+.c-prompt button { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid #2f3945; background: #1b222b; font-size: 12.5px; color: #c3cad3; white-space: nowrap }
+.c-prompt button:hover { color: #fff; border-color: #4b5664 }
+.c-prompt button.you { border-color: var(--note); background: var(--note); color: #1d1a0f; font-weight: 600 }
+.c-prompt button.you:hover { background: #fff0ae }
+.c-prompt svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+.c-prompt:focus-within { border-color: var(--accent) }
+.c-prompt.ask { border-color: var(--wait); color: #f3d68b }
+.c-prompt.ok { border-color: var(--ok); color: #b5f3cb }
+.c-prompt.big { min-height: 62px; padding: 10px 10px 10px 20px; border-radius: 14px }
+.c-prompt.big input { font-size: 18px; height: 40px }
+.c-prompt.big button { height: 40px; padding: 0 16px; font-size: 14px; border-radius: 10px }
+.dia { flex: none; display: inline-block; width: 11px; height: 11px; border: 2px solid var(--wait); background: rgb(246 196 83 / .25); border-radius: 2px; transform: rotate(45deg) }
+.c-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok) }
+.opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; border: 0; padding: 0; margin: 0 }
+.opt { position: relative; display: grid; gap: 3px; align-content: start; text-align: left; padding: 11px 13px; border-radius: 9px; border: 1px solid #2c3540; background: #151b22; cursor: pointer; transition: border-color .15s, background .15s }
+.opt:hover { border-color: var(--accent); background: #18202a }
+.opt input { position: absolute; opacity: 0; pointer-events: none }
+.opt .lbl { font-size: 15px; font-weight: 600; padding-right: 22px }
+.opt .sub { font-size: 12px; color: var(--muted) }
+.opt .tag { justify-self: start; margin-top: 4px; font: 500 10.5px var(--mono); padding: 1px 7px; border-radius: 99px; background: rgb(94 224 143 / .12); color: var(--ok) }
+.opt kbd { position: absolute; right: 9px; top: 9px }
+.opt:has(input:checked) { border-color: var(--ok); background: #13231a }
+
+/* ---- what the home page adds: big words, the human's yellow button ---- */
+.say { font: 600 clamp(30px, 3.9cqw, 44px)/1.08 var(--sans); letter-spacing: -.02em; color: #fff; text-wrap: balance }
+.say em { font-style: normal; color: var(--wait) }
+.lead { font-size: 16px; line-height: 1.5; color: var(--muted); max-width: 500px; text-wrap: pretty }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid #2c3540; background: #151b22; font: 600 15px var(--sans); color: var(--fg) }
+.btn:hover { border-color: var(--accent); background: #18202a }
+.btn.you { border-color: var(--note); background: var(--note); color: #1d1a0f } .btn.you:hover { background: #fff0ae }
+.hint { font: 500 11.5px var(--mono); color: #6b7581 }
+.hint a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
+
+/* the intro: big words left, the three steps as stickies on a wire right */
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; padding: 8px 0 8px }
+.intro > div:first-child { display: grid; gap: 18px; justify-items: start }
+.path { position: relative; height: 300px }
+.path svg.wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.path svg.wire path { fill: none; stroke: #3b4756; stroke-width: 2; stroke-dasharray: 6 6 }
+.path .c-sticky { position: absolute; width: 190px; min-height: 118px; font-size: 16px; cursor: pointer; transition: transform .25s }
+.path .c-sticky:hover { transform: rotate(0deg) translateY(-3px) }
+.path .s1 { left: 0; top: 18px; transform: rotate(-3deg) }
+.path .s2 { left: 34%; top: 120px; transform: rotate(2deg) }
+.path .s3 { right: 0; top: 30px; transform: rotate(-1.5deg) }
+.path .c-sticky small { display: block; font: 500 11px var(--mono); color: #7a6f3f; margin-bottom: 4px }
+.path .c-sticky.ghost small { color: #556170 }
+.check { position: absolute; right: -10px; top: -12px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #0b2a17; font-weight: 800; box-shadow: 0 6px 14px rgb(0 0 0 / .4); transform: rotate(8deg) }
+
+/* step 1: the video, its chapters as the crew's own lines */
+.watch { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 28px; align-items: start }
+.vid { position: relative; border-radius: 10px; overflow: hidden; background: #000; box-shadow: 0 18px 50px rgb(0 0 0 / .5); outline: 3px solid #fde047; outline-offset: 4px }
+.vid-l { display: flex; align-items: center; gap: 10px; height: 20px; margin-bottom: 10px; font: 500 13px var(--mono); color: var(--muted) }
+.vid-l i { font-style: normal; color: var(--ok) }
+.chap { display: grid; gap: 4px }
+.chap button { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 7px 10px; border-radius: 9px; border: 1px solid transparent; background: none }
+.chap button:hover { background: #151b22; border-color: #2c3540 }
+.chap button.on { background: #151b22; border-color: var(--c) }
+.chap b { font-weight: 600; color: #e7eaee; font-size: 13.5px; display: block }
+.chap span { font-size: 12px; color: var(--muted) }
+.chap time { font: 500 11.5px var(--mono); color: #6b7581 }
+.chap .pick b::after { content: "your call"; margin-left: 8px; font: 500 10.5px var(--mono); padding: 1px 6px; border-radius: 99px; border: 1px solid var(--wait); color: var(--wait) }
+.step-end { margin-top: 26px }
+
+/* step 2: the key */
+.key { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: start }
+.key > div { display: grid; gap: 14px; align-content: start; min-width: 0 }
+.field { display: grid; gap: 8px } .field label { font-size: 13px; font-weight: 500; color: #c3cad3 }
+.howto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+.howto .kc > header { height: 34px; font-size: 12.5px }
+.howto img { border-radius: 6px; border: 1px solid var(--rule); aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; width: 100% }
+.howto .kc-body { padding: 10px }
+.howto p { font-size: 12px; color: var(--ink-2) }
+
+/* step 3: start */
+.start { display: grid; gap: 22px }
+.ideas { display: flex; flex-wrap: wrap; gap: 16px; padding: 6px 4px 0 }
+.ideas .c-sticky { width: 200px; min-height: 96px; font-size: 14.5px; cursor: pointer; transition: transform .2s }
+.ideas .c-sticky:nth-child(2n) { transform: rotate(2deg) }
+.ideas .c-sticky:hover { transform: rotate(0) translateY(-3px) }
+.start-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center }
+
+/* the mockup's own state switcher: not part of the design */
+.mock { position: fixed; right: 16px; bottom: 16px; z-index: 9; display: flex; gap: 6px; align-items: center; padding: 8px; border-radius: 10px; background: #fff; color: #111; font: 500 12px var(--sans); box-shadow: 0 8px 24px rgb(0 0 0 / .5) }
+.mock b { padding: 0 6px; font-weight: 700 }
+.mock button { padding: 5px 10px; border-radius: 6px; border: 1px solid #ccc; background: #f4f4f4 }
+.mock button.on { background: #111; color: #fff; border-color: #111 }
+
+@media (max-width: 900px) {
+  .c-team, .c-secs, .c-link { display: none }
+  .board { margin-left: 0; padding: 20px 14px 96px }
+  .c-sec { padding: 68px 16px 20px; border-radius: 20px }
+  .c-sec > h2 { left: 16px; top: 16px; font-size: 26px } .c-sec > em { position: static; display: block; margin: -8px 0 16px }
+  .intro, .watch, .key, .start-row { grid-template-columns: minmax(0, 1fr) }
+  .path { height: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px } .path svg.wire, #youcur { display: none }
+  .path .c-sticky { position: relative; left: auto; right: auto; top: auto; width: auto; min-height: 0; padding: 10px; font-size: 13px }
+  .path .c-sticky footer { display: none }
+  .vid-l { height: auto; flex-wrap: wrap }
+  .opts { grid-template-columns: 1fr } .mock { left: 8px; right: 8px; bottom: 8px; justify-content: center }
+}
+</style>
+</head>
+<body class="s0">
+<header class="c-top">
+  <a class="c-home" href="#"><span class="c-logo">L</span><span class="c-crumb">launch-crew <i>/</i> <b>Start here</b></span></a>
+  <nav class="c-secs" aria-label="Your three steps"><a href="#watch" data-n="0">1 Watch<em>1 min</em></a><a href="#key" data-n="1">2 Key<em>2 min</em></a><a href="#run" data-n="2">3 Run<em>~5 min</em></a></nav>
+  <a class="c-link" href="#">Your projects</a>
+  <span class="c-follow none" id="who">No model yet</span>
+</header>
+<nav class="c-team" id="team" aria-label="The crew"></nav>
+
+<main class="board"><div class="page">
+
+  <!-- the intro: what this is, and the three steps on a wire -->
+  <section class="intro">
+    <div>
+      <h1 class="say">Ten AI agents build a startup from your campus problem. <em>You make the four calls.</em></h1>
+      <p class="lead">Three steps before your first run: see how a run goes, bring a free key, then tell the crew your problem.</p>
+      <a class="btn you" href="#watch">▶ Start with the 1-minute video</a>
+    </div>
+    <div class="path">
+      <svg class="wire" viewBox="0 0 560 300" preserveAspectRatio="none" aria-hidden="true"><path d="M150 90 C 220 120, 200 190, 250 190 M400 200 C 460 200, 430 110, 470 95"/></svg>
+      <a class="c-sticky s1" href="#watch" data-n="0"><span><small>step 1 · 1 min</small>Watch a run, start to launch</span><footer><img class="px" data-face="kurian" width="18" height="18" alt="">you</footer></a>
+      <a class="c-sticky s2" href="#key" data-n="1"><span><small>step 2 · 2 min</small>Bring a free key</span><footer><img class="px" data-face="dev" width="18" height="18" alt="">Developer</footer></a>
+      <a class="c-sticky s3" href="#run" data-n="2"><span><small>step 3</small>Tell the crew your problem</span><footer><img class="px" data-face="cofounder" width="18" height="18" alt="">Co-founder</footer></a>
+      <span class="cur" id="youcur" data-a="kurian" data-say="start here"></span>
+    </div>
+  </section>
+
+  <!-- step 1 -->
+  <section class="c-sec" id="watch" data-n="0"><h2><i>1</i>Watch a run</h2><em>1:12 · a real run, sped up</em>
+    <p class="sum hint">✓ Watched. <a href="#" data-again="0">Watch again</a></p>
+    <div class="body">
+      <div class="watch">
+        <div>
+          <div class="vid-l"><i>● recorded</i> Queueless · offline rehearsal, 24 Nov</div>
+          <div class="vid"><video id="v" src="../recordings/crew-canvas-run.mp4" poster="home-flow-poster.jpg" controls preload="metadata" playsinline></video></div>
+        </div>
+        <div>
+          <ol class="chap" id="chap"></ol>
+        </div>
+      </div>
+      <div class="c-prompt ask step-end"><span class="dia"></span><span><b>Your call</b> · Seen how a run goes? Next, a key so the crew can think.</span><button class="you" data-go="1">Next: bring a key →</button></div>
+    </div>
+  </section>
+
+  <!-- step 2 -->
+  <section class="c-sec" id="key" data-n="1"><h2><i>2</i>Bring a key</h2><em>free · 2 min · stays in this browser</em>
+    <div class="peek"><span>needs step 1</span><button class="btn" data-go="1" style="height:32px;font-size:13px">I've seen a run before, skip</button></div>
+    <p class="sum hint">✓ Groq key saved in this browser. <a href="#" data-again="1">Change it</a></p>
+    <div class="body">
+      <div class="key">
+        <div>
+          <span class="cur says" data-a="dev" data-say="We run on a language model, so we need a key. Groq's is free and takes two minutes. It stays in this browser; the server keeps no copy."></span>
+          <fieldset class="opts">
+            <label class="opt"><input type="radio" name="p" checked><span class="lbl">Groq</span><span class="sub">Fast open models</span><span class="tag">free · pick this</span><kbd>1</kbd></label>
+            <label class="opt"><input type="radio" name="p"><span class="lbl">NVIDIA</span><span class="sub">Open models</span><span class="tag">free</span><kbd>2</kbd></label>
+            <label class="opt"><input type="radio" name="p"><span class="lbl">Claude</span><span class="sub">The crew at its best</span><span class="tag" style="background:rgb(157 184 255 / .12);color:var(--accent)">paid</span><kbd>3</kbd></label>
+          </fieldset>
+          <div class="field"><label for="k">Your Groq API key</label>
+            <div class="c-prompt"><input id="k" type="password" placeholder="gsk_…" autocomplete="off"><button data-check>Check key</button></div></div>
+          <div class="c-prompt ok" id="okbar" hidden><span class="c-dot"></span><span><b>Groq key works</b> · kept in this browser only</span></div>
+          <p class="hint">No key and no time? <a href="#">Watch the sample run</a> (canned answers, no key).</p>
+        </div>
+        <div>
+          <p class="hint">no key yet? four steps on console.groq.com</p>
+          <div class="howto">
+            <article class="kc" style="--c:#818cf8"><header><b>1 · Sign in</b><span class="kc-st">Google works</span></header><div class="kc-body"><img src="../app/static/guide/groq-1-sign-in.jpg" alt=""></div></article>
+            <article class="kc" style="--c:#818cf8"><header><b>2 · Create API key</b></header><div class="kc-body"><img src="../app/static/guide/groq-2-create.jpg" alt=""></div></article>
+            <article class="kc" style="--c:#818cf8"><header><b>3 · Name it</b><span class="kc-st">any name</span></header><div class="kc-body"><img src="../app/static/guide/groq-3-name.jpg" alt=""></div></article>
+            <article class="kc" style="--c:#818cf8"><header><b>4 · Copy, paste here</b></header><div class="kc-body"><img src="../app/static/guide/groq-4-copy.jpg" alt=""></div></article>
+          </div>
+        </div>
+      </div>
+      <div class="c-prompt ask step-end"><span class="dia"></span><span><b>Your call</b> · Once the key checks out, on to the problem.</span><button class="you" data-go="2">Next: start your run →</button></div>
+    </div>
+  </section>
+
+  <!-- step 3 -->
+  <section class="c-sec" id="run" data-n="2"><h2><i>3</i>Start your run</h2><em>about 5 minutes · the crew stops 4 times for you</em>
+    <div class="peek"><span>needs a key</span></div>
+    <div class="body">
+      <div class="start">
+        <div class="start-row">
+          <div class="c-prompt big"><input id="prob" placeholder="Type the problem your campus has, in one sentence…"><button title="Speak it"><svg viewBox="0 0 16 16"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2"/></svg></button><button class="you">Start the run →</button></div>
+          <span class="cur says" data-a="cofounder" data-say="I'll turn it into a brief, then the crew takes over."></span>
+        </div>
+        <p class="hint">or start from one the room often shouts</p>
+        <div class="ideas" id="ideas"></div>
+        <p class="hint">thinking with Groq · gpt-oss-120b · <a href="#key" data-again="1">change</a></p>
+      </div>
+    </div>
+  </section>
+
+</div></main>
+
+<div class="mock" role="group" aria-label="Mockup states"><b>Mockup</b><button data-s="0" class="on">First visit</button><button data-s="1">Watched</button><button data-s="2">Key saved</button></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+// the crew's faces and colours, copied from home.html / index.html
+const CREW = [['cofounder', 'Co-founder', '#fde047', { skin: 2, hair: '#151515', style: 'side' }, 'writes the brief'], ['research', 'Researcher', '#38bdf8', { skin: 1, hair: '#1d1712', style: 'short', glasses: 1 }, 'searches the web'],
+  ['voice', 'User Voice', '#f472b6', { skin: 3, hair: '#111111', style: 'long' }, 'interviews students'], ['pm', 'Product', '#a3e635', { skin: 4, hair: '#3b2416', style: 'bun' }, 'cuts the MVP, prices it'],
+  ['namer', 'Brand', '#c084fc', { skin: 0, hair: '#111111', style: 'curly' }, 'names it'], ['designer', 'Designer', '#2dd4bf', { skin: 2, hair: '#1b1b1b', style: 'bun', glasses: 1 }, 'designs the brand'],
+  ['copy', 'Copywriter', '#fb923c', { skin: 3, hair: '#4a2c1a', style: 'long' }, 'writes the copy'], ['dev', 'Developer', '#818cf8', { skin: 1, hair: '#111111', style: 'cap' }, 'builds the page'],
+  ['growth', 'Growth', '#fb7185', { skin: 4, hair: '#151515', style: 'side', headset: 1 }, 'writes launch posts'], ['shark', 'The Shark', '#cbd5e1', { skin: 0, hair: '#9ca3af', style: 'short', glasses: 1 }, 'judges it'],
+  ['kurian', 'You', '#ffffff', { skin: 2, hair: '#111111', style: 'short' }, 'make the four calls', '#5b6472']];
+const SKIN = ['#6f4426', '#94603a', '#b97a4a', '#d29a68', '#e3b588'];
+function drawFace(f, shirt) {
+  const c = Object.assign(document.createElement('canvas'), { width: 12, height: 12 }), x = c.getContext('2d');
+  const row = (col, y, a, b) => { x.fillStyle = col; x.fillRect(a, y, b - a + 1, 1); }, dot = (col, ...p) => { x.fillStyle = col; p.forEach(([i, j]) => x.fillRect(i, j, 1, 1)); };
+  const s = SKIN[f.skin], hr = f.hair;
+  [[3, 2, 9], [4, 2, 9], [5, 2, 9], [6, 2, 9], [7, 2, 9], [8, 3, 8], [9, 4, 7]].forEach(([y, a, b]) => row(s, y, a, b));
+  row(shirt, 10, 2, 9); row(shirt, 11, 1, 10); dot('#1a120c', [4, 5], [7, 5]); dot('#6b3326', [5, 7], [6, 7]);
+  if (f.style === 'cap') { row(shirt, 1, 3, 8); row(shirt, 2, 2, 9); dot(hr, [2, 3], [9, 3]); row(shirt, 3, 1, 6); row('rgba(0,0,0,.35)', 3, 1, 6); } else { row(hr, 1, 3, 8); row(hr, 2, 2, 9); dot(hr, [2, 3], [9, 3]); }
+  if (f.style === 'side') row(hr, 3, 3, 5); if (f.style === 'long') for (let y = 3; y <= 8; y++) dot(hr, [1, y], [10, y]);
+  if (f.style === 'bun') row(hr, 0, 5, 6); if (f.style === 'curly') dot(hr, [3, 0], [5, 0], [7, 0], [1, 2], [10, 2], [1, 3], [10, 3], [1, 4], [10, 4]);
+  if (f.glasses) dot('#dfe6ee', [3, 5], [5, 5], [6, 5], [8, 5]); if (f.headset) { row('#2b2f36', 0, 3, 8); dot('#2b2f36', [1, 3], [10, 3], [1, 4], [10, 4], [1, 5], [10, 5], [2, 6], [3, 7]); }
+  return c.toDataURL();
+}
+const WHO = Object.fromEntries(CREW.map(([id, name, color, f, job, shirt]) => [id, { name, color, job, face: drawFace(f, shirt || color) }]));
+const face = (id, s) => `<img class="px" src="${WHO[id].face}" width="${s}" height="${s}" alt="">`;
+const flag = (id, text) => `<span class="cur-l"><span>${face(id, 20)}<b>${WHO[id].name}</b></span>${text ? `<span class="cur-c">${text}</span>` : ''}</span>`;
+$$('[data-face]').forEach(i => { i.src = WHO[i.dataset.face].face; });
+$$('.cur[data-a]').forEach(c => { c.style.setProperty('--c', WHO[c.dataset.a].color);
+  c.innerHTML = `<svg viewBox="0 0 18 22" aria-hidden="true"><path d="M2 2V18L6.5 13.8L9.6 20.5L12.2 19.3L9.2 12.8L15 12.5Z"/></svg>${flag(c.dataset.a, c.dataset.say)}`;
+  if (c.classList.contains('says')) c.firstElementChild.remove(); });
+$('#team').innerHTML = '<div class="b-sec">On this board</div>' + CREW.slice(0, 10).map(([id]) =>
+  `<div class="b-mem"><span class="av">${face(id, 22)}<i></i></span><div><b>${WHO[id].name}</b><span class="b-st">${WHO[id].job}</span></div></div>`).join('')
+  + `<div class="b-sec">Human</div><div class="b-mem you"><span class="av">${face('kurian', 22)}<i></i></span><div><b>You</b><span class="b-st">${WHO.kurian.job}</span></div></div>`;
+
+// step 1: the video's chapters, each told by the agent doing that part (times from recordings/crew-canvas-run.mp4)
+const CH = [[10, 'kurian', 'You say the problem', 'typed or spoken, one sentence'], [16, 'cofounder', 'The crew gets to work', 'brief, web research, student interviews'],
+  [24, 'namer', 'Pick 1: the name', 'three names, you choose', 1], [32, 'designer', 'Pick 2: the brand', 'three brand directions', 1],
+  [44, 'dev', 'Pick 3: the page layout', 'three real landing pages', 1], [52, 'cofounder', 'Pick 4: ship it or hold', 'nothing is saved before you say so', 1],
+  [56, 'growth', 'What you keep', 'brand board, landing page, launch posts']];
+const v = $('#v'), mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+$('#chap').innerHTML = CH.map(([t, a, b, sub, pick]) => `<li><button class="${pick ? 'pick' : ''}" data-t="${t}" style="--c:${WHO[a].color}">${face(a, 22)}<span><b>${b}</b><span>${sub}</span></span><time>${mmss(t)}</time></button></li>`).join('');
+$('#chap').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (!b) return; v.currentTime = +b.dataset.t; v.play(); });
+v.addEventListener('timeupdate', () => { const i = CH.findLastIndex(([t]) => v.currentTime >= t); $$('#chap button').forEach((b, j) => b.classList.toggle('on', j === i)); });
+v.addEventListener('ended', () => state(Math.max(stage, 1)));
+
+// step 3: problems the room often shouts
+$('#ideas').innerHTML = ['Cafeteria menu, or a way to order early', 'Finding a khali classroom in a free hour', 'Autos to Pari Chowk are unsafe and late', 'Notes are scattered across WhatsApp groups']
+  .map(t => `<div class="c-sticky" tabindex="0"><span>${t}</span><footer>${face('kurian', 18)}from the room</footer></div>`).join('');
+$('#ideas').addEventListener('click', e => { const s = e.target.closest('.c-sticky'); if (s) { $('#prob').value = s.textContent.replace('from the room', '').trim(); $('#prob').focus(); } });
+$('[data-check]').addEventListener('click', () => { $('#okbar').hidden = false; });
+
+// the gating: a step opens when the one before it is done. 0 = first visit, 1 = watched, 2 = key saved
+let stage = 0;
+function state(n) {
+  stage = n; document.body.className = `s${n}`;
+  $$('.c-sec').forEach(s => { const i = +s.dataset.n; s.classList.toggle('done', i < n); s.classList.toggle('now', i === n); s.classList.toggle('ghost', i > n); });
+  $$('.c-secs a').forEach(a => { const i = +a.dataset.n; a.classList.toggle('done', i < n); a.classList.toggle('on', i === n); });
+  $$('.path .c-sticky').forEach(s => { const i = +s.dataset.n; s.classList.toggle('ghost', i > n); s.querySelector('.check')?.remove(); if (i < n) s.insertAdjacentHTML('beforeend', '<span class="check">✓</span>'); });
+  const at = $(`.path .c-sticky[data-n="${n}"]`), cur = $('#youcur');
+  cur.style.left = `${at.offsetLeft + 120}px`; cur.style.top = `${at.offsetTop + at.offsetHeight - 6}px`;
+  $('#who').textContent = n >= 2 ? 'Groq · gpt-oss-120b' : 'No model yet'; $('#who').classList.toggle('none', n < 2);
+  $$('.mock button').forEach(b => b.classList.toggle('on', +b.dataset.s === n));
+}
+document.addEventListener('click', e => {
+  const go = e.target.closest('[data-go]'), again = e.target.closest('[data-again]'), m = e.target.closest('.mock button');
+  if (go) { e.preventDefault(); state(+go.dataset.go); $(`.c-sec[data-n="${go.dataset.go}"]`).scrollIntoView(); }
+  if (again) { e.preventDefault(); state(+again.dataset.again); $(`.c-sec[data-n="${again.dataset.again}"]`).scrollIntoView(); }
+  if (m) state(+m.dataset.s);
+});
+addEventListener('resize', () => state(stage));
+state(0);
+</script>
+</body>
+</html>

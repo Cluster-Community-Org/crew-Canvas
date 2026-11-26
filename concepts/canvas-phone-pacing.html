@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Keeping up on a phone (concepts)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+/* CONCEPTS: the crew is faster than a phone can be read. Four ways to keep up, each built from the canvas's own parts. */
+:root { color-scheme: dark; --fg: #e7eaee; --muted: #8b95a2; --accent: #9db8ff; --ok: #5ee08f; --wait: #f6c453;
+  --paper: #f4f3ee; --ink: #15191e; --ink-2: #555c66; --rule: #dcdad2; --note: #fde68a;
+  --sans: "Geist", ui-sans-serif, system-ui, "Segoe UI", sans-serif; --mono: "Geist Mono", ui-monospace, Consolas, monospace }
+* { box-sizing: border-box }
+html { background: #05070a }
+body { margin: 0; padding: 28px 24px 48px; color: var(--fg); font: 14px/1.5 var(--sans) }
+h1, h2, h3, p, ol, ul { margin: 0 } ol, ul { padding: 0; list-style: none }
+button { font: inherit; color: inherit }
+.px { image-rendering: pixelated; display: block; flex: none; border-radius: 4px; background: #1a2029 }
+.intro { max-width: 1320px; margin: 0 auto 24px; display: grid; gap: 6px }
+.intro h1 { font-size: 24px; letter-spacing: -.02em }
+.intro p { color: var(--muted); max-width: 900px }
+.row { display: flex; gap: 26px; justify-content: center; flex-wrap: wrap }
+.shot { width: 350px; display: grid; gap: 10px; align-content: start }
+.shot > h2 { font-size: 16px; letter-spacing: -.01em } .shot > h2 i { font-style: normal; color: var(--wait); margin-right: 6px }
+.shot > p { font-size: 13px; color: var(--muted); min-height: 58px }
+.pro { display: grid; gap: 4px; font-size: 12.5px; color: var(--muted) }
+.pro li::before { content: "+ "; color: var(--ok) } .pro li.con::before { content: "− "; color: #ff9aa2 }
+
+.phone { position: relative; width: 350px; height: 720px; border-radius: 40px; overflow: hidden; background: #0b0e12; box-shadow: 0 0 0 9px #1b1f26, 0 0 0 10px #2c323b, 0 28px 70px rgb(0 0 0 / .6); display: flex; flex-direction: column }
+.notch { position: absolute; left: 50%; top: 9px; width: 106px; height: 28px; margin-left: -53px; border-radius: 18px; background: #000; z-index: 9 }
+.top { display: flex; align-items: center; gap: 8px; padding: 44px 12px 8px; background: #0e1217 }
+.logo { flex: none; width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; background: var(--accent); color: #0b0e12; font-weight: 700 }
+.mode { flex: 1; min-width: 0; font: 500 12px var(--mono); color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.pill { flex: none; display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 11px; border-radius: 10px; border: 1px solid #222a34; background: #161b22; font-size: 12px; color: #c3cad3 }
+.pill::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok) }
+.pill.off { border-color: var(--wait); color: #f3d68b } .pill.off::before { background: var(--wait) }
+.crew { display: flex; gap: 2px; padding: 6px 8px; overflow: hidden; background: #0d1014; border-block: 1px solid #1e252d }
+.crew span { flex: none; position: relative; width: 36px; height: 36px; display: grid; place-items: center; border-radius: 10px }
+.crew .px { width: 24px; height: 24px; border-radius: 7px }
+.crew span i { position: absolute; right: 4px; bottom: 4px; width: 8px; height: 8px; border-radius: 50%; border: 2px solid #0d1014; background: #2a313b }
+.crew span.d i { background: var(--ok) } .crew span.on { box-shadow: inset 0 0 0 1.5px var(--c) } .crew span.on i { background: var(--c); animation: blink 1s infinite }
+.board { position: relative; flex: 1; overflow: hidden; background-image: radial-gradient(#222a35 1.5px, transparent 1.7px); background-size: 28px 28px }
+.col { display: grid; gap: 12px; padding: 12px; align-content: start }
+.sec { font: 600 19px var(--sans); letter-spacing: -.02em; color: #465262; padding: 4px 2px 0 } .sec i { font-style: normal; color: #2c3541; margin-right: 8px }
+.kc { position: relative; border-radius: 12px; background: var(--paper); color: var(--ink); font-size: 13.5px; line-height: 1.45; box-shadow: 0 10px 26px rgb(0 0 0 / .4) }
+.kc > header { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 11px; border-radius: 12px 12px 0 0; background: color-mix(in srgb, var(--c) 42%, var(--paper)); font-size: 13.5px; white-space: nowrap }
+.kc > header b { font-weight: 700 } .kc > header .px { border-radius: 6px; background: rgb(21 25 30 / .13) }
+.who { flex: 1; min-width: 0; font-size: 12px; color: rgb(21 25 30 / .62); overflow: hidden; text-overflow: ellipsis }
+.st { flex: none; font: 500 11px var(--mono); color: rgb(21 25 30 / .7) }
+.kb { padding: 10px 12px 12px; display: grid; gap: 7px }
+.kc.on { outline: 3px solid var(--c); outline-offset: 3px }
+.kc.fold > header { border-radius: 12px }
+.raw { font: 12px/1.55 var(--mono); color: #3b424c; white-space: pre-wrap }
+.caret::after { content: "▍"; animation: blink 1s infinite; color: #65a30d }
+.says { align-self: end; justify-self: end; padding: 3px 10px; border-radius: 14px 4px 14px 14px; background: var(--c); color: #0b0e12; font-size: 12px; font-weight: 600 }
+.dl { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; font-size: 12.5px } .dl dt { font: 500 10px var(--mono); color: #6b6f76; text-transform: uppercase; letter-spacing: .06em } .dl dd { margin: 0 }
+.ck { display: grid; gap: 5px; font-size: 12.5px } .ck li::before { content: "✓ "; font-weight: 700 }
+.bar { padding: 8px 10px 26px }
+.c-prompt { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 4px 4px 4px 14px; border-radius: 13px; background: rgb(21 26 33 / .96); border: 1px solid #2f3945; font-size: 13px; color: #c3cad3 }
+.c-prompt b { color: #fff } .c-prompt > span { flex: 1 }
+.dots::before { content: "•••"; letter-spacing: 2px; color: var(--muted); margin-right: 2px }
+.ghost { display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 11px; border-radius: 11px; border: 1.5px dashed #313b47; font: 12px var(--mono); color: #556170 }
+.ghost .px { filter: saturate(.3) brightness(.75) } .ghost b { font-family: var(--sans); color: #aab3be } .ghost span { margin-left: auto }
+.newpill { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 8px; height: 38px; padding: 0 14px 0 6px; border-radius: 99px; background: var(--note); color: #1d1a0f; font-size: 13px; font-weight: 600; white-space: nowrap; box-shadow: 0 10px 26px rgb(0 0 0 / .5); animation: nudge 2.4s ease-in-out infinite; z-index: 3 }
+.newpill .faces { display: flex } .newpill .faces .px { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--note); margin-right: -6px; background: #fff }
+@keyframes nudge { 50% { transform: translate(-50%, -3px) } }
+@keyframes blink { 50% { opacity: .3 } }
+.tag { font: 600 10px var(--mono); padding: 2px 7px; border-radius: 99px; text-transform: uppercase; letter-spacing: .05em }
+
+/* 0: the current feed, mended */
+.fresh { animation: hi 3s ease-out } @keyframes hi { from { box-shadow: 0 0 0 3px var(--c), 0 10px 26px rgb(0 0 0 / .4) } }
+
+/* A: the run as a group chat */
+.msg { display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; align-items: start }
+.msg .px { width: 28px; height: 28px; border-radius: 50% }
+.msg .who2 { font-size: 11.5px; color: var(--muted); margin-bottom: 3px } .msg .who2 b { color: var(--c) }
+.bub { display: grid; gap: 6px; padding: 8px 11px; border-radius: 4px 14px 14px 14px; background: #161c24; border: 1px solid #222a34; font-size: 13px; color: #dfe4ea }
+.bub .kc { box-shadow: none; margin: 2px -4px 0 } .bub .kc > header { height: 34px; font-size: 12.5px }
+.open { justify-self: start; font: 600 12px var(--sans); color: var(--accent) }
+.typing { display: inline-flex; gap: 4px; padding: 10px 12px; border-radius: 4px 14px 14px 14px; background: #161c24; border: 1px solid #222a34 }
+.typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite } .typing i:nth-child(2) { animation-delay: .2s } .typing i:nth-child(3) { animation-delay: .4s }
+.ask { border-color: var(--wait) } .ask .opts { display: grid; gap: 6px } .ask .opts button { min-height: 44px; padding: 6px 12px; text-align: left; border-radius: 10px; border: 1px solid #2c3540; background: #0f1319; font-size: 13px }
+.ask .opts button b { display: block; font-size: 14.5px }
+
+/* B: one step per screen, like stories */
+.segs { display: flex; gap: 3px; padding: 8px 12px 0; background: #0e1217 }
+.segs i { flex: 1; height: 4px; border-radius: 2px; background: #2a313b; overflow: hidden }
+.segs i.d { background: var(--c) } .segs i.at { background: #2a313b; position: relative } .segs i.at::after { content: ""; position: absolute; inset: 0; width: 60%; background: var(--c) }
+.segs i.live { background: linear-gradient(90deg, var(--c) 30%, #2a313b 30%) }
+.story { position: absolute; inset: 12px 12px 72px; display: grid; gap: 12px; align-content: start }
+.story .kc { font-size: 14.5px } .story .kc > header { height: 46px; font-size: 15px }
+.story .big { font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2 }
+.nav { position: absolute; left: 12px; right: 12px; bottom: 12px; display: flex; gap: 8px; align-items: center }
+.nav button { height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid #2c3540; background: #151b22; font-size: 13px }
+.nav .live { margin-left: auto; border-color: var(--ok); color: #b5f3cb } .nav .live::before { content: "● "; color: var(--ok) }
+.hint { font: 500 11.5px var(--mono); color: #6b7581 }
+
+/* C: what is happening now, and a list of what has happened */
+.now { padding: 10px 12px; background: #0e1217; border-bottom: 1px solid #1e252d; display: grid; gap: 8px }
+.now .hint { display: flex; justify-content: space-between }
+.now .kc .kb { max-height: 96px; overflow: hidden }
+.so { display: grid; gap: 6px; padding: 10px 12px }
+.so h3 { font: 500 11.5px var(--mono); color: #6b7581; display: flex; justify-content: space-between }
+.line { display: grid; grid-template-columns: 26px minmax(0, 1fr) auto; gap: 9px; align-items: center; min-height: 52px; padding: 6px 10px; border-radius: 10px; background: var(--paper); color: var(--ink); border-left: 5px solid var(--c) }
+.line .px { width: 26px; height: 26px; border-radius: 7px; background: rgb(21 25 30 / .13) }
+.line b { display: block; font-size: 13px } .line span { display: block; font-size: 12px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.line time { font: 500 10.5px var(--mono); color: #8a8f97 }
+.line.new { animation: hi 3s ease-out infinite }
+.call { border-left-color: var(--wait); background: #fff7d6 }
+
+.quick { max-width: 1320px; margin: 34px auto 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px }
+.quick div { padding: 14px 16px; border-radius: 12px; background: #0e1217; border: 1px solid #1c232b; color: var(--muted); font-size: 13.5px }
+.quick b { display: block; color: #fff; margin-bottom: 4px }
+.rec { max-width: 1320px; margin: 18px auto 0; padding: 16px 18px; border-radius: 12px; border: 1px solid var(--wait); background: rgb(21 26 33 / .96); color: #f3d68b; font-size: 14px }
+.rec b { color: #fff }
+</style>
+</head>
+<body>
+<header class="intro">
+  <h1>Keeping up with the crew on a phone</h1>
+  <p>The crew finishes a step every two or three seconds. Today's phone feed folds each card the moment the next one is done and scrolls on every step, so a reader sees things flash past and shut. Four ways to fix it, all from the canvas's own parts, each shown as the crew finishes the brief, the research and the interviews and starts the MVP.</p>
+</header>
+
+<div class="row">
+  <!-- 0: the current feed, mended -->
+  <div class="shot"><h2><i>0</i>The feed, slowed to reading speed</h2>
+    <p>Keep today's feed, but nothing folds while you might be reading it, the feed moves at most every 4 seconds, and when the crew gets ahead, a "new" pill waits for you instead of a jump.</p>
+    <div class="phone"><span class="notch"></span>
+      <div class="top"><span class="logo">L</span><span class="mode">live · Groq</span><span class="pill off">Follow</span></div>
+      <div class="crew" data-crew="3,3"></div>
+      <div class="board"><div class="col">
+        <div class="sec"><i>1</i>Understand</div>
+        <article class="kc" style="--c:#fde047"><header><img class="px" data-face="cofounder" width="20" height="20" alt=""><b>Brief</b><span class="who">Co-founder</span><span class="st">4.4s</span></header>
+          <div class="kb"><dl class="dl"><div><dt>Who</dt><dd>2,000 hostellers, one mess</dd></div><div><dt>Pain</dt><dd>18 min in line daily</dd></div><div><dt>Idea</dt><dd>Menu by 11, order ahead</dd></div><div><dt>Win</dt><dd>Wait under 5 min</dd></div></dl><span class="says" style="--c:#fde047">Brief's on the board.</span></div></article>
+        <article class="kc" style="--c:#38bdf8"><header><img class="px" data-face="research" width="20" height="20" alt=""><b>What already exists</b><span class="who">Researcher</span><span class="st">2.4s</span></header>
+          <div class="kb"><p>WhatsApp groups, paper notices, the canteen's own counter. <b>Gap:</b> nobody shows the menu before you walk.</p></div></article>
+      </div>
+      <span class="newpill"><span class="faces"><img class="px" data-face="voice" alt=""><img class="px" data-face="pm" alt=""></span>2 new from the crew ↓</span></div>
+      <div class="bar"><div class="c-prompt"><span class="dots"></span><span>Product is working</span></div></div>
+    </div>
+    <ul class="pro"><li>Smallest change: the same feed and the same cards</li><li>Your place on the page never moves under your thumb</li><li class="con">Still one long column; a latecomer scrolls a lot</li></ul>
+  </div>
+
+  <!-- A: chat -->
+  <div class="shot"><h2><i>A</i>The run as a group chat</h2>
+    <p>Each agent posts to the thread when it finishes: its line and a small card, tap to open. "Product is typing" while it works. Your calls arrive as a message with the choices in it. The chat apps' rule: new messages wait under a pill while you read.</p>
+    <div class="phone"><span class="notch"></span>
+      <div class="top"><span class="logo">L</span><span class="mode">#mess-queue · live</span><span class="pill">Following</span></div>
+      <div class="crew" data-crew="4,4"></div>
+      <div class="board"><div class="col">
+        <div class="msg" style="--c:#fde047"><img class="px" data-face="cofounder" alt=""><div><div class="who2"><b>Co-founder</b> · brief.md</div>
+          <div class="bub">Brief's on the board.<article class="kc fold" style="--c:#fde047"><header><b>Brief</b><span class="who">2,000 hostellers · 18 min wait</span><span class="st">open ›</span></header></article></div></div></div>
+        <div class="msg" style="--c:#38bdf8"><img class="px" data-face="research" alt=""><div><div class="who2"><b>Researcher</b> · searched the web twice</div>
+          <div class="bub">Four options. None shows today's menu.<article class="kc fold" style="--c:#38bdf8"><header><b>What already exists</b><span class="who">WhatsApp, notices…</span><span class="st">open ›</span></header></article></div></div></div>
+        <div class="msg" style="--c:#f472b6"><img class="px" data-face="voice" alt=""><div><div class="who2"><b>User Voice</b> · 3 simulated interviews</div>
+          <div class="bub">“If I knew the menu at 11 I'd skip the walk.”</div></div></div>
+        <div class="msg" style="--c:#a3e635"><img class="px" data-face="pm" alt=""><div><div class="who2"><b>Product</b> is typing</div><span class="typing"><i></i><i></i><i></i></span></div></div>
+        <div class="msg" style="--c:#c084fc"><img class="px" data-face="namer" alt=""><div><div class="who2"><b>Brand</b> · @you, your call</div>
+          <div class="bub ask"><b>Pick a name for the startup</b><div class="opts"><button><b>Parchi</b>Your token, before you walk.</button><button><b>Thaali</b>Skip the line, not the meal.</button></div></div></div></div>
+      </div></div>
+      <div class="bar"><div class="c-prompt"><span class="dots"></span><span>Product is typing…</span></div></div>
+    </div>
+    <ul class="pro"><li>Everyone already knows how to read a fast group chat</li><li>Reading pace is yours; nothing folds or jumps</li><li class="con">Looks least like the board on the projector</li></ul>
+  </div>
+
+  <!-- B: stories -->
+  <div class="shot"><h2><i>B</i>One step per screen</h2>
+    <p>Like stories: a segment per step across the top, one card filling the screen. It moves on with the crew only while you are on the live one; tap back or swipe to re-read, and it holds there until you tap "Live".</p>
+    <div class="phone"><span class="notch"></span>
+      <div class="top"><span class="logo">L</span><span class="mode">step 3 of 16 · you are behind</span><span class="pill off">Live</span></div>
+      <div class="segs" id="segs"></div>
+      <div class="board">
+        <div class="story">
+          <span class="hint">3 · Understand</span>
+          <article class="kc" style="--c:#f472b6"><header><img class="px" data-face="voice" width="22" height="22" alt=""><b>Student voices</b><span class="who">User Voice</span><span class="st">1.6s</span></header>
+            <div class="kb"><span class="tag" style="background:#f6dc8c;color:#5c4400;justify-self:start">simulated</span>
+              <p class="big">“If I knew the menu at 11 I'd skip the walk.”</p><p>2nd yr, CSE · Hostel B</p>
+              <p>“The token counter queue is longer than the food queue.”</p><p>3rd yr, ME</p></div></article>
+          <span class="hint">tap the left edge to go back, the right to go on</span>
+        </div>
+        <div class="nav"><button>‹ Back</button><button>Next ›</button><button class="live">Live · MVP</button></div>
+      </div>
+      <div class="bar"><div class="c-prompt"><span class="dots"></span><span>Product is working · 2 steps ahead</span></div></div>
+    </div>
+    <ul class="pro"><li>Big type; one thing at a time; very phone-native</li><li>The bar always says how far behind you are</li><li class="con">You see one card, not how the pieces fit together</li></ul>
+  </div>
+
+  <!-- C: now + digest -->
+  <div class="shot"><h2><i>C</i>Now, and a digest of what happened</h2>
+    <p>The card being written stays pinned at the top. Under it, every finished card becomes one line of the digest, its key result in a few words, newest first, and stays there. Tap a line to open the card. Each call starts with "since your last call".</p>
+    <div class="phone"><span class="notch"></span>
+      <div class="top"><span class="logo">L</span><span class="mode">live · Groq</span><span class="pill">Following</span></div>
+      <div class="crew" data-crew="3,3"></div>
+      <div class="now">
+        <span class="hint"><span>now</span><span>2 · Shape</span></span>
+        <article class="kc on" style="--c:#a3e635"><header><img class="px" data-face="pm" width="20" height="20" alt=""><b>MVP</b><span class="who">Product</span><span class="st">writing…</span></header>
+          <div class="kb"><p class="raw caret">{ "features": [
+  { "title": "Today's menu", "line": "Live by 11" },
+  { "title": "Order ahead",</p></div></article>
+      </div>
+      <div class="board"><div class="so">
+        <h3><span>so far</span><span>3 of 16</span></h3>
+        <div class="line new" style="--c:#f472b6"><img class="px" data-face="voice" alt=""><div><b>Student voices</b><span>“Menu at 11 and I'd skip the walk”</span></div><time>0:09</time></div>
+        <div class="line" style="--c:#38bdf8"><img class="px" data-face="research" alt=""><div><b>What already exists</b><span>Gap: nobody shows the menu first</span></div><time>0:08</time></div>
+        <div class="line" style="--c:#fde047"><img class="px" data-face="cofounder" alt=""><div><b>Brief</b><span>2,000 hostellers · 18 min → 5 min</span></div><time>0:04</time></div>
+        <div class="line" style="--c:#fde68a"><img class="px" data-face="kurian" alt=""><div><b>The problem</b><span>Cafeteria menu is a mystery</span></div><time>0:00</time></div>
+      </div></div>
+      <div class="bar"><div class="c-prompt"><span class="dots"></span><span>Product is working</span></div></div>
+    </div>
+    <ul class="pro"><li>Always clear what is happening now and what is done</li><li>A latecomer catches up in one glance down the digest</li><li class="con">The digest needs a one-line summary per card (they are already in the agents' answers)</li></ul>
+  </div>
+</div>
+
+<div class="quick">
+  <div><b>Works with any of them: hold before folding</b>A card stays open at least 6 seconds, and folds only when its whole section is done.</div>
+  <div><b>Works with any of them: pace the follow</b>The view moves at most every 4 seconds. Steps that land in between queue under a "2 new ↓" pill instead of yanking the page.</div>
+  <div><b>Works with any of them: catch up at each call</b>Every call's sheet opens with "Since your last call", three or four lines of what the crew did, before the choices.</div>
+  <div><b>Works with any of them: feel it, not watch it</b>A short vibration when it is your call (where the phone allows it), so nobody needs to stare at the screen.</div>
+</div>
+<p class="rec"><b>My pick: C, with the three quick fixes.</b> It keeps the canvas's cards, it makes "now" and "done" impossible to mix up, and the digest is the answer to "what did I miss?" in one glance. A is the strongest alternative if you would rather it feel like a group chat than like the board.</p>
+
+<script>
+const CREW = [['cofounder', '#fde047', { skin: 2, hair: '#151515', style: 'side' }], ['research', '#38bdf8', { skin: 1, hair: '#1d1712', style: 'short', glasses: 1 }], ['voice', '#f472b6', { skin: 3, hair: '#111111', style: 'long' }],
+  ['pm', '#a3e635', { skin: 4, hair: '#3b2416', style: 'bun' }], ['namer', '#c084fc', { skin: 0, hair: '#111111', style: 'curly' }], ['designer', '#2dd4bf', { skin: 2, hair: '#1b1b1b', style: 'bun', glasses: 1 }],
+  ['copy', '#fb923c', { skin: 3, hair: '#4a2c1a', style: 'long' }], ['dev', '#818cf8', { skin: 1, hair: '#111111', style: 'cap' }], ['growth', '#fb7185', { skin: 4, hair: '#151515', style: 'side', headset: 1 }],
+  ['shark', '#cbd5e1', { skin: 0, hair: '#9ca3af', style: 'short', glasses: 1 }], ['kurian', '#ffffff', { skin: 2, hair: '#111111', style: 'short' }, '#5b6472']];
+const SKIN = ['#6f4426', '#94603a', '#b97a4a', '#d29a68', '#e3b588'];
+function drawFace(f, shirt) {
+  const c = Object.assign(document.createElement('canvas'), { width: 12, height: 12 }), x = c.getContext('2d');
+  const row = (col, y, a, b) => { x.fillStyle = col; x.fillRect(a, y, b - a + 1, 1); }, dot = (col, ...p) => { x.fillStyle = col; p.forEach(([i, j]) => x.fillRect(i, j, 1, 1)); };
+  const s = SKIN[f.skin], hr = f.hair;
+  [[3, 2, 9], [4, 2, 9], [5, 2, 9], [6, 2, 9], [7, 2, 9], [8, 3, 8], [9, 4, 7]].forEach(([y, a, b]) => row(s, y, a, b));
+  row(shirt, 10, 2, 9); row(shirt, 11, 1, 10); dot('#1a120c', [4, 5], [7, 5]); dot('#6b3326', [5, 7], [6, 7]);
+  if (f.style === 'cap') { row(shirt, 1, 3, 8); row(shirt, 2, 2, 9); dot(hr, [2, 3], [9, 3]); row(shirt, 3, 1, 6); row('rgba(0,0,0,.35)', 3, 1, 6); } else { row(hr, 1, 3, 8); row(hr, 2, 2, 9); dot(hr, [2, 3], [9, 3]); }
+  if (f.style === 'side') row(hr, 3, 3, 5); if (f.style === 'long') for (let y = 3; y <= 8; y++) dot(hr, [1, y], [10, y]);
+  if (f.style === 'bun') row(hr, 0, 5, 6); if (f.style === 'curly') dot(hr, [3, 0], [5, 0], [7, 0], [1, 2], [10, 2], [1, 3], [10, 3], [1, 4], [10, 4]);
+  if (f.glasses) dot('#dfe6ee', [3, 5], [5, 5], [6, 5], [8, 5]); if (f.headset) { row('#2b2f36', 0, 3, 8); dot('#2b2f36', [1, 3], [10, 3], [1, 4], [10, 4], [1, 5], [10, 5], [2, 6], [3, 7]); }
+  return c.toDataURL();
+}
+const FACE = Object.fromEntries(CREW.map(([id, color, f, shirt]) => [id, drawFace(f, shirt || color)]));
+const COLOR = Object.fromEntries(CREW.map(([id, color]) => [id, color]));
+document.querySelectorAll('[data-face]').forEach(i => { i.src = FACE[i.dataset.face]; });
+document.querySelectorAll('[data-crew]').forEach(el => { const [done, on] = el.dataset.crew.split(',').map(Number);
+  el.innerHTML = CREW.slice(0, 10).map(([a, c], i) => `<span class="${i === on ? 'on' : i < done ? 'd' : ''}" style="--c:${c}"><img class="px" src="${FACE[a]}" alt=""><i></i></span>`).join(''); });
+// the stories' segments: three read, you are on the third, the crew is live on the fourth
+const STEPS = ['cofounder', 'research', 'voice', 'pm', 'namer', 'pm', 'copy', 'designer', 'designer', 'dev', 'dev', 'growth', 'shark', 'dev', 'cofounder', 'kurian'];
+document.getElementById('segs').innerHTML = STEPS.map((a, i) => `<i class="${i < 2 ? 'd' : i === 2 ? 'at' : i === 3 ? 'live' : ''}" style="--c:${COLOR[a]}"></i>`).join('');
+</script>
+</body>
+</html>
