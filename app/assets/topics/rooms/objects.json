@@ -1,0 +1,62 @@
+[
+ {
+  "id": "chair",
+  "file": "chair.webp",
+  "label": "Classroom chair",
+  "area": "rooms",
+  "pose": "stands",
+  "w": 845,
+  "h": 1200,
+  "tags": ["khali", "class", "seat", "free", "find", "sit", "study", "room", "lecture", "bench"],
+  "fits": "finding a free classroom or seat, study spaces, lecture halls",
+  "note": "Thin metal legs: keep it large enough that they read.",
+  "credit": "Pascal Bullan",
+  "licence": "Unsplash License",
+  "source": "https://unsplash.com/photos/ToPtwBibQfU"
+ },
+ {
+  "id": "clock",
+  "file": "clock.webp",
+  "label": "Wall clock, seen from the front",
+  "area": "rooms",
+  "pose": "stands",
+  "w": 1135,
+  "h": 1133,
+  "tags": ["timetable", "schedule", "period", "slot", "hour", "time", "late", "free", "class", "lecture"],
+  "fits": "timetables, free periods, schedules, being late, anything about time",
+  "note": "",
+  "credit": "Erik Mclean",
+  "licence": "Unsplash License",
+  "source": "https://unsplash.com/photos/yq6w7JG86FE"
+ },
+ {
+  "id": "key",
+  "file": "key.webp",
+  "label": "Old door key",
+  "area": "rooms",
+  "pose": "lies",
+  "w": 505,
+  "h": 1200,
+  "tags": ["key", "chabi", "unlock", "access", "booking", "reserve", "room", "seminar", "khali"],
+  "fits": "booking and unlocking rooms and seminar halls, access to spaces",
+  "note": "Dark iron and narrow (505 px wide): give it a light or mid-tone background, and it can stand in for a letter such as I.",
+  "credit": "Everyday basics",
+  "licence": "Unsplash License",
+  "source": "https://unsplash.com/photos/GJY1eAw6tn8"
+ },
+ {
+  "id": "handle",
+  "file": "handle.webp",
+  "label": "Brass door handle",
+  "area": "rooms",
+  "pose": "stands",
+  "w": 463,
+  "h": 1002,
+  "tags": ["door", "room", "occupied", "vacant", "khali", "free", "booking", "darwaza", "enter"],
+  "fits": "is this room free or taken, room booking, doors and access",
+  "note": "Smaller than the others (463 px wide): keep it under about 40% of a desktop page's width. The door's blue showed through the keyhole; it is now filled dark.",
+  "credit": "Singkai Lee",
+  "licence": "Unsplash License",
+  "source": "https://unsplash.com/photos/gJcaFtf9Bi8"
+ }
+]

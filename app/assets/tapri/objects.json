@@ -1,0 +1,130 @@
+[
+ {
+  "id": "chai-tray",
+  "file": "chai-tray.webp",
+  "label": "Tray of chai glasses",
+  "pose": "lies",
+  "w": 1200,
+  "h": 903,
+  "tags": [
+   "many",
+   "sharing",
+   "crowd"
+  ],
+  "note": "The widest object, made to lie across a name. Its right rim has a small kink: let it run off the right edge or tuck it under type.",
+  "credit": "Dilpreet Singh",
+  "source": "https://unsplash.com/photos/a-metal-tray-filled-with-glasses-filled-with-liquid-TlFf1kJm_zU"
+ },
+ {
+  "id": "kettle",
+  "file": "kettle.webp",
+  "label": "Aluminium kettle",
+  "pose": "stands",
+  "w": 1133,
+  "h": 1200,
+  "tags": [
+   "source",
+   "pour",
+   "make"
+  ],
+  "note": "",
+  "credit": "laura adai",
+  "source": "https://unsplash.com/photos/stainless-steel-kettle-on-brown-wooden-table-lJHhM4D0wCU"
+ },
+ {
+  "id": "chai-glass",
+  "file": "chai-glass.webp",
+  "label": "Glass of milky chai",
+  "pose": "stands",
+  "w": 720,
+  "h": 1200,
+  "tags": [
+   "one",
+   "daily",
+   "quick"
+  ],
+  "note": "The empty top of the glass is dark, so it sits best on dark or mid colours.",
+  "credit": "Mae Mu",
+  "source": "https://unsplash.com/photos/clear-drinking-glass-and-cookie-P9HWKYu2bQA"
+ },
+ {
+  "id": "cutting-glass",
+  "file": "cutting-glass.webp",
+  "label": "Ribbed cutting-chai glass",
+  "pose": "stands",
+  "w": 784,
+  "h": 1200,
+  "tags": [
+   "half",
+   "cheap",
+   "classic"
+  ],
+  "note": "A 3D render, not a photograph. Darker and moodier than the rest.",
+  "credit": "Shubham Dhage",
+  "source": "https://unsplash.com/photos/clear-drinking-glass-with-brown-liquid-zzJO0o4M184"
+ },
+ {
+  "id": "kulhad",
+  "file": "kulhad.webp",
+  "label": "Kulhad of chai",
+  "pose": "stands",
+  "w": 891,
+  "h": 1200,
+  "tags": [
+   "earthy",
+   "handmade",
+   "warm"
+  ],
+  "note": "",
+  "credit": "VD Photography",
+  "source": "https://unsplash.com/photos/brown-cup-on-white-and-blue-ceramic-plate-HHM4Ejj0SCE"
+ },
+ {
+  "id": "kulhad-top",
+  "file": "kulhad-top.webp",
+  "label": "Kulhad from above",
+  "pose": "top",
+  "w": 943,
+  "h": 949,
+  "tags": [
+   "round",
+   "dot",
+   "badge"
+  ],
+  "note": "Nearly a perfect circle: it can stand in for an O, the dot of an i, or a badge.",
+  "credit": "Shubham Dangi",
+  "source": "https://unsplash.com/photos/brown-round-container-on-brown-wooden-table-ynnYEs3NyaY"
+ },
+ {
+  "id": "matchbox",
+  "file": "matchbox.webp",
+  "label": "Matchbox, open, from above",
+  "pose": "top",
+  "w": 798,
+  "h": 1137,
+  "tags": [
+   "spark",
+   "start",
+   "idea"
+  ],
+  "note": "Flat and square-on, so the brand's own label can be laid over the box face. The face carries two small printed words that the label should cover.",
+  "credit": "Annie Spratt",
+  "source": "https://unsplash.com/photos/a-box-of-matches-sitting-on-top-of-a-wooden-table-fwmRXa0R5y4"
+ },
+ {
+  "id": "samosas",
+  "file": "samosas.webp",
+  "label": "Two samosas",
+  "pose": "lies",
+  "w": 1200,
+  "h": 787,
+  "tags": [
+   "snack",
+   "cheap",
+   "break"
+  ],
+  "note": "",
+  "credit": "Mustafa Fatemi",
+  "source": "https://unsplash.com/photos/a-white-plate-topped-with-two-fried-food-items-jvxAN6-DsnQ"
+ }
+]

@@ -1,0 +1,97 @@
+[
+ {
+  "id": "backpack",
+  "file": "backpack.webp",
+  "label": "Backpack",
+  "area": "general",
+  "pose": "stands",
+  "w": 627,
+  "h": 893,
+  "tags": [
+   "student",
+   "college",
+   "campus",
+   "bag",
+   "class",
+   "lost",
+   "carry",
+   "everyday"
+  ],
+  "fits": "student life in general, lost and found, anything carried to class: the default when nothing else fits",
+  "note": "Smaller than the others (627 px wide): keep it under about 40% of a desktop page's width. A small maker's label is readable on the lower front; let type cover it. CC BY: the credit is required.",
+  "credit": "albertoziveri",
+  "licence": "CC BY 2.0",
+  "source": "https://www.flickr.com/photos/92167476@N03/9415889153"
+ },
+ {
+  "id": "phone",
+  "file": "phone.webp",
+  "label": "Phone, seen from the front",
+  "area": "general",
+  "pose": "stands",
+  "w": 594,
+  "h": 1200,
+  "tags": [
+   "app",
+   "phone",
+   "online",
+   "anything",
+   "students",
+   "campus",
+   "everyday"
+  ],
+  "fits": "any app at all, where the product is the screen itself",
+  "note": "Its blank white screen was cut away with the background, so the screen is filled in flat near-black. A kit can lay the startup's own app screen over it.",
+  "credit": "Matteo Vella",
+  "licence": "Unsplash License",
+  "source": "https://unsplash.com/photos/_HB3Y1wGlxw"
+ },
+ {
+  "id": "headphones",
+  "file": "headphones.webp",
+  "label": "Over-ear headphones",
+  "area": "general",
+  "pose": "lies",
+  "w": 1077,
+  "h": 1200,
+  "tags": [
+   "focus",
+   "study",
+   "quiet",
+   "noise",
+   "music",
+   "podcast",
+   "listen",
+   "language"
+  ],
+  "fits": "focus and study tools, audio, language practice, anything about noise or quiet",
+  "note": "",
+  "credit": "Stefan Riedl",
+  "licence": "Unsplash License",
+  "source": "https://unsplash.com/photos/r2uugFQvAZ0"
+ },
+ {
+  "id": "bottle",
+  "file": "bottle.webp",
+  "label": "Steel water bottle",
+  "area": "general",
+  "pose": "stands",
+  "w": 389,
+  "h": 1200,
+  "tags": [
+   "water",
+   "refill",
+   "health",
+   "gym",
+   "fitness",
+   "plastic",
+   "green",
+   "habit"
+  ],
+  "fits": "health and habits, water refills, sustainability, sport",
+  "note": "Tall and narrow: it can stand in for a letter such as I or l in the name.",
+  "credit": "Joan Tran",
+  "licence": "Unsplash License",
+  "source": "https://unsplash.com/photos/reEySFadyJQ"
+ }
+]

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tapri cut-outs</title>
+<style>
+/* A test sheet, not a design: each cut-out lying over a huge word, on colours close to Tapri's, to judge how real it reads. */
+* { box-sizing: border-box }
+body { margin: 0; background: #17100c; color: #f3e9d2; font: 15px/1.5 system-ui, "Segoe UI", sans-serif }
+header { padding: 28px 28px 18px; max-width: 70ch }
+h1 { margin: 0 0 6px; font-size: 26px; letter-spacing: -.01em }
+header p { margin: 0; color: #c9b8a0 }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 520px), 1fr)); gap: 14px; padding: 0 14px 40px }
+.hero { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 10; overflow: hidden; border-radius: 14px; background: var(--bg); color: var(--fg) }
+.hero > .word, .hero > img { grid-area: 1 / 1 }
+.word { font: 900 clamp(84px, 15vw, 210px)/.8 "Arial Black", Impact, "Segoe UI Black", sans-serif; letter-spacing: -.06em; text-transform: uppercase; white-space: nowrap }
+.hero img { width: var(--w, 44%); height: auto; transform: translate(var(--x, 0), var(--y, 0)) rotate(var(--rot, 0deg)); filter: drop-shadow(0 20px 22px rgb(0 0 0 / .4)) }
+.cap { position: absolute; left: 14px; bottom: 10px; font-size: 12px; color: var(--fg); opacity: .7 }
+</style>
+</head>
+<body>
+<header>
+  <h1>Tapri cut-outs, first test</h1>
+  <p>Eight real objects with their backgrounds removed, each lying over a huge word the way the overlap rule asks. The type and colours here are stand-ins. Sources and credits are in SOURCES.md.</p>
+</header>
+<main class="grid">
+  <div class="hero" style="--bg:#f3e9d2;--fg:#c2301c;--w:62%;--y:6%"><span class="word">Thaali</span><img src="chai-tray.webp" alt="A steel tray of chai glasses"><span class="cap">chai-tray</span></div>
+  <div class="hero" style="--bg:#2b1b13;--fg:#f0a43a;--w:40%;--x:-4%"><span class="word">Kadak</span><img src="kettle.webp" alt="An aluminium kettle"><span class="cap">kettle</span></div>
+  <div class="hero" style="--bg:#b83a24;--fg:#f6e7c8;--w:22%"><span class="word">Ch&nbsp;&nbsp;ai</span><img src="chai-glass.webp" alt="A glass of milky chai"><span class="cap">chai-glass, standing in a letter's place</span></div>
+  <div class="hero" style="--bg:#f2b632;--fg:#2a1a12;--w:24%;--x:6%"><span class="word">Adda</span><img src="kulhad.webp" alt="A clay cup of chai"><span class="cap">kulhad</span></div>
+  <div class="hero" style="--bg:#1f3a35;--fg:#f3e9d2;--w:27%;--x:13.5%;--y:2%"><span class="word">Garam</span><img src="kulhad-top.webp" alt="A clay cup of chai seen from above"><span class="cap">kulhad-top, covering a letter</span></div>
+  <div class="hero" style="--bg:#f3e9d2;--fg:#1d2b4f;--w:25%;--rot:-8deg;--x:10%"><span class="word">Maachis</span><img src="matchbox.webp" alt="An open matchbox seen from above"><span class="cap">matchbox</span></div>
+  <div class="hero" style="--bg:#e96a4a;--fg:#fff3dc;--w:50%;--y:8%;--rot:-4deg"><span class="word">Break</span><img src="samosas.webp" alt="Two samosas"><span class="cap">samosas</span></div>
+  <div class="hero" style="--bg:#3a2a22;--fg:#e8d3b0;--w:22%;--x:-3%"><span class="word">Cutting</span><img src="cutting-glass.webp" alt="A ribbed cutting-chai glass"><span class="cap">cutting-glass (a 3D render)</span></div>
+</main>
+</body>
+</html>

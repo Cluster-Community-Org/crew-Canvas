@@ -1,0 +1,62 @@
+[
+ {
+  "id": "wrench",
+  "file": "wrench.webp",
+  "label": "Adjustable wrench",
+  "area": "hostel",
+  "pose": "lies",
+  "w": 309,
+  "h": 1200,
+  "tags": ["repair", "fix", "complaint", "kharab", "broken", "maintenance", "plumber", "electrician", "leak", "hostel"],
+  "fits": "repairs and maintenance, hostel complaints, fixing anything that is kharab",
+  "note": "Tall and very narrow: it can stand in for a letter such as I or l, or lean across a word. \"200MM CHROME VANADIUM\" is stamped along the handle. The red cast from the original backdrop was taken out.",
+  "credit": "Robert Ruggiero",
+  "licence": "Unsplash License",
+  "source": "https://unsplash.com/photos/wdfQR7FQk6g"
+ },
+ {
+  "id": "keys",
+  "file": "keys.webp",
+  "label": "Bunch of keys on a ring",
+  "area": "hostel",
+  "pose": "lies",
+  "w": 1200,
+  "h": 889,
+  "tags": ["key", "lock", "chabi", "warden", "roommate", "allot", "gate", "curfew", "pg", "hostel"],
+  "fits": "hostel and PG life, room allotment, roommates, gates and curfews, anything about access",
+  "note": "The front key is stamped with a small number; no brand.",
+  "credit": "Nicolae Valera",
+  "licence": "Unsplash License",
+  "source": "https://unsplash.com/photos/9iDicEWzyRs"
+ },
+ {
+  "id": "router",
+  "file": "router.webp",
+  "label": "Wi-Fi router",
+  "area": "hostel",
+  "pose": "stands",
+  "w": 1200,
+  "h": 869,
+  "tags": ["wifi", "wi-fi", "internet", "network", "router", "signal", "connection", "speed", "buffer", "lan"],
+  "fits": "Wi-Fi and internet problems, network status, anything about connection or speed",
+  "note": "A small NETGEAR wordmark sits on the top face: let type cover it where it matters. The three antennas are thin.",
+  "credit": "Evan-Amos",
+  "licence": "Public domain",
+  "source": "https://commons.wikimedia.org/wiki/File:Netgear-Nighthawk-AC1900-WiFi-Router.jpg"
+ },
+ {
+  "id": "bucket",
+  "file": "bucket.webp",
+  "label": "Plastic bucket",
+  "area": "hostel",
+  "pose": "top",
+  "w": 1200,
+  "h": 1068,
+  "tags": ["water", "pani", "balti", "bucket", "bath", "laundry", "wash", "geyser", "shortage", "hostel"],
+  "fits": "water supply, laundry and washing, bathroom and hygiene problems",
+  "note": "Seen from above at an angle. The handle is missing (only its two lugs show) and the photo is a plain snapshot, so it is the weakest of the set. CC BY: the credit is required.",
+  "credit": "DracoEssentialis",
+  "licence": "CC BY 3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:One_blue_bucket.jpg"
+ }
+]

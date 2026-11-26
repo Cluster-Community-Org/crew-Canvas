@@ -1,0 +1,62 @@
+[
+ {
+  "id": "notebooks",
+  "file": "notebooks.webp",
+  "label": "Stack of notebooks",
+  "area": "notes",
+  "pose": "lies",
+  "w": 1200,
+  "h": 1107,
+  "tags": ["notes", "notebook", "sharing", "document", "pdf", "syllabus", "assignment", "padhai", "copy", "revision"],
+  "fits": "class notes, sharing study material, documents and assignments",
+  "note": "The top notebook says NOTES on its cover. Its lower right corner is trimmed straight by the photo's edge: let it run off the page or under type.",
+  "credit": "shen tony",
+  "licence": "Unsplash License",
+  "source": "https://unsplash.com/photos/xM5Ds8ol694"
+ },
+ {
+  "id": "highlighters",
+  "file": "highlighters.webp",
+  "label": "Highlighter pens, from above",
+  "area": "notes",
+  "pose": "lies",
+  "w": 923,
+  "h": 1200,
+  "tags": ["highlighter", "highlight", "revise", "summary", "important", "exam prep", "marks", "colour", "key points"],
+  "fits": "revision and exam prep, summaries, picking out what matters",
+  "note": "",
+  "credit": "andrew davies",
+  "licence": "Unsplash License",
+  "source": "https://unsplash.com/photos/IcPus6bjgxE"
+ },
+ {
+  "id": "usb",
+  "file": "usb.webp",
+  "label": "USB pen drive",
+  "area": "notes",
+  "pose": "stands",
+  "w": 1129,
+  "h": 272,
+  "tags": ["pendrive", "usb", "drive", "pdf", "file", "backup", "transfer", "data", "upload", "storage"],
+  "fits": "file sharing, backups, PDFs and study material passed around",
+  "note": "Long and flat (about 4 to 1): lay it across the name rather than over a single letter.",
+  "credit": "Barry A",
+  "licence": "Unsplash License",
+  "source": "https://unsplash.com/photos/2jX1yezKlrs"
+ },
+ {
+  "id": "sticky-notes",
+  "file": "sticky-notes.webp",
+  "label": "Pad of sticky notes",
+  "area": "notes",
+  "pose": "lies",
+  "w": 1200,
+  "h": 1134,
+  "tags": ["sticky", "reminder", "todo", "to-do", "deadline", "organise", "organize", "yaad", "notes"],
+  "fits": "reminders, to-do lists, deadlines, organising study time",
+  "note": "A lined yellow pad seen from above at an angle; its lined top sheet is empty, so a kit can write a word on it.",
+  "credit": "charlesdeluvio",
+  "licence": "Unsplash License",
+  "source": "https://unsplash.com/photos/Wd3DG2ABwzE"
+ }
+]
