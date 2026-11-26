@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Get an API key · Crew Canvas</title>
+<meta name="description" content="How to get a free API key from Groq or NVIDIA for Crew Canvas, step by step with pictures.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%239db8ff'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='20' fill='%230b0e12'%3EL%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+/* The key guide: how a visitor gets a key from Groq, NVIDIA or Claude, one numbered step and one picture at a time.
+   It is dressed in the canvas's pieces, like the lobby (home.html): the top bar, the dotted board, a numbered section
+   per provider, and each step as a paper card. It works with no script at all. */
+:root {
+  color-scheme: dark;
+  --fg: #e7eaee; --muted: #8b95a2; --accent: #9db8ff; --ok: #5ee08f; --wait: #f6c453;
+  --paper: #f4f3ee; --ink: #15191e; --ink-2: #555c66; --rule: #dcdad2; --note: #fde68a;
+  --sans: "Geist", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box }
+html { background: #0b0e12; scroll-behavior: smooth; scroll-padding-top: 64px }
+body { margin: 0; color: var(--fg); font: 14.5px/1.5 var(--sans); background-image: radial-gradient(#222a35 1.5px, transparent 1.7px); background-size: 28px 28px }
+h1, h2, h3, p, ol, ul, figure { margin: 0 }
+a { color: var(--accent) }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+code { font: 500 12.5px var(--mono); padding: 2px 6px; border-radius: 5px; background: #e2e0d8; color: #2a3038 }
+
+.top { position: sticky; top: 0; z-index: 2; height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 14px; background: #0e1217; border-bottom: 1px solid #1c232b; white-space: nowrap; font-size: 13px }
+.brand { display: flex; align-items: center; gap: 12px; margin-right: auto; text-decoration: none; border-radius: 7px }
+.logo { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 7px; background: var(--accent); color: #0b0e12; font-weight: 700 }
+.crumb { color: var(--muted) }
+.crumb i { font-style: normal; color: #3d4856; margin: 0 4px }
+.crumb b { color: #fff; font-weight: 600 }
+.btn { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 6px; border: 1px solid #222a34; background: #161b22; color: #c3cad3; font: 600 12px var(--sans); text-decoration: none; white-space: nowrap }
+.btn:hover { color: #fff; border-color: #4b5664 }
+.btn.main { border-color: var(--note); background: var(--note); color: #1d1a0f }   /* the human's move: sticky yellow */
+.btn.main:hover { border-color: #fff0ae; background: #fff0ae; color: #1d1a0f }
+
+main { max-width: 860px; margin: 0 auto; padding: 40px 32px 96px; display: grid; gap: 32px; counter-reset: sec }
+.intro { display: grid; gap: 16px; padding-bottom: 8px }
+.intro h1 { font: 600 40px/1.08 var(--sans); letter-spacing: -.02em; color: #fff; text-wrap: balance }
+.intro p { max-width: 620px; font-size: 16px; color: var(--muted); text-wrap: pretty }
+.jump { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px }
+.jump a { display: grid; gap: 3px; align-content: start; padding: 11px 13px; border-radius: 9px; border: 1px solid #2c3540; background: #151b22; text-decoration: none; transition: border-color .15s, background .15s }
+.jump a:hover { border-color: var(--accent); background: #18202a }
+.jump b { color: var(--fg); font-size: 15px; font-weight: 600 }
+.jump span { color: var(--muted); font-size: 12px }
+
+/* a provider: one numbered section of the board */
+.how { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; border-radius: 28px; background: rgb(255 255 255 / .022); border: 1.5px solid #1f2731; padding: 84px 32px 32px; counter-increment: sec }
+.how > header { display: contents }
+.how h2 { position: absolute; left: 32px; top: 20px; font: 600 34px var(--sans); letter-spacing: -.02em; color: #465262 }
+.how h2::before { content: counter(sec); color: #2c3541; margin-right: 14px }
+.how > header p { font-size: 14.5px; color: var(--muted); max-width: 620px; text-wrap: pretty }
+.facts { position: absolute; right: 32px; top: 36px; max-width: 60%; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 6px; padding: 0; list-style: none; font: 500 11.5px var(--mono); color: #6b7581 }
+.facts li + li::before { content: "· "; color: #3d4856 }
+.facts li.free { color: var(--ok) }
+/* a step: a paper card, its title in the header strip */
+.steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; padding: 0; list-style: none; counter-reset: step }
+.steps > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; padding-bottom: 16px; border-radius: 13px; background: var(--paper); color: var(--ink); box-shadow: 0 12px 34px rgb(0 0 0 / .4); counter-increment: step }
+.steps h3 { display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 8px 14px; border-radius: 13px 13px 0 0; background: color-mix(in srgb, #818cf8 42%, var(--paper)); font: 700 14px/1.3 var(--sans) }
+.steps h3::after { content: "step " counter(step); flex: none; margin-left: auto; font: 500 11.5px var(--mono); color: rgb(21 25 30 / .7) }
+.steps p, .steps figure { margin: 0 16px; text-wrap: pretty }
+.steps p a { color: var(--ink); font-weight: 600; text-underline-offset: 3px }
+.steps figure a { display: block; border-radius: 6px; overflow: hidden; box-shadow: 0 6px 18px rgb(0 0 0 / .18) }
+.steps img { display: block; width: 100%; height: auto }
+.steps figcaption { margin-top: 8px; font-size: 12.5px; color: var(--ink-2) }
+/* a note in the bottom bar's amber tone */
+.tip { padding: 12px 16px; border-radius: 12px; border: 1px solid var(--wait); background: rgb(21 26 33 / .96); color: #f3d68b; font-size: 13.5px; text-wrap: pretty }
+.tip b { color: #fff; font-weight: 600 }
+.done { display: grid; gap: 12px; justify-items: start; border-radius: 28px; background: rgb(255 255 255 / .022); border: 1.5px solid #1f2731; padding: 28px 32px 32px }
+.done h2 { font: 600 24px/1.2 var(--sans); letter-spacing: -.02em; color: #fff }
+.done p { max-width: 620px; color: var(--muted); text-wrap: pretty }
+.done .btn { height: 44px; padding: 0 20px; border-radius: 10px; font-size: 15px }
+
+@media (max-width: 700px) {
+  main { padding: 24px 14px 64px }
+  .intro h1 { font-size: 30px }
+  .jump { grid-template-columns: 1fr }
+  .how { padding: 68px 16px 20px; border-radius: 20px }
+  .how h2 { left: 16px; top: 16px; font-size: 26px }
+  .facts { position: static; max-width: none; justify-content: flex-start; margin-top: -8px }
+  .done { padding: 20px 16px; border-radius: 20px }
+  .crumb { display: none }
+}
+/* phones and touch screens: 44pt targets (Apple) and 48dp (Material), room for the notch and the home bar */
+@media (pointer: coarse) {
+  html { -webkit-tap-highlight-color: transparent; scroll-padding-top: 72px }
+  .top { height: 56px; padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)) }
+  .brand { flex: none; min-height: 44px; min-width: 44px; justify-content: center }
+  .btn { height: 44px; padding: 0 16px; border-radius: 10px; font-size: 14px }
+  .jump a { min-height: 56px }
+  main { padding-bottom: calc(64px + env(safe-area-inset-bottom)) }
+  .btn:active, .jump a:active { transform: scale(.97) }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } * { transition: none !important } }
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/"><span class="logo" aria-hidden="true">L</span><span class="crumb">launch-crew <i>/</i> <b>Get a key</b></span></a>
+  <a class="btn main" href="/?setup">Back to setup</a>
+</header>
+<main>
+  <section class="intro">
+    <h1>Get a free API key in about two minutes</h1>
+    <p>The crew needs a model to think with, and a key is how a model knows it is you asking. Groq and NVIDIA both give you one for free. Pick either, follow the steps, then paste the key into Crew Canvas.</p>
+    <nav class="jump" aria-label="Providers">
+      <a href="#groq"><b>Groq</b><span>Free. The quickest to set up.</span></a>
+      <a href="#nvidia"><b>NVIDIA</b><span>Free. Needs an NVIDIA account.</span></a>
+      <a href="#claude"><b>Claude</b><span>Paid. The crew at its best.</span></a>
+    </nav>
+  </section>
+
+  <section class="how" id="groq" aria-labelledby="groq-h">
+    <header>
+      <h2 id="groq-h">Groq</h2>
+      <ul class="facts"><li class="free">Free</li><li>No card needed</li><li>Sign in with Google, GitHub or email</li></ul>
+    </header>
+    <ol class="steps" id="groq-steps">
+      <li>
+        <h3>Open the Groq console and sign in</h3>
+        <p>Go to <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>. Choose <b>Continue with Google</b> or <b>Continue with GitHub</b>, or type your email. If you have no account yet, this makes one.</p>
+        <figure><a href="/static/guide/groq-1-sign-in.jpg" target="_blank" rel="noopener"><img src="/static/guide/groq-1-sign-in.jpg" width="800" height="500" loading="lazy" alt="The Groq console asking you to create an account or log in, with buttons for Google, GitHub, SSO and email."></a><figcaption>Any of these works. Google is the fastest.</figcaption></figure>
+      </li>
+      <li>
+        <h3>Open API Keys and press Create API Key</h3>
+        <p>After signing in you may land on Groq's home page or its playground. Press <b>API Keys</b> in the top bar, then <b>Create API Key</b> on the right.</p>
+        <figure><a href="/static/guide/groq-2-create.jpg" target="_blank" rel="noopener"><img src="/static/guide/groq-2-create.jpg" width="1280" height="630" loading="lazy" alt="Groq's API Keys page. API Keys in the top bar is marked 1 and the Create API Key button is marked 2."></a><figcaption>The blurred rows are someone else's keys. Your list starts empty.</figcaption></figure>
+      </li>
+      <li>
+        <h3>Give the key a name and press Submit</h3>
+        <p>Type any name under <b>Display Name</b>, for example <code>crew canvas</code>. You can leave <b>Expiration</b> on <b>No expiration</b>. Then press <b>Submit</b>.</p>
+        <figure><a href="/static/guide/groq-3-name.jpg" target="_blank" rel="noopener"><img src="/static/guide/groq-3-name.jpg" width="1280" height="642" loading="lazy" alt="Groq's Create API Key box with a Display Name field marked 1, an Expiration menu set to No expiration, and a Submit button marked 2."></a><figcaption>The name is only a label for you. It can be anything.</figcaption></figure>
+      </li>
+      <li>
+        <h3>Copy the key straight away</h3>
+        <p>Groq shows the key once and never again. Press <b>Copy</b>, then <b>Done</b>. The key starts with <code>gsk_</code>. If you lose it, just make another one the same way.</p>
+        <figure><a href="/static/guide/groq-4-copy.jpg" target="_blank" rel="noopener"><img src="/static/guide/groq-4-copy.jpg" width="1280" height="568" loading="lazy" alt="Groq's message that your new API key has been created and will not be displayed again, with the key in a box and a Copy button marked."></a><figcaption>Your key appears in the box on the left. It is blurred here on purpose.</figcaption></figure>
+      </li>
+      <li>
+        <h3>Paste it into Crew Canvas</h3>
+        <p>Come back to Crew Canvas, choose <b>Groq</b>, paste the key into the key box and save. You are ready to run the crew.</p>
+      </li>
+    </ol>
+    <p class="tip"><b>Good to know.</b> Groq's free plan lets each model handle 8,000 tokens a minute, so a full run takes a few minutes there. When an agent on the canvas says it is waiting for the free limit, that is normal: it carries on by itself.</p>
+  </section>
+
+  <section class="how" id="nvidia" aria-labelledby="nvidia-h">
+    <header>
+      <h2 id="nvidia-h">NVIDIA</h2>
+      <ul class="facts"><li class="free">Free</li><li>No card needed</li><li>Needs an NVIDIA account</li></ul>
+    </header>
+    <ol class="steps" id="nvidia-steps">
+      <li>
+        <h3>Open NVIDIA's site and sign in</h3>
+        <p>Go to <a href="https://build.nvidia.com/settings/api-keys" target="_blank" rel="noopener">build.nvidia.com</a>, type your email and press <b>Next</b>. If you are new, NVIDIA takes you through making an account, which also joins you to its developer programme. It is free.</p>
+        <figure><a href="/static/guide/nvidia-1-sign-in.jpg" target="_blank" rel="noopener"><img src="/static/guide/nvidia-1-sign-in.jpg" width="800" height="500" loading="lazy" alt="NVIDIA's sign in page with a box for your email and a Next button."></a><figcaption>Type your email here, then press Next.</figcaption></figure>
+      </li>
+      <li>
+        <h3>Generate an API key</h3>
+        <p>Once you are signed in, NVIDIA's own checklist on that page has a <b>Generate API Key</b> step. Press it and follow it through.</p>
+      </li>
+      <li>
+        <h3>Copy the key and paste it into Crew Canvas</h3>
+        <p>Copy the key as soon as it appears. It starts with <code>nvapi-</code>. Come back to Crew Canvas, choose <b>NVIDIA</b>, paste the key into the key box and save.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section class="how" id="claude" aria-labelledby="claude-h">
+    <header>
+      <h2 id="claude-h">Claude</h2>
+      <ul class="facts"><li>Paid</li><li>Needs credit on your account</li></ul>
+      <p>Claude gives the crew its best results, and it is the only option where the Researcher really searches the web. It is not free: you add credit first, and a run costs roughly ten rupees.</p>
+    </header>
+    <ol class="steps">
+      <li><h3>Open the Claude Console</h3><p>Go to <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com/settings/keys</a> and sign in.</p></li>
+      <li><h3>Add credit</h3><p>Under billing, add a small amount of credit. A key with no credit behind it will not run.</p></li>
+      <li><h3>Create a key and copy it</h3><p>Create a key, then copy it. It starts with <code>sk-ant-</code> and is shown only once.</p></li>
+    </ol>
+  </section>
+
+  <section class="done">
+    <h2>Got your key? Paste it into Crew Canvas</h2>
+    <p>Go back to setup, choose the provider you made the key with, paste the key into the box and press save. The key stays in your browser. Keep it to yourself: anyone who has it can use your account, and you can delete it on the provider's site whenever you like.</p>
+    <a class="btn main" href="/?setup">Back to setup</a>
+  </section>
+</main>
+</body>
+</html>

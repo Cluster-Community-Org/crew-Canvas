@@ -1,0 +1,1134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Crew Canvas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+/* One 1280×720 stage, scaled to fill the window: top bar, team list, and a pannable canvas of paper cards. */
+:root {
+  color-scheme: dark;
+  --fg: #e7eaee; --muted: #8b95a2; --accent: #9db8ff; --ok: #5ee08f; --wait: #f6c453; --bad: #ff7a85;
+  --paper: #f4f3ee; --ink: #15191e; --ink-2: #555c66; --rule: #dcdad2;
+  --sans: "Geist", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --ease: cubic-bezier(.6, 0, .2, 1);
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html, body { height: 100%; margin: 0; overflow: hidden; background: #06080a }
+button { font: inherit; color: inherit; cursor: pointer }
+button:focus-visible, input:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 4px; border: 1px solid #2f3945; color: var(--muted); background: #0a0c10 }
+.stage { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; transform-origin: 0 0; overflow: clip; background: #0b0e12; color: var(--fg); font: 14px/1.5 var(--sans) }
+.px { image-rendering: pixelated; display: block; flex: none; border-radius: 4px; background: #1a2029 }
+.pin { color: var(--c); font-weight: 600 }
+.dia { flex: none; display: inline-block; width: 11px; height: 11px; border: 2px solid var(--wait); background: rgb(246 196 83 / .25); border-radius: 2px; transform: rotate(45deg) }
+.dots { display: inline-flex; gap: 3px }
+.dots i { width: 5px; height: 5px; border-radius: 50%; background: #7d8794; animation: blink 1.2s infinite }
+.dots i:nth-child(2) { animation-delay: .2s }
+.dots i:nth-child(3) { animation-delay: .4s }
+
+@keyframes blink { 50% { opacity: 0 } }
+@keyframes popin { from { transform: scale(.5); opacity: 0 } }
+@keyframes rise { from { transform: translateY(8px); opacity: 0 } }
+@keyframes hover { 50% { transform: translate(2px, -4px) } }
+@keyframes ripple { from { transform: scale(.3); opacity: 1 } to { transform: scale(2.2); opacity: 0 } }
+@keyframes stamp { from { transform: scale(2.2) rotate(-14deg); opacity: 0 } }
+
+/* top bar and team list */
+.c-top { position: absolute; left: 0; top: 0; width: 1280px; height: 44px; z-index: 3; display: flex; align-items: center; gap: 12px; padding: 0 14px; background: #0e1217; border-bottom: 1px solid #1c232b; white-space: nowrap; font-size: 13px }
+.c-logo { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--accent); color: #0b0e12; font-weight: 700 }
+.c-home { display: flex; align-items: center; gap: 12px; margin-right: -8px; border-radius: 7px; text-decoration: none }   /* back to the projects page */
+.c-home:hover .c-crumb { color: #fff }
+.c-crumb { color: var(--muted); transition: color .3s }
+.c-crumb i { font-style: normal; color: #3d4856; margin: 0 4px }
+.c-crumb b { color: #fff; font-weight: 600 }
+.c-secs { display: flex; gap: 6px; margin-left: 20px; font: 500 11.5px var(--mono); color: #6b7581 }
+.c-secs span { padding: 3px 10px; border-radius: 99px; border: 1px solid #222a34; transition: color .3s, border-color .3s }
+.c-secs span.on { color: var(--fg); border-color: #4b5664 }
+.c-secs span.done { color: var(--ok); border-color: #263a2f }
+.c-secs em { font-style: normal; margin-left: 7px; opacity: .7 }
+.c-meta { margin-left: auto; font: 12px var(--mono); color: var(--muted); font-variant-numeric: tabular-nums }
+/* camera controls: whether the camera follows the crew or is in the user's hands, and the zoom */
+.c-follow { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid #222a34; background: #161b22; font: 500 12px var(--sans); color: #c3cad3 }
+.c-follow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok) }
+.c-follow:hover { border-color: #4b5664; color: #fff }
+.stage:not(.following) .c-follow { border-color: var(--wait); color: #f3d68b }
+.stage:not(.following) .c-follow::before { background: var(--wait) }
+.c-zoomer { display: inline-flex; border-radius: 6px; border: 1px solid #222a34; background: #161b22; overflow: hidden }
+.c-zoomer button { height: 24px; min-width: 26px; padding: 0 6px; border: 0; background: none; font: 12px var(--mono); color: #c3cad3 }
+.c-zoomer button:hover { background: #1f2630; color: #fff }
+.c-zoom { min-width: 46px }
+.c-team { position: absolute; left: 0; top: 44px; width: 196px; height: 676px; z-index: 2; display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; background: #0d1014; border-right: 1px solid #1e252d; font-size: 13px; color: #959fab }
+.b-sec { padding: 11px 8px 4px; font-size: 11.5px; color: #5c6673; font-weight: 500 }
+.b-mem { display: flex; align-items: center; gap: 9px; padding: 3px 8px; border-radius: 6px; min-width: 0; transition: opacity .3s, background .3s }
+.b-mem > div { min-width: 0; line-height: 1.2 }
+.b-mem b { display: block; font-weight: 500; color: #c3cad3; font-size: 13px }
+.b-st { display: block; font-size: 11px; color: #5c6673; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.b-mem .av { position: relative; flex: none }
+.b-mem .av .px { border-radius: 6px }
+.b-mem .av i { position: absolute; right: -3px; bottom: -3px; width: 9px; height: 9px; border-radius: 50%; background: #2e6b47; border: 2px solid #0d1014 }
+.b-mem.off { opacity: .32 }
+.b-mem.off .av i { background: #3a434f }
+.b-mem.on { background: color-mix(in srgb, var(--c) 10%, transparent) }
+.b-mem.on .av i { background: var(--ok) }
+.b-mem.on b { color: #fff }
+.b-mem.on .b-st { color: var(--c) }
+.b-mem.done .b-st { color: #6fbf8c }
+.b-mem.ask { background: rgb(246 196 83 / .1) }
+.b-mem.ask .b-st { color: var(--wait) }
+
+/* canvas */
+.c-view { position: absolute; left: 196px; top: 44px; width: 1084px; height: 676px; overflow: clip; cursor: grab; touch-action: none }  /* clip, not hidden: focus or scrollIntoView must never shift the canvas */
+.c-world { position: absolute; left: 0; top: 0; width: 3440px; height: 2480px; transform-origin: 0 0; transition: transform .9s var(--ease); user-select: none }
+/* while the user's hand is on the camera it moves with the hand, with no easing */
+.stage.hand .c-view { cursor: grabbing }
+.stage.hand .c-world, .stage.hand .c-map b { transition: none }
+.stage.hand .cur { transition: opacity .4s }
+/* a decision dims the rest of the board only while the camera is on it; a user looking elsewhere keeps a clear view */
+.stage:not(.following) .c-dimmer { opacity: 0 }
+.stage.following .c-prompt [data-cam] { display: none }
+.c-grid { position: absolute; inset: -1600px; background-image: radial-gradient(#222a35 1.5px, transparent 1.7px); background-size: 28px 28px }
+.c-sec { position: absolute; border-radius: 28px; background: rgb(255 255 255 / .022); border: 1.5px solid #1f2731 }
+.c-sec > b { position: absolute; left: 32px; top: 20px; font: 600 34px var(--sans); letter-spacing: -.02em; color: #465262 }
+.c-sec > b i { font-style: normal; color: #2c3541; margin-right: 14px }
+.c-wires { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none }
+.c-wires path { fill: none; stroke: var(--c); stroke-width: 3; stroke-linecap: round; opacity: .75; transition: opacity 1.2s }
+.c-wires path.old { opacity: .2 }
+.c-dimmer { position: absolute; inset: -3000px; z-index: 5; background: rgb(5 7 9 / .62); opacity: 0; transition: opacity .4s; pointer-events: none }
+.c-dimmer.on { opacity: 1 }
+.c-sticky { position: absolute; display: grid; align-content: space-between; gap: 12px; padding: 16px 18px; background: #fde68a; color: #1d1a0f; font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; transform: rotate(-2deg); box-shadow: 0 12px 30px rgb(0 0 0 / .4) }
+.c-sticky.long { font-size: 14px; font-weight: 500; line-height: 19px; letter-spacing: 0 }   /* a long problem: small, and cut after six lines so the note stays a note */
+.c-sticky.long > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden }
+.c-sticky footer { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: #5c5330 }
+.c-sticky footer .px { border-radius: 50% }
+.c-sticky.ghost { background: transparent; border: 2px dashed #313b47; box-shadow: none; font: 12.5px var(--mono); letter-spacing: 0; color: #556170 }
+
+/* cards */
+.kc { position: absolute; display: flex; flex-direction: column; border: 2px solid transparent; border-radius: 13px; background: var(--paper); color: var(--ink); font-size: 14.5px; line-height: 1.45; box-shadow: 0 12px 34px rgb(0 0 0 / .4); outline: 3px solid transparent; outline-offset: 4px; transition: outline-color .3s, box-shadow .3s }
+.kc > header { flex: none; display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 12px; border-radius: 11px 11px 0 0; background: color-mix(in srgb, var(--c) 42%, var(--paper)); font-size: 14px; white-space: nowrap }
+.kc > header b { font-weight: 700 }
+.kc > header .px { border-radius: 6px; background: rgb(21 25 30 / .13) }
+.kc-who { font-size: 12.5px; color: rgb(21 25 30 / .62) }
+.kc-st { margin-left: auto; font: 500 11.5px var(--mono); font-style: normal; color: rgb(21 25 30 / .7) }
+.kc-body { flex: 1; display: grid; gap: 8px; align-content: start; padding: 14px 16px }
+.kc-body p { margin: 0 }
+.kc-raw { margin: 0; max-height: 170px; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end; font: 11.5px/1.5 var(--mono); color: #3a4048; white-space: pre-wrap; word-break: break-word }
+.kc-raw:empty { display: none }
+.kc.on .kc-raw::after { content: "▍"; color: var(--ink); animation: blink 1s steps(1) infinite }
+.kc-foot { flex: none; display: flex; align-items: center; gap: 10px; height: 34px; padding: 0 16px 8px; font-size: 12px; color: #5b636d }
+.kc-file { font: 11.5px var(--mono); padding: 2px 8px; border-radius: 5px; background: #e2e0d8; color: #2a3038 }
+.kc-seen { margin-left: auto; display: inline-flex; align-items: center; gap: 4px }
+.kc-seen .px { width: 18px; height: 18px; border-radius: 50%; animation: popin .3s ease-out }
+.kc-tools { display: flex; flex-wrap: wrap; gap: 6px }
+.kc-tools:empty { display: none }
+.kc-tool { font: 11.5px var(--mono); padding: 3px 8px; border-radius: 5px; background: var(--ink); color: #c9d1db; animation: rise .2s ease-out }
+.kc-tool b { margin-right: 8px; font-weight: 600; color: var(--c) }
+.kc.ghost { background: transparent; border: 2px dashed #313b47; box-shadow: none; color: #6b7581 }
+.kc.ghost > header { background: none }
+.kc.ghost > header b { color: #aab3be }
+.kc.ghost .kc-who, .kc.ghost .kc-st { color: #6b7581 }
+.kc.ghost > header .px { filter: saturate(.3) brightness(.75); background: #1a2029 }
+.kc.ghost .kc-body { font: 12.5px var(--mono); color: #556170 }
+.kc.on { outline-color: var(--c); box-shadow: 0 24px 70px -12px color-mix(in srgb, var(--c) 55%, transparent) }
+.kc.wait { outline-color: var(--wait) }
+.kc.lift { z-index: 6 }
+.kc.row { background: none; box-shadow: none; border-color: transparent; color: #c3cad3 }
+.kc.row > header { background: none; padding: 0 2px }
+.kc.row > header b { color: var(--fg) }
+.kc.row .kc-who, .kc.row .kc-st { color: var(--muted) }
+.kc.row.ghost > header b { color: #aab3be }
+.abs { display: flex; gap: 30px; padding-top: 6px }
+.ab { position: relative; flex: none; width: 420px; display: grid; gap: 8px; align-content: start; transition: opacity .5s }
+.ab-l { display: flex; align-items: center; gap: 10px; height: 20px; font: 500 13px var(--mono); color: var(--muted) }
+.ab-l i { font-style: normal; color: #fff }
+.ab.live .ab-l i { color: var(--ok) }
+.ab-f { width: 420px; height: 262px; border-radius: 6px; overflow: hidden; border: 2px dashed #313b47; outline: 3px solid transparent; outline-offset: 5px; transition: outline-color .3s }
+.ab-f iframe { display: block; width: 1280px; height: 800px; border: 0; transform: scale(.328125); transform-origin: 0 0; pointer-events: none }
+.ab.in .ab-f { border: 0; box-shadow: 0 14px 40px rgb(0 0 0 / .45); animation: popin .4s ease-out }
+.ab-why { min-height: 36px; font-size: 12.5px; line-height: 1.4; color: var(--muted) }
+.ab.pickable { cursor: pointer }
+.ab.pickable .ab-f { outline: 3px dashed var(--wait) }
+.ab.pickable:hover .ab-f { outline-style: solid; outline-color: #fff }
+.ab.chosen .ab-f { outline-color: #fff }
+.faded { opacity: .28 }
+.r { opacity: 0; transform: translateY(5px); transition: opacity .3s, transform .3s }
+.r.in { opacity: 1; transform: none }
+
+/* what goes on the cards */
+.k-brief { margin: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px }
+.k-brief dt { font: 500 10.5px var(--mono); color: #6b6f76; text-transform: uppercase; letter-spacing: .06em }
+.k-brief dd { margin: 2px 0 0 }
+.k-row { display: grid; grid-template-columns: 180px minmax(0, 1fr); gap: 12px; padding: 5px 0; border-bottom: 1px solid var(--rule) }
+.k-row b { font-weight: 600 }
+.k-row span { color: var(--ink-2) }
+.k-row i { font-style: normal; color: #9a3412 }
+.k-gap { padding: 8px 10px; border-radius: 7px; background: #cdebd7; color: #14532d; font-weight: 500 }
+.k-head { display: flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--ink-2) }
+.k-sim { font: 600 9.5px var(--mono); padding: 1px 6px; border-radius: 4px; background: #f6dc8c; color: #5c4400; letter-spacing: .04em; text-transform: uppercase }
+.k-quote { margin: 0; padding: 9px 11px; border-radius: 8px; background: #fff; border: 1px solid var(--rule); display: grid; gap: 5px }
+.k-quote blockquote { margin: 0; font-size: 13.5px; line-height: 1.4 }
+.k-quote figcaption { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #6b6f76 }
+.k-quote .px { border-radius: 50% }
+.k-check { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px }
+.k-check li { display: flex; align-items: baseline; gap: 10px }
+.k-check i { flex: none; position: relative; top: 2px; width: 15px; height: 15px; border-radius: 4px; background: var(--ink) }
+.k-check i::after { content: "✓"; position: absolute; left: 2.5px; top: -3px; font-size: 11px; font-weight: 700; font-style: normal; color: var(--paper) }
+.k-check b { font-weight: 600; margin-right: 8px }
+.k-check span { color: var(--ink-2) }
+.k-check .k-no b { color: #8a8f97; text-decoration: line-through }
+.k-check .k-no i { background: none; border: 1.5px solid #b4b8be }
+.k-check .k-no i::after { content: "" }
+.k-names { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.k-names div { padding: 12px 10px; border-radius: 8px; background: #fff; border: 1px solid var(--rule); display: grid; gap: 3px; align-content: start }
+.k-names b { font-size: 17px; letter-spacing: -.02em; overflow-wrap: anywhere }
+.k-names span { font-size: 12px; color: var(--ink-2) }
+.k-names .pickable { cursor: pointer; outline: 2px dashed #b88a00; outline-offset: 3px }
+.k-names .pickable:hover { outline: 3px solid var(--ink) }
+.k-names .chosen { position: relative; outline: 3px solid var(--ink); outline-offset: 3px }
+.k-names .chosen::after { content: "Kurian's pick"; position: absolute; right: -8px; top: -12px; font: 600 10.5px var(--mono); padding: 2px 8px; border-radius: 99px; background: var(--ink); color: var(--paper); transform: rotate(3deg) }
+.k-plans { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.k-plans div { padding: 12px; border-radius: 8px; background: #fff; border: 1px solid var(--rule); display: grid; gap: 2px; align-content: start }
+.k-plans small { font: 500 11px var(--mono); color: #6b6f76 }
+.k-plans b { font-size: 24px; line-height: 1.15 }
+.k-plans em { font-style: normal; font-size: 13px; font-weight: 500; color: var(--ink-2) }
+.k-plans span { font-size: 12.5px; color: var(--ink-2) }
+.k-plans .pro { border-color: var(--ink) }
+.k-note { font-size: 12.5px; color: var(--ink-2) }
+.k-hero { display: grid; gap: 6px; padding: 14px 16px; border-radius: 8px; background: var(--ink); color: var(--paper) }
+.k-h1 { font-size: 24px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1 }
+.k-sub { font-size: 13.5px; color: #b9c0c9 }
+.k-btn { display: inline-block; padding: 6px 12px; border-radius: 6px; background: #f2c200; color: var(--ink); font-size: 12.5px; font-weight: 600 }
+.k-code { margin: 0; display: grid; padding: 10px 12px; border-radius: 8px; background: #0b0e12; font: 12.5px/1.55 var(--mono); color: #c9d1db; white-space: pre-wrap; word-break: break-word }
+.kj { color: #9db8ff }
+.ks { color: #f0b37e }
+.k-dh { color: #6b7581 }
+.k-del { color: #ff8b94; background: rgb(255 80 100 / .09) }
+.k-add { color: #7ee2a2; background: rgb(94 224 143 / .09) }
+.k-link { font: 12px var(--mono); color: #15803d }
+.k-judges { display: grid; gap: 8px }
+.k-judges div { display: flex; align-items: center; gap: 10px }
+.k-judges small { flex: none; width: 54px; font: 11px var(--mono); color: #6b6f76 }
+.st { flex: none; font: 700 11px var(--mono); padding: 2px 8px; border-radius: 4px; border: 1.5px solid; transform: rotate(-4deg) }
+.st.in { color: #15803d }
+.st.out { color: #be123c; transform: rotate(4deg) }
+.r.in .st { animation: stamp .35s cubic-bezier(.3, 1.4, .6, 1) }
+.k-fix { padding: 8px 10px; border-radius: 7px; background: #f6dc8c; color: #3d2e00 }
+.k-fix b { display: block; color: #5c4400 }
+.k-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.k-stats div { display: grid; gap: 1px; padding: 9px 11px; border-radius: 8px; background: #fff; border: 1px solid var(--rule) }
+.k-stats b { font-size: 22px; letter-spacing: -.03em; line-height: 1.1 }
+.k-stats span { font-size: 11.5px; line-height: 1.3; color: var(--ink-2) }
+.k-stats div:last-child { background: var(--ink); border-color: var(--ink); color: var(--paper) }
+.k-stats div:last-child span { color: #b9c0c9 }
+.k-faq { display: grid; gap: 4px; font-size: 12.5px; color: var(--ink-2) }
+.k-faq span::before { content: "Q  "; font: 600 10.5px var(--mono); color: #9a9fa6 }
+.k-idea { font-size: 19px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2 }
+.k-words { display: flex; flex-wrap: wrap; gap: 6px }
+.k-words span { font: 600 11px var(--mono); padding: 3px 9px; border: 1.5px solid var(--ink); border-radius: 99px; text-transform: uppercase; letter-spacing: .05em }
+.k-links { display: flex; flex-wrap: wrap; gap: 8px }
+.k-open { justify-self: start; padding: 8px 14px; border-radius: 8px; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 13.5px; text-decoration: none }
+.opts { display: flex; gap: 10px; width: 100% }
+.opt { position: relative; flex: 1; min-width: 0; display: grid; gap: 3px; justify-items: start; align-content: start; text-align: left; padding: 11px 13px; border-radius: 9px; border: 1px solid #2c3540; background: #151b22; color: var(--fg); transition: border-color .15s, background .15s }
+.opt:hover { border-color: var(--accent); background: #18202a }
+.opt > .lbl { font-size: 15px; font-weight: 600 }
+.opt > .sub { font-size: 12px; color: var(--muted) }
+.opt > kbd { position: absolute; right: 9px; top: 9px }
+.opt.chosen { border-color: var(--ok); background: #13231a }
+.opt:disabled { cursor: default }
+.opt:disabled:not(.chosen) { opacity: .4 }
+.fin-k { font-size: 24px; font-weight: 700; color: #15803d; letter-spacing: -.01em }
+.fin-k.held { color: #a16207 }
+.fin dl { margin: 6px 0; display: grid; grid-template-columns: auto auto; gap: 5px 18px; font-size: 13px }
+.fin dt { color: var(--ink-2) }
+.fin dd { margin: 0; font: 600 13px var(--mono); text-align: right; font-variant-numeric: tabular-nums }
+
+/* launch posts, the finished board and site: real pages from the kit, shown small */
+.pf { width: 492px; height: 212px; border-radius: 8px; overflow: hidden }
+.pf iframe { display: block; width: 1000px; height: 430px; border: 0; transform: scale(.492); transform-origin: 0 0; pointer-events: none }
+.kf { width: 560px; margin-top: 6px; border-radius: 10px; overflow: hidden; border: 2px dashed #313b47 }
+.kf iframe { display: block; width: 1440px; border: 0; transform: scale(.38889); transform-origin: 0 0; pointer-events: none }
+/* a preview stays dark until the page inside has loaded, then fades in: no white flash on slow wifi */
+.ab-f iframe, .pf iframe, .kf iframe { opacity: 0; transition: opacity .45s }
+.ab-f iframe.in, .pf iframe.in, .kf iframe.in { opacity: 1 }
+.ab.in .ab-f, .pf, .kc:not(.ghost) > .kf { background: #141a21 }
+.kc:not(.ghost) > .kf { border: 0; box-shadow: 0 20px 60px rgb(0 0 0 / .5); animation: popin .5s ease-out }
+.kf.cut { -webkit-mask-image: linear-gradient(#000 calc(100% - 160px), transparent); mask-image: linear-gradient(#000 calc(100% - 160px), transparent) }
+/* a page an agent made (screens, prototype, deck), scaled to the card by paint() */
+.hf { position: relative; width: 100%; height: 240px; border-radius: 8px; overflow: hidden; background: #141a21; box-shadow: 0 14px 40px rgb(0 0 0 / .3) }
+.hf iframe { display: block; border: 0; transform-origin: 0 0; pointer-events: none; opacity: 0; transition: opacity .45s }
+.hf iframe.in { opacity: 1 }
+.hf:has(iframe:not(.in))::after { content: ""; position: absolute; inset: 0; background: #1f2731; animation: breathe 1s ease-in-out infinite alternate }
+/* personas: a face, who they are, three moments of their day on a line in the User Voice's colour, what they want and can't stand */
+.k-ppl { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px }
+.k-ppl > div { display: grid; gap: 9px; align-content: start; padding: 12px; border-radius: 10px; background: #fff; border: 1px solid var(--rule) }
+.k-ppl header { display: flex; align-items: center; gap: 10px; min-width: 0 }
+.k-ppl header .px { flex: none; border-radius: 50%; background: color-mix(in srgb, var(--c) 30%, #fff) }
+.k-ppl header b { display: block; font-size: 15px }
+.k-ppl header span { display: block; font-size: 12px; line-height: 1.3; color: var(--ink-2) }
+.k-day { display: grid; gap: 5px; margin: 0; padding: 2px 0 2px 12px; list-style: none; border-left: 2px solid var(--c); font-size: 12.5px; line-height: 1.35 }
+.k-wh { font-size: 12px; line-height: 1.35 }
+.k-wh b { margin-right: 6px; font: 600 10px var(--mono); text-transform: uppercase; letter-spacing: .06em; color: #6b6f76 }
+
+/* ---- the done notes: each agent's own look, made from the board's own paper, colours and two faces ---- */
+.c-toasts { position: absolute; right: 14px; top: 14px; z-index: 5; display: grid; gap: 10px; width: 300px; pointer-events: none }
+.tst { position: relative; display: grid; font-family: var(--sans); gap: 5px; padding: 11px 14px 12px; border-radius: 12px; background: var(--paper); color: var(--ink); box-shadow: 0 16px 40px rgb(0 0 0 / .45); font-size: 13.5px; line-height: 1.35; pointer-events: auto; cursor: pointer; animation: tst-in .45s cubic-bezier(.22, 1, .36, 1) backwards }
+.tst.out { animation: tst-out .35s ease-in forwards }
+@keyframes tst-in { from { transform: translateX(48px); opacity: 0 } }
+@keyframes tst-out { to { transform: translateX(48px); opacity: 0 } }
+.tst-h { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600 }
+.tst-h .px { border-radius: 50%; background: rgb(21 25 30 / .12) }
+.tst-h small { margin-left: auto; font: 500 11px var(--mono); color: rgb(21 25 30 / .5) }
+.tst-say { font-size: 15.5px; font-weight: 600; letter-spacing: -.01em; line-height: 1.25; text-wrap: balance }
+.tst-what { font: 500 11.5px var(--mono); color: rgb(21 25 30 / .58); overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+/* Co-founder: the captain's sticky note */
+.tst.cofounder { border-radius: 3px; background: #fde68a; color: #1d1a0f; rotate: -1.5deg }   /* the same yellow as the problem's sticky */
+/* Researcher: an index card, ruled, with a blue margin line */
+.tst.research { background: #fff repeating-linear-gradient(transparent 0 21px, #dbeafe 21px 22px); border-left: 5px solid #38bdf8 }
+.tst.research .tst-what::before { content: "found: " }
+/* User Voice: a chat bubble from a student */
+.tst.voice { background: #fce7f3; border-radius: 18px 18px 18px 4px }
+.tst.voice .tst-say::before { content: "“" } .tst.voice .tst-say::after { content: "”" }
+/* Product: a ticket with its box ticked */
+.tst.pm { background: #fff; border-top: 7px solid #a3e635 }
+.tst.pm .tst-say::before { content: "✓ "; color: #4d7c0f }
+/* Brand: a name tag */
+.tst.namer { padding-top: 0; overflow: hidden; background: #fff }
+.tst.namer::before { content: "hello, my name is"; margin: 0 -14px 3px; padding: 5px 14px; background: #c084fc; color: #fff; font: 700 10.5px var(--mono); letter-spacing: .12em; text-transform: uppercase }
+/* Designer: a swatch card */
+.tst.designer { background: #f0fdfa; border: 2px solid #2dd4bf }
+.tst.designer::after { content: ""; height: 8px; margin-top: 3px; border-radius: 3px; background: linear-gradient(90deg, #2dd4bf 0 25%, #fde047 25% 50%, #fb7185 50% 75%, #15191e 75%) }
+/* Copywriter: a pull quote */
+.tst.copy { background: #fff7ed; border-left: 5px solid #fb923c }
+.tst.copy .tst-say { font-style: italic; font-weight: 600 }
+/* Developer: a terminal, the line as a commit */
+.tst.dev { background: #0b0e12; color: #c3cad3; border: 1px solid #2f3945; border-radius: 8px }
+.tst.dev .tst-say { font: 600 13px/1.4 var(--mono); color: #5ee08f }
+.tst.dev .tst-say::before { content: "$ git commit -m \""; color: #6b7581 } .tst.dev .tst-say::after { content: "\""; color: #6b7581 }
+.tst.dev .tst-h small, .tst.dev .tst-what { color: #6b7581 }
+.tst.dev .tst-h .px { background: #1a2029 }
+/* Growth: a phone notification */
+.tst.growth { border-radius: 20px; background: rgb(255 255 255 / .97); box-shadow: 0 16px 40px rgb(0 0 0 / .45), inset 0 0 0 2px #fb7185 }
+.tst.growth .tst-h small::before { content: "now · " }
+/* The Shark: a verdict, stamped */
+.tst.shark { background: #e2e8f0 }
+.tst.shark .tst-say { padding-right: 70px; text-transform: uppercase; font-weight: 800; letter-spacing: .01em }
+.tst.shark::after { content: "verdict"; position: absolute; right: 12px; bottom: 12px; padding: 1px 6px; border: 2px solid #b91c1c; border-radius: 3px; color: #b91c1c; font: 800 11px var(--mono); text-transform: uppercase; rotate: -10deg; opacity: .85 }
+
+/* cursors live in screen space so they keep their size at any zoom */
+.c-curs { position: absolute; inset: 0; overflow: clip; pointer-events: none }
+.cur { position: absolute; left: 0; top: 0; transition: transform .9s var(--ease), opacity .4s }
+.cur-in { position: relative; display: block; animation: hover 3.2s ease-in-out infinite; animation-delay: calc(var(--i) * -.37s) }
+.cur svg { display: block; width: 18px; height: 22px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .5)) }
+.cur path { fill: var(--c); stroke: #0b0e12; stroke-width: 1.5; stroke-linejoin: round }
+.cur-l { position: absolute; left: 13px; top: 17px; width: max-content; display: grid; gap: 1px; padding: 3px 10px 3px 4px; border-radius: 4px 14px 14px 14px; background: var(--c); color: #0b0e12; white-space: nowrap; font-size: 12.5px; font-weight: 600; box-shadow: 0 6px 16px rgb(0 0 0 / .4) }
+.cur-l > span:first-child { display: flex; align-items: center; gap: 6px }
+.cur-l .px { border-radius: 50%; background: rgb(11 14 18 / .2) }
+.cur-c { max-width: 270px; padding: 0 2px 3px 4px; overflow: hidden; text-overflow: ellipsis; font-size: 12px; font-weight: 500 }
+.cur-c:empty { display: none }
+.cur.idle { opacity: .5 }
+.cur.idle .cur-n { display: none }
+.cur.idle .cur-l { padding: 3px }
+.cur.click .cur-in::before { content: ""; position: absolute; left: -13px; top: -13px; width: 28px; height: 28px; border-radius: 50%; border: 2.5px solid #fff; animation: ripple .6s ease-out both }
+
+/* the bar at the bottom: problem input, status, decisions, errors */
+.c-prompt { position: absolute; left: 50%; bottom: 14px; z-index: 4; transform: translateX(-50%); min-width: 460px; max-width: 660px; height: 46px; display: flex; align-items: center; gap: 10px; padding: 0 8px 0 16px; border-radius: 12px; background: rgb(21 26 33 / .96); border: 1px solid #2f3945; box-shadow: 0 16px 40px rgb(0 0 0 / .5); font-size: 13.5px; color: #c3cad3; white-space: nowrap; transition: border-color .3s }
+.c-prompt b { color: #fff; font-weight: 600 }
+.c-prompt > span:not(.dia):not(.dots):not(.c-dot) { overflow: hidden; text-overflow: ellipsis }
+/* the problem box is one line until the text needs more, grows to six, then scrolls */
+.c-prompt.input { height: auto; min-height: 46px; align-items: flex-end; padding-block: 7px }
+.c-prompt textarea { flex: 1; width: 440px; min-width: 0; max-height: 135px; field-sizing: content; resize: none; scrollbar-width: thin; scrollbar-color: #3a4552 transparent; padding: 4px 0 5px; border: 0; outline: 0; background: none; color: var(--fg); font: 14.5px/21px var(--sans) }
+.c-prompt textarea::placeholder { color: #6b7581 }
+.c-prompt [data-mic] { display: grid; place-items: center; width: 30px; padding: 0 }
+.c-prompt [data-mic] svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+.c-prompt [data-mic][aria-pressed="true"] { color: #fff; border-color: var(--bad); background: color-mix(in srgb, var(--bad) 28%, #1b222b) }
+.c-prompt button { flex: none; margin-left: auto; height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid #2f3945; background: #1b222b; font-size: 12.5px; color: #c3cad3 }
+.c-prompt button + button { margin-left: 0 }
+.c-prompt button:hover { color: #fff; border-color: #4b5664 }
+.c-prompt.input:focus-within { border-color: var(--accent) }
+.c-prompt.ask { border-color: var(--wait); color: #f3d68b; padding-right: 16px }
+.c-prompt.ok { border-color: var(--ok); color: #b5f3cb }
+.c-prompt.err { border-color: var(--bad); color: #ffc2c7 }
+.c-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); animation: blink 1.4s infinite }
+.c-dot.ok { background: var(--ok); animation: none }
+.c-map { position: absolute; right: 14px; bottom: 14px; z-index: 4; width: 190px; height: 156px; border-radius: 8px; overflow: hidden; background: rgb(14 18 23 / .94); border: 1px solid #2a333e; cursor: crosshair; touch-action: none }
+.c-map u { position: absolute; border-radius: 3px; background: rgb(255 255 255 / .04) }
+.c-map i { position: absolute; border-radius: 1.5px; border: 1px solid #3b4756; transition: background .4s, border-color .4s }
+.c-map i.on { border-color: var(--c); background: color-mix(in srgb, var(--c) 35%, transparent); animation: blink 1s infinite }
+.c-map i.done { background: var(--c); border-color: var(--c) }
+.c-map b { position: absolute; border: 1.5px solid #fff; border-radius: 2px; transition: left .9s var(--ease), top .9s var(--ease), width .9s var(--ease), height .9s var(--ease) }
+
+/* while a preview's page is still on its way, its box breathes instead of sitting dark */
+.ab-f, .pf, .kf { position: relative }
+.ab.in .ab-f:has(iframe:not(.in))::after, .pf:has(iframe:not(.in))::after, .kc:not(.ghost) > .kf:has(iframe:not(.in))::after { content: ""; position: absolute; inset: 0; background: #1f2731; animation: breathe 1s ease-in-out infinite alternate }
+@keyframes breathe { to { opacity: .35 } }
+/* the veil over the stage until this copy knows where it runs. If nothing answers, it says so and offers a way on. */
+.c-load { position: fixed; inset: 0; z-index: 9; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; background: #06080a; color: var(--muted); font: 14px/20px var(--sans); text-align: center }
+.c-load .c-logo { width: 40px; height: 40px; border-radius: 10px; font-size: 20px; animation: breathe 1s ease-in-out infinite alternate }
+.c-load b { color: #fff; font: 600 16px/24px var(--sans) }
+.c-load.bad .c-logo { animation: none; background: var(--bad) }
+.c-load nav { display: flex; gap: 8px; margin-top: 4px }
+.c-load nav > * { padding: 8px 12px; border-radius: 6px; border: 1px solid #2f3945; background: #161b22; color: #c3cad3; font: 600 14px/20px var(--sans); text-decoration: none }
+.c-load nav > *:hover { color: #fff; border-color: #4b5664 }
+/* ---- on a phone (html.phone, set by the script): the 1280×720 stage cannot shrink to a phone and stay readable, so the
+   same board re-flows into a feed. The same cards in run order, sections as headers, the crew rail as a strip of faces,
+   the human's call as a bottom sheet in thumb reach, and the bar at the bottom above the home indicator. Targets are 44px
+   or more and the problem box is 16px, so iOS does not zoom into it. A laptop or the projector never gets this. ---- */
+html.phone .stage { position: fixed; inset: 0; width: auto; height: auto; transform: none !important; display: flex; flex-direction: column; font-size: 15px }
+html.phone .c-top { position: relative; width: auto; height: auto; flex-wrap: wrap; gap: 8px; padding: max(8px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)) }
+html.phone .c-home { min-width: 44px; min-height: 44px; justify-content: center; margin: 0 }
+html.phone .c-home .c-crumb, html.phone .c-meta, html.phone .c-zoomer, html.phone .c-curs, html.phone .c-map, html.phone .c-grid, html.phone .c-wires, html.phone kbd { display: none }
+html.phone .c-top > .c-crumb { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 500 12.5px var(--mono) }
+html.phone .c-top > .c-crumb i { display: none }
+html.phone .c-follow { min-height: 44px; padding: 0 14px; border-radius: 10px; font-size: 13px }
+html.phone .c-secs { order: 5; flex: 1 0 100%; margin: 0 -12px; padding: 0 12px 10px; overflow-x: auto; scrollbar-width: none }
+html.phone .c-secs span { flex: none; padding: 5px 10px }
+html.phone .c-team { position: relative; top: 0; width: auto; height: auto; flex-direction: row; gap: 2px; padding: 6px 10px; overflow-x: auto; scrollbar-width: none; border-right: 0; border-block: 1px solid #1e252d }
+html.phone .c-team .b-sec, html.phone .b-mem > div { display: none }
+html.phone .b-mem { flex: none; width: 44px; height: 44px; justify-content: center; padding: 0; border-radius: 12px; cursor: pointer }
+html.phone .b-mem .av .px { width: 28px; height: 28px; border-radius: 8px }
+html.phone .b-mem.on { box-shadow: inset 0 0 0 1.5px var(--c) }
+html.phone .b-mem[data-a="kurian"] { margin-left: auto }
+html.phone .c-view { position: relative; left: 0; top: 0; width: auto; height: auto; flex: 1; overflow: hidden auto; overscroll-behavior: contain; cursor: auto; touch-action: auto;
+  background-image: radial-gradient(#222a35 1.5px, transparent 1.7px); background-size: 28px 28px }
+html.phone .c-world { position: static; width: auto; height: auto; transform: none !important; transition: none; user-select: auto; display: flex; flex-direction: column; gap: 14px; padding: 14px 14px 18px }
+html.phone .c-sec { position: static; width: auto !important; height: auto !important; background: none; border: 0; padding: 8px 2px 0 }
+html.phone .c-sec > b { position: static; font-size: 22px }
+html.phone .kc, html.phone .c-sticky { position: relative; left: auto !important; top: auto !important; width: auto !important; min-height: 0 !important; flex: none }
+html.phone .c-sticky { font-size: 18px; transform: rotate(-1.5deg) }
+html.phone .kc > header { height: 44px; font-size: 14.5px; min-width: 0 }
+html.phone .kc > header b { overflow: hidden; text-overflow: ellipsis }
+html.phone .kc-who { min-width: 0; overflow: hidden; text-overflow: ellipsis }
+html.phone .kc-body { padding: 12px 14px }
+html.phone .kc-raw { font-size: 12.5px }
+html.phone .kc.ghost .kc-body, html.phone .kc.ghost .abs, html.phone .kc.ghost .kf, html.phone .kc.ghost .kc-foot { display: none }
+html.phone .kc.ghost > header .kc-st { color: #556170 }
+html.phone .kc.fold > :not(header) { display: none }   /* a finished card folds to its header; tap the header to open it */
+html.phone .kc.fold > header { cursor: pointer; border-radius: 11px }
+html.phone .kc.fold > header::after { content: "›"; margin-left: 4px; font-size: 20px; line-height: 1; color: rgb(21 25 30 / .45) }
+html.phone .kc.row.fold > header::after { color: var(--muted) }
+html.phone .kc[data-says]:not(.ghost):not(.fold)::after { content: attr(data-says); align-self: flex-end; max-width: calc(100% - 28px); margin: -4px 14px 12px; padding: 3px 10px; border-radius: 14px 4px 14px 14px; background: var(--c); color: #0b0e12; font-size: 12.5px; font-weight: 600 }
+html.phone .k-row { grid-template-columns: minmax(0, 1fr); gap: 2px }
+html.phone .k-names { grid-template-columns: minmax(0, 1fr) }
+html.phone .k-names div { min-height: 56px }
+html.phone .k-ppl { grid-template-columns: minmax(0, 1fr) }
+html.phone .c-toasts { display: none }
+html.phone .opts { flex-direction: column }
+html.phone .opt { min-height: 60px }
+/* three real pages in a row: one per swipe */
+html.phone .abs { gap: 12px; margin: 0 -14px; padding: 6px 14px 4px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none }
+html.phone .ab { width: var(--abw, 300px); scroll-snap-align: center }
+html.phone .ab-f { width: var(--abw, 300px); height: calc(800px * var(--kab, .234)) }
+html.phone .ab-f iframe { transform: scale(var(--kab, .234)) }
+html.phone .pf { width: 100%; height: calc(430px * var(--kpf, .3)) }
+html.phone .pf iframe { transform: scale(var(--kpf, .3)) }
+html.phone .kf { width: auto; margin: 6px 0 0 }
+html.phone .kf iframe { transform: scale(var(--kkf, .24)) }
+/* the human's call: the card rises as a bottom sheet over a dimmed feed. Tap the dim to look around; "Show me" brings it back. */
+html.phone .c-dimmer { position: fixed; inset: 0; z-index: 7; pointer-events: none }
+html.phone .c-dimmer.on:not(.peek) { pointer-events: auto }
+html.phone .kc.wait:not(.peek) { position: fixed !important; left: 0 !important; right: 0; bottom: 0; top: auto !important; z-index: 8; max-height: 88dvh; overflow: hidden auto; overscroll-behavior: contain;
+  border-radius: 22px 22px 0 0; outline: 0; padding-bottom: max(14px, env(safe-area-inset-bottom)); box-shadow: 0 -20px 50px rgb(0 0 0 / .55); animation: sheet .3s cubic-bezier(.22, 1, .36, 1) }
+html.phone .kc.row.wait:not(.peek) { background: #0f1319; border-top: 1px solid #2f3945 }
+html.phone .kc.wait:not(.peek)::before { content: attr(data-q); order: -1; padding: 22px 16px 4px; font-size: 18px; font-weight: 700; letter-spacing: -.01em; line-height: 1.25; color: var(--ink);
+  background: linear-gradient(90deg, transparent calc(50% - 20px), #c5c9ce 0 calc(50% + 20px), transparent 0) 0 8px / 100% 4px no-repeat }   /* the sheet's handle */
+html.phone .kc.row.wait:not(.peek)::before { color: #fff; background: linear-gradient(90deg, transparent calc(50% - 20px), #3b4756 0 calc(50% + 20px), transparent 0) 0 8px / 100% 4px no-repeat }
+html.phone .kc.wait .k-names .pickable, html.phone .kc.wait .ab.pickable .ab-f { outline-width: 2px }
+@keyframes sheet { from { transform: translateY(40%); opacity: 0 } }
+/* the bar rides along at the bottom of the feed, above the home indicator */
+html.phone .c-prompt { position: sticky; left: auto; bottom: max(10px, env(safe-area-inset-bottom)); transform: none; min-width: 0; max-width: none; height: auto; min-height: 52px; margin: 0 12px 10px; padding: 4px 4px 4px 14px; white-space: normal; font-size: 14px; line-height: 1.35 }
+html.phone .c-prompt > span:not(.dia):not(.dots):not(.c-dot) { flex: 1; min-width: 0 }
+html.phone .c-prompt.input { padding-block: 4px }
+html.phone .c-prompt textarea { width: auto; padding: 10px 0; font-size: 16px; line-height: 22px }
+html.phone .c-prompt button { height: 44px; min-width: 44px; padding: 0 14px; border-radius: 10px; font-size: 13.5px }
+html.phone .c-prompt [data-mic] { width: 44px; padding: 0 }
+html.phone .k-open { display: inline-flex; align-items: center; min-height: 44px }
+@media (pointer: coarse) { html { -webkit-tap-highlight-color: transparent } .opt:active, .c-prompt button:active, .k-open:active, .b-mem:active { transform: scale(.96) } }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important }
+}
+</style>
+</head>
+<body>
+<div class="stage" id="stage"></div>
+<div class="c-load" role="status"><span class="c-logo">L</span><b>Setting the stage</b><span>Waking the crew.</span></div>
+<script src="/static/app.js"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// A phone (narrow, or a phone on its side) gets the board as a feed: html.phone in the styles, PH() here.
+const PHONE = matchMedia('(max-width: 699px), (max-height: 500px) and (pointer: coarse)'), PH = () => PHONE.matches;
+document.documentElement.classList.toggle('phone', PH());
+
+// ---------- cast: looks only. What each agent does lives in crew.py. ----------
+const AGENTS = [
+  { id: 'cofounder', name: 'Co-founder', color: '#fde047', face: { skin: 2, hair: '#151515', style: 'side' } },
+  { id: 'research', name: 'Researcher', color: '#38bdf8', face: { skin: 1, hair: '#1d1712', style: 'short', glasses: 1 } },
+  { id: 'voice', name: 'User Voice', color: '#f472b6', face: { skin: 3, hair: '#111111', style: 'long' } },
+  { id: 'pm', name: 'Product', color: '#a3e635', face: { skin: 4, hair: '#3b2416', style: 'bun' } },
+  { id: 'namer', name: 'Brand', color: '#c084fc', face: { skin: 0, hair: '#111111', style: 'curly' } },
+  { id: 'designer', name: 'Designer', color: '#2dd4bf', face: { skin: 2, hair: '#1b1b1b', style: 'bun', glasses: 1 } },
+  { id: 'copy', name: 'Copywriter', color: '#fb923c', face: { skin: 3, hair: '#4a2c1a', style: 'long' } },
+  { id: 'dev', name: 'Developer', color: '#818cf8', face: { skin: 1, hair: '#111111', style: 'cap' } },
+  { id: 'growth', name: 'Growth', color: '#fb7185', face: { skin: 4, hair: '#151515', style: 'side', headset: 1 } },
+  { id: 'shark', name: 'The Shark', color: '#cbd5e1', face: { skin: 0, hair: '#9ca3af', style: 'short', glasses: 1 } },
+];
+const HUMAN = { id: 'kurian', name: 'Kurian', color: '#ffffff', shirt: '#5b6472', face: { skin: 2, hair: '#111111', style: 'short' } };
+const STUDENTS = [
+  { id: 's1', shirt: '#64748b', face: { skin: 1, hair: '#111111', style: 'short' } },
+  { id: 's2', shirt: '#8a7564', face: { skin: 3, hair: '#2b1d14', style: 'long' } },
+  { id: 's3', shirt: '#4b5563', face: { skin: 2, hair: '#111111', style: 'curly' } },
+];
+const A = Object.fromEntries([...AGENTS, HUMAN].map(a => [a.id, a]));
+
+// 12×12 pixel faces, drawn once
+const SKIN = ['#6f4426', '#94603a', '#b97a4a', '#d29a68', '#e3b588'];
+function drawFace(f, shirt) {
+  const c = Object.assign(document.createElement('canvas'), { width: 12, height: 12 }), x = c.getContext('2d');
+  const row = (col, y, a, b) => { x.fillStyle = col; x.fillRect(a, y, b - a + 1, 1); };
+  const dot = (col, ...p) => { x.fillStyle = col; p.forEach(([i, j]) => x.fillRect(i, j, 1, 1)); };
+  const s = SKIN[f.skin], hr = f.hair;
+  [[3, 2, 9], [4, 2, 9], [5, 2, 9], [6, 2, 9], [7, 2, 9], [8, 3, 8], [9, 4, 7]].forEach(([y, a, b]) => row(s, y, a, b));
+  row(shirt, 10, 2, 9); row(shirt, 11, 1, 10);
+  dot('#1a120c', [4, 5], [7, 5]); dot('#6b3326', [5, 7], [6, 7]);
+  if (f.style === 'cap') { row(shirt, 1, 3, 8); row(shirt, 2, 2, 9); dot(hr, [2, 3], [9, 3]); row(shirt, 3, 1, 6); row('rgba(0,0,0,.35)', 3, 1, 6); }
+  else { row(hr, 1, 3, 8); row(hr, 2, 2, 9); dot(hr, [2, 3], [9, 3]); }
+  if (f.style === 'side') row(hr, 3, 3, 5);
+  if (f.style === 'long') for (let y = 3; y <= 8; y++) dot(hr, [1, y], [10, y]);
+  if (f.style === 'bun') row(hr, 0, 5, 6);
+  if (f.style === 'curly') dot(hr, [3, 0], [5, 0], [7, 0], [1, 2], [10, 2], [1, 3], [10, 3], [1, 4], [10, 4]);
+  if (f.glasses) dot('#dfe6ee', [3, 5], [5, 5], [6, 5], [8, 5]);
+  if (f.headset) { row('#2b2f36', 0, 3, 8); dot('#2b2f36', [1, 3], [10, 3], [1, 4], [10, 4], [1, 5], [10, 5], [2, 6], [3, 7]); }
+  return c.toDataURL();
+}
+const FACES = Object.fromEntries([...AGENTS, HUMAN, ...STUDENTS].map(a => [a.id, drawFace(a.face, a.shirt || a.color)]));
+const face = (id, s) => `<img class="px" src="${FACES[id]}" width="${s}" height="${s}" alt="">`;
+
+// ---------- board layout, in world coordinates ----------
+const CARDS = {
+  problem: { x: 90, y: 150, w: 280, h: 176, t: 'The problem' },
+  cofounder: { x: 430, y: 130, w: 460, h: 310, t: 'Brief' },
+  research: { x: 90, y: 490, w: 500, h: 400, t: 'What already exists' },
+  voice: { x: 620, y: 490, w: 420, h: 330, t: 'Student voices' },
+  persona: { x: 90, y: 930, w: 950, h: 330, t: 'Personas' },
+  pm: { x: 1170, y: 130, w: 430, h: 220, t: 'MVP' },
+  namer: { x: 1630, y: 130, w: 430, h: 200, t: 'Names' },
+  pricing: { x: 1170, y: 440, w: 430, h: 250, t: 'Pricing' },
+  copy: { x: 1630, y: 400, w: 430, h: 400, t: 'Copy' },
+  screens: { x: 1170, y: 850, w: 890, h: 410, t: 'App screens' },
+  brand: { x: 90, y: 1430, w: 1324, h: 380, t: 'Brand, 3 options' },
+  idea: { x: 1560, y: 1440, w: 500, h: 240, t: 'Brand idea' },
+  dev1: { x: 90, y: 1970, w: 1324, h: 380, t: 'Landing page, 3 layouts' },
+  dev2: { x: 90, y: 2400, w: 400, h: 270, t: 'page.json' },
+  growth: { x: 520, y: 2400, w: 524, h: 300, t: 'Launch posts' },
+  dev3: { x: 1074, y: 2400, w: 380, h: 220, t: 'The fix' },
+  shark: { x: 1580, y: 1970, w: 480, h: 270, t: 'Shark verdict' },
+  launch: { x: 1580, y: 2380, w: 480, h: 320, t: 'Launch' },
+  kitb: { x: 2190, y: 140, w: 564, h: 1290, t: 'Brand board' },
+  kits: { x: 2794, y: 140, w: 564, h: 1750, t: 'Website' },
+  proto: { x: 2190, y: 1480, w: 564, h: 400, t: 'Prototype' },
+  deck: { x: 2190, y: 1940, w: 1168, h: 700, t: 'Pitch deck' },
+};
+const SECS = [
+  { l: 'Understand', x: 40, y: 40, w: 1040, h: 1260, k: ['cofounder', 'research', 'voice', 'persona'] },
+  { l: 'Shape', x: 1120, y: 40, w: 980, h: 1260, k: ['pm', 'screens', 'namer', 'gate-name', 'pricing', 'copy'] },
+  { l: 'Brand', x: 40, y: 1340, w: 2060, h: 500, k: ['brand', 'gate-brand'] },
+  { l: 'Make', x: 40, y: 1880, w: 1460, h: 900, k: ['dev1', 'gate-look', 'dev2', 'proto', 'growth'] },
+  { l: 'Ship', x: 1540, y: 1880, w: 560, h: 900, k: ['deck', 'shark', 'dev3', 'gate-launch'] },
+  { l: 'Launch kit', x: 2140, y: 40, w: 1260, h: 2740, k: [] },
+];
+// which card each whiteboard pin lives on ('bab' and 'ab' are the brand and the layout Kurian picked)
+const PINCARD = { Problem: 'problem', Brief: 'cofounder', Research: 'research', Voices: 'voice', Personas: 'persona', MVP: 'pm', Screens: 'screens', Names: 'namer', Name: 'namer', Pricing: 'pricing', Copy: 'copy', Brand: 'bab', Looks: 'dev1', Look: 'ab', Page: 'ab', Prototype: 'proto', Posts: 'growth', Deck: 'deck', Verdict: 'shark', Fix: 'dev3' };
+// pages an agent makes, drawn at their own width (and, for the deck's first slide, height) and scaled to the card
+const PAGES = { screens: [1000, 0], proto: [1280, 0], deck: [1280, 720] };
+const ASKCARD = { name: 'namer', brand: 'brand', look: 'dev1', launch: 'launch' };
+const ROWS = { brand: 'bab', dev1: 'ab' };       // cards that hold three picture options, and the pin each choice becomes
+const STRIPS = { kitb: 'brand.html', kits: 'index.html' };   // the finished pages, shown as tall strips
+const OWNER = { problem: 'kurian', launch: 'cofounder', idea: 'designer', kitb: 'designer', kits: 'dev' };
+const FIELD = { hero: 'headline', sub: 'sub-line', cta: 'button', feature_1: 'feature 1', feature_2: 'feature 2', feature_3: 'feature 3' };
+// The order the board reads in on a phone, where it is one column: each section's header, then its cards as the crew works them.
+const FEED = ['sec0', 'problem', 'cofounder', 'research', 'voice', 'persona', 'sec1', 'pm', 'screens', 'namer', 'pricing', 'copy', 'sec2', 'brand', 'idea', 'sec3', 'dev1', 'dev2', 'proto', 'growth',
+  'sec4', 'deck', 'shark', 'dev3', 'launch', 'sec5', 'kitb', 'kits'];
+const WW = 3440, WH = 2820, VW = 1084, VH = 676, M = 190 / WW, NS = 'http://www.w3.org/2000/svg';
+const AB = (k, i) => ({ x: CARDS[k].x + 2 + i * 450, y: CARDS[k].y + 50, w: 420, h: 290 });
+
+// ---------- how each agent's answer is drawn on its card ----------
+const kv = (k, v) => `<span class="r">  <span class="kj">"${k}"</span>: <span class="ks">${esc(JSON.stringify(v))}</span>,</span>`;
+const RENDER = {
+  cofounder: d => `<dl class="k-brief">${[['Who', d.who], ['Pain', d.pain], ['Idea', d.idea], ['Win', d.win]].map(([k, v]) => `<div class="r"><dt>${k}</dt><dd>${esc(v)}</dd></div>`).join('')}</dl><div class="r k-stats">${[d.now, d.goal].map(n => `<div><b>${esc(n.num)}</b><span>${esc(n.label)}</span></div>`).join('')}</div>`,
+  research: d => d.existing.slice(0, 4).map(x => `<div class="r k-row"><b>${esc(x.name)}</b><span>${esc(x.does)}. <i>${esc(x.gap)}.</i></span></div>`).join('') + `<div class="r k-gap">Gap: ${esc(d.gap)}</div>`,
+  voice: d => `<div class="r k-head"><span class="k-sim">Simulated</span>3 student interviews</div>` + d.quotes.slice(0, 3).map((q, i) => `<figure class="r k-quote"><blockquote>“${esc(q.quote)}”</blockquote><figcaption>${face('s' + (i + 1), 18)}${esc(q.who)}</figcaption></figure>`).join(''),
+  pm: d => `<ul class="k-check">${d.features.slice(0, 3).map(f => `<li class="r"><i></i><div><b>${esc(f.title)}</b><span>${esc(f.line)}</span></div></li>`).join('')}<li class="r k-no"><i></i><div><b>${esc(d.not_building.title)}</b><span>not yet: ${esc(d.not_building.why)}</span></div></li></ul>`,
+  namer: d => `<div class="k-names">${d.options.slice(0, 3).map(o => `<div class="r"><b>${esc(o.name)}</b><span>${esc(o.tagline)}</span></div>`).join('')}</div>`,
+  pricing: d => `<div class="k-plans"><div class="r"><small>Free</small><b>₹0</b><span>${esc(d.free)}</span></div><div class="r pro"><small>Pro</small><b>${esc(d.paid.price)} <em>${esc(d.paid.period)}</em></b><span>${esc(d.paid.includes)}</span></div></div><div class="r k-note">${esc(d.note)}</div>`,
+  copy: d => `<div class="k-hero"><div class="r k-h1">${esc(d.hero)}</div><div class="r k-sub">${esc(d.sub)}</div><div class="r"><span class="k-btn">${esc(d.cta)}</span></div></div><div class="r k-note">Quote for the page: “${esc(d.quote)}”</div><div class="r k-faq">${d.faq.slice(0, 3).map(f => `<span>${esc(f.q)}</span>`).join('')}</div>`,
+  dev2: d => `<pre class="k-code"><span class="r">{</span>${['name', 'kit', 'palette', 'layout', 'object', 'hero', 'price', 'cta'].map(k => kv(k, d.page[k])).join('')}<span class="r">  <span class="kj">"features"</span>: [ …3 ]</span><span class="r">}</span></pre><div class="r k-link">● preview ready</div>`,
+  shark: d => `<div class="k-judges">${d.judges.slice(0, 3).map((j, i) => `<div class="r"><small>Judge ${i + 1}</small><b class="st ${j.verdict === 'IN' ? 'in' : 'out'}">${esc(j.verdict)}</b><span>${esc(j.line)}</span></div>`).join('')}</div><div class="r k-fix"><b>One fix: the ${FIELD[d.fix.field] || esc(d.fix.field)}</b>${esc(d.fix.why)}</div>`,
+  dev3: d => `<pre class="k-code"><span class="r k-dh">page.json · ${FIELD[d.field] || esc(d.field)}</span><span class="r k-del">- ${esc(d.before)}</span><span class="r k-add">+ ${esc(d.after)}</span></pre>`,
+  persona: d => `<div class="k-ppl">${d.personas.slice(0, 3).map(p => `<div class="r"><header>${person(p.name, 30)}<div><b>${esc(p.name)}</b><span>${esc(p.who)}</span></div></header>
+    <ol class="k-day">${p.day.slice(0, 3).map(t => `<li>${esc(t)}</li>`).join('')}</ol><p class="k-wh"><b>wants</b>${esc(p.wants)}</p><p class="k-wh"><b>hates</b>${esc(p.hates)}</p></div>`).join('')}</div>`,
+};
+// A persona's face, drawn from their name so it stays the same every time it is shown.
+const PEOPLE = {}, HAIR = ['#111111', '#2b1d14', '#3b2416', '#1d1712', '#4a2c1a'], LOOKS = ['short', 'long', 'curly', 'bun', 'side'], SHIRTS = ['#64748b', '#8a7564', '#4b5563', '#7c3aed', '#0f766e', '#b45309'];
+function person(name, s) {
+  const n = [...String(name || '?')].reduce((a, ch) => (a * 31 + ch.charCodeAt(0)) >>> 0, 7);
+  PEOPLE[n] ||= drawFace({ skin: n % 5, hair: HAIR[(n >> 3) % 5], style: LOOKS[(n >> 6) % 5], glasses: (n >> 9) % 4 === 0 }, SHIRTS[(n >> 11) % 6]);
+  return `<img class="px" src="${PEOPLE[n]}" width="${s}" height="${s}" alt="">`;
+}
+// What a finished step made, in a few words, for the agent's note when it is done.
+const MADE = {
+  cofounder: d => `brief.md · ${d.now.num} → ${d.goal.num}`, research: d => `${d.existing.length} rivals found · 1 gap`, voice: () => '3 interviews · simulated',
+  persona: d => d.personas.map(p => p.name).join(' · '), pm: () => '3 features · 1 thing not built', screens: d => `3 screens · ${d.tabs.join(' · ')}`,
+  namer: d => d.options.map(o => o.name).join(' · '), pricing: d => `₹0 free · ${d.paid.price} ${d.paid.period}`, copy: d => `“${d.hero}”`,
+  brand: d => `3 directions · photo: ${d.object || 'picked'}`, dev1: () => '3 layouts, ranked', dev2: () => 'page.json · v1 is up', proto: d => `scan the QR · ${d.tabs.join(' · ')}`,
+  growth: () => 'Instagram + WhatsApp', deck: d => `pitch deck · ask: ${d.ask.title}`, shark: d => `${d.judges.filter(j => j.verdict === 'IN').length} in · ${d.judges.filter(j => j.verdict === 'OUT').length} out · 1 fix`,
+  dev3: d => `${FIELD[d.field] || d.field} rewritten`,
+};
+const slug = name => (name || 'startup').toLowerCase().replace(/[^a-z0-9]/g, '') || 'startup';
+
+// ---------- state, rebuilt from the event stream ----------
+let PLAN = [], MODE = '', S, seq = 0, CFG = null, net = null;   // CFG: where this copy runs (app.js); net: how it talks to the crew
+const fresh = () => ({ owner: {}, finished: new Set(), calls: 0, launched: false, ended: false, name: '', t0: 0, stats: { tin: 0, tout: 0, inr: 0 }, dir: '' });
+const later = (fn, ms) => { const r = seq; setTimeout(() => { if (r === seq) fn(); }, ms); };
+const stepOf = k => PLAN.find(p => p.key === k);
+const pinColor = p => (A[S.owner[p]] || {}).color || '#8b95a2';
+const pinTag = p => `<span class="pin" style="--c:${pinColor(p)}">${esc(p)}</span>`;
+const fmt = secs => `${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(Math.floor(secs % 60)).padStart(2, '0')}`;
+function waitingOn(id) {
+  const st = PLAN.find(s => s.a === id && !S.finished.has(s.key));
+  if (!st) return null;
+  const miss = st.reads.find(p => !(p in S.owner));
+  return miss ? `needs ${miss}` : 'up next';
+}
+
+// ---------- the stage ----------
+const stage = $('#stage');
+stage.innerHTML = `
+  <header class="c-top"><a class="c-home" href="/" title="All projects"><span class="c-logo">L</span><span class="c-crumb">launch-crew</span></a><span class="c-crumb"><i>/</i> <b class="c-mode"></b></span>
+    <span class="c-secs">${SECS.map((s, i) => s.k.length ? `<span data-sec="${i}">${s.l}<em>0/${s.k.length}</em></span>` : '').join('')}</span>
+    <span class="c-meta"></span><button class="c-follow" data-cam="follow"></button>
+    <span class="c-zoomer"><button data-cam="out" aria-label="Zoom out" title="Zoom out (−)">−</button><button class="c-zoom" data-cam="fit" title="Show the whole board (0)">25%</button><button data-cam="in" aria-label="Zoom in" title="Zoom in (+)">+</button></span></header>
+  <nav class="c-team"><div class="b-sec">On this board</div>
+    ${AGENTS.map(a => `<div class="b-mem off" data-a="${a.id}" style="--c:${a.color}"><span class="av">${face(a.id, 22)}<i></i></span><div><b>${a.name}</b><span class="b-st">offline</span></div></div>`).join('')}
+    <div class="b-sec">Human</div>
+    <div class="b-mem" data-a="kurian" style="--c:#ffffff"><span class="av">${face('kurian', 22)}<i></i></span><div><b>Kurian</b><span class="b-st">you</span></div></div></nav>
+  <div class="c-view"><div class="c-world"></div><div class="c-curs"></div><div class="c-toasts" aria-live="polite"></div><div class="c-prompt"></div><div class="c-map"></div></div>`;
+const world = $('.c-world'), curs = $('.c-curs'), prompt = $('.c-prompt'), map = $('.c-map'), toasts = $('.c-toasts');
+curs.innerHTML = [...AGENTS, HUMAN].map((a, i) => `<div class="cur idle" data-a="${a.id}" style="--c:${a.color};--i:${i}"><span class="cur-in"><svg viewBox="0 0 18 22"><path d="M2 2V18L6.5 13.8L9.6 20.5L12.2 19.3L9.2 12.8L15 12.5Z"/></svg><span class="cur-l"><span>${face(a.id, 20)}<b class="cur-n">${a.name}</b></span><span class="cur-c"></span></span></span></div>`).join('');
+const P = {}, act = new Map(), wires = {};
+let cam = { s: .25, x: 0, y: 0 }, chosen = {}, presenting = null, dim, svg, vp, rec = null;   // rec: the voice typing that is listening now
+
+const kc = k => $(`[data-k="${k}"]`, world);
+const rowOf = pin => Object.keys(ROWS).find(k => ROWS[k] === pin);
+const R = k => { const row = rowOf(k); return row ? (chosen[row] == null ? CARDS[row] : AB(row, chosen[row])) : CARDS[k]; };
+const cur = id => $(`.cur[data-a="${id}"]`, curs);
+const place = id => { cur(id).style.transform = `translate(${cam.x + P[id][0] * cam.s}px, ${cam.y + P[id][1] * cam.s}px)`; };
+const move = (id, pt) => { P[id] = pt; place(id); };
+const awake = (id, on) => cur(id).classList.toggle('idle', !on);
+const chat = (id, text, ms) => {
+  const c = $('.cur-c', cur(id)); c.textContent = text; if (ms) later(() => { if (c.textContent === text) c.textContent = ''; }, ms);
+  const k = [...act.keys()].find(k => stepOf(k).a === id);   // on a phone there are no cursors: the line shows on the card being worked
+  if (k && text) kc(k).dataset.says = text;
+};
+const busy = id => [...act.keys()].some(k => stepOf(k).a === id);
+const home = id => { const mine = PLAN.filter(s => s.a === id), st = mine.find(s => !S.finished.has(s.key)) || mine.at(-1), r = CARDS[st.key]; return [r.x + r.w - 70, r.y + r.h - 16]; };
+const rest = id => { if (busy(id) || id === presenting) return; awake(id, false); chat(id, ''); move(id, home(id)); };
+const mem = id => $(`.b-mem[data-a="${id}"]`);
+const status = (id, txt, cls) => { const m = mem(id); m.classList.remove('on', 'done', 'off', 'ask'); if (cls) m.classList.add(cls); $('.b-st', m).textContent = txt; };
+const bar = (html, cls = '') => { rec?.abort(); prompt.className = 'c-prompt ' + cls; prompt.innerHTML = html; };   // the microphone never outlives the box it types into
+const mapSet = (k, cls) => { $(`[data-m="${k}"]`, map).className = cls; };
+const abOf = (k, i) => $(`[data-k="${k}"] [data-ab="${i}"]`, world);
+const tag = (k, text) => { if (chosen[k] != null) $('.ab-l i', abOf(k, chosen[k])).textContent = text; };
+function fill(box, html, then) {  // put a kit page in a preview box; `then` runs once it has loaded (or after 4s)
+  box.innerHTML = '<iframe sandbox="" title="Preview" tabindex="-1"></iframe>';
+  const f = $('iframe', box); let shown = false;
+  const show = () => { if (shown) return; shown = true; f.classList.add('in'); if (then) then(); };
+  f.onload = show; setTimeout(show, 4000); f.srcdoc = html;
+  return f;
+}
+// A page an agent made (the app's screens, the prototype's card, the deck), drawn `w` wide and scaled to its card. With `h` the card shows
+// that much of it (the deck's first slide); without, the page's own height. Same-origin but still script-free, so its height can be read.
+function paint(box, html, w, h) {
+  box.innerHTML = '<iframe sandbox="allow-same-origin" title="Preview" tabindex="-1"></iframe>';
+  const f = $('iframe', box), size = () => {
+    let tall = h; if (!tall) try { tall = f.contentDocument.documentElement.scrollHeight; } catch { tall = w * .6; }
+    const s = box.clientWidth / w; f.style.cssText = `width:${w}px;height:${tall}px;transform:scale(${s})`; box.style.height = Math.round(tall * s) + 'px';
+  };
+  f.onload = () => { size(); f.classList.add('in'); }; f.srcdoc = html;
+  new ResizeObserver(size).observe(box);
+}
+// An agent's work is done: a short note in that agent's own look and voice, top right, gone after a few seconds.
+// Click it to look at the card. A phone has no room for it: there the line shows on the card itself.
+function toast(id, say, made, k) {
+  if (PH() || !say) return;
+  const t = document.createElement('div');
+  t.className = `tst ${id}`; t.title = 'Show me the card';
+  t.innerHTML = `<div class="tst-h">${face(id, 20)}<span>${esc(A[id].name)}</span><small>done</small></div><div class="tst-say">${esc(say)}</div>${made ? `<div class="tst-what">${esc(made)}</div>` : ''}`;
+  t.onclick = () => mine(() => frame([R(k)]), true);
+  toasts.prepend(t);
+  while (toasts.children.length > 3) toasts.lastElementChild.remove();
+  const go = () => { t.classList.add('out'); setTimeout(() => t.remove(), 400); };
+  let left = setTimeout(go, 6000);
+  t.onmouseenter = () => clearTimeout(left); t.onmouseleave = () => { left = setTimeout(go, 2500); };
+}
+function running() {
+  const n = [...act.keys()].map(k => A[stepOf(k).a].name);
+  bar(n.length ? `<span class="dots"><i></i><i></i><i></i></span><span>${n.join(' and ')} ${n.length > 1 ? 'are' : 'is'} working</span>` : '<span class="c-dot"></span><span>Crew is on the board</span>');
+}
+// Voice typing is the browser's own speech recognition: Chrome, with the internet and a microphone. Where the
+// browser has none, the button is left out. Indian English; the words land in the box as they are heard.
+// Other Chromium browsers (Dia, Arc, Brave) have the API but no speech service behind it: they fail with "network",
+// and the box then points at Windows' own dictation (Win+H), which types into any box in any browser.
+const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+const MIC = '<button data-mic aria-pressed="false" aria-label="Speak the problem" title="Speak the problem instead of typing it"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="5.5" y="1.5" width="5" height="8" rx="2.5"/><path d="M3 7.5a5 5 0 0 0 10 0M8 12.5v2"/></svg></button>';
+const MIC_SAYS = { 'not-allowed': 'The microphone is blocked. Allow it in the address bar, or type instead.', 'audio-capture': 'No microphone found. Type it instead.',
+  network: 'This browser has no voice typing (Chrome does). Press Win+H to dictate here instead.', 'no-speech': 'Heard nothing. Press the mic and try again.' };
+function mic(btn) {
+  if (rec) return rec.stop();   // a second press stops listening and keeps the words
+  const box = $('#problem'), had = box.value.trim();
+  let after = box.placeholder;   // what the empty box says once listening ends: the usual line, or why it failed
+  rec = new Speech(); rec.lang = 'en-IN'; rec.continuous = rec.interimResults = true;
+  rec.onresult = e => { box.value = [had, ...[...e.results].map(r => r[0].transcript.trim())].filter(Boolean).join(' ').slice(0, box.maxLength); box.scrollTop = box.scrollHeight; };
+  rec.onerror = e => { if (e.error !== 'aborted') after = MIC_SAYS[e.error] || 'Voice typing is not available here. Type it instead.'; };
+  rec.onend = () => { rec = null; btn.setAttribute('aria-pressed', 'false'); box.placeholder = after; box.focus(); };
+  btn.setAttribute('aria-pressed', 'true'); box.placeholder = 'Listening. Say the problem, then press Enter.';
+  rec.start();
+}
+const mode = text => { MODE = text; $('.c-mode').textContent = text; };
+function idle() {
+  // The hosted copy has no recordings on the server to replay, so its second button is the canned run that needs no key.
+  const other = CFG && App.hosted(CFG) ? '<button data-act="sample" title="Watch the crew work on a canned problem. It needs no key.">Sample run</button>' : '<button data-act="replay" title="Play back the last finished run">Replay</button>';
+  if (CFG && !CFG.fake && !App.thinker(CFG))   // nobody to do the thinking yet: say so here, not after the problem is typed
+    return bar(`<span class="dia"></span><span>Choose who does the thinking before the first run.</span><button data-act="setup">Set it up</button>${other}`, 'ask');
+  bar(`<textarea id="problem" rows="1" maxlength="2000" autocomplete="off" autocapitalize="sentences" enterkeyhint="go" placeholder="${PH() ? "Type the room's problem" : "Type the room's problem, then press Enter"}" aria-label="The problem"></textarea>${Speech ? MIC : ''}${other}`, 'input');
+  if (!PH()) $('#problem').focus();   // on a phone, focusing it would throw the keyboard over the board before anyone asked
+}
+function refresh() {
+  AGENTS.forEach(a => { const m = mem(a.id); if (m.classList.contains('on') || m.classList.contains('off')) return; const w = waitingOn(a.id); if (w) status(a.id, w); });
+  PLAN.forEach(st => { if (st.ask) return; const c = kc(st.key); if (!c.classList.contains('ghost')) return; const miss = st.reads.find(p => !(p in S.owner)); $('.kc-st', c).textContent = miss ? `needs ${miss}` : 'up next'; });
+  for (const [k, need] of [['launch', 'needs Kurian'], ['idea', 'needs Copy'], ['kitb', 'after launch'], ['kits', 'after launch']]) { const c = kc(k); if (c.classList.contains('ghost')) $('.kc-st', c).textContent = need; }
+  SECS.forEach((s, i) => { if (!s.k.length) return; const n = s.k.filter(k => S.finished.has(k)).length, p = $(`[data-sec="${i}"]`); $('em', p).textContent = `${n}/${s.k.length}`; p.classList.toggle('done', n === s.k.length); p.classList.toggle('on', n > 0 && n < s.k.length); });
+}
+function build() {
+  const owner = k => OWNER[k] || (stepOf(k) || {}).a || 'dev';
+  world.innerHTML = `<div class="c-grid"></div>
+    ${SECS.map((s, i) => `<div class="c-sec" style="left:${s.x}px;top:${s.y}px;width:${s.w}px;height:${s.h}px;order:${FEED.indexOf('sec' + i)}"><b><i>${i + 1}</i>${s.l}</b></div>`).join('')}
+    <svg class="c-wires" width="${WW}" height="${WH}"></svg>
+    ${Object.entries(CARDS).map(([k, c]) => {
+      const o = owner(k), box = `left:${c.x}px;top:${c.y}px;width:${c.w}px;min-height:${c.h}px;--c:${A[o].color};order:${FEED.indexOf(k)}`;
+      if (k === 'problem') return `<div class="c-sticky ghost" data-k="problem" style="${box}">The room's problem lands here.</div>`;
+      const head = `<header>${face(o, 22)}<b>${c.t}</b><span class="kc-who">${A[o].name}</span><em class="kc-st"></em></header>`;
+      if (k in ROWS) return `<article class="kc ghost row" data-k="${k}" style="${box}">${head}<div class="abs">${[0, 1, 2].map(i => `<div class="ab" data-ab="${i}"><span class="ab-l"><span></span><i></i></span><div class="ab-f"></div><div class="ab-why"></div></div>`).join('')}</div></article>`;
+      if (k in STRIPS) return `<article class="kc ghost row" data-k="${k}" style="${box}">${head}<div class="kf" style="height:${CARDS[k].h - 60}px"></div></article>`;
+      return `<article class="kc ghost" data-k="${k}" style="${box}">${head}<div class="kc-body">${k === 'launch' ? 'Nothing is saved or posted until Kurian approves.' : ''}</div><footer class="kc-foot" hidden><span class="kc-file"></span><span class="kc-seen"></span></footer></article>`;
+    }).join('')}
+    <div class="c-dimmer"></div>`;
+  dim = $('.c-dimmer', world); svg = $('.c-wires', world);
+  map.innerHTML = SECS.map(s => `<u style="left:${s.x * M}px;top:${s.y * M}px;width:${s.w * M}px;height:${s.h * M}px"></u>`).join('')
+    + Object.entries(CARDS).map(([k, c]) => `<i data-m="${k}" style="left:${c.x * M}px;top:${c.y * M}px;width:${c.w * M}px;height:${c.h * M}px;--c:${A[owner(k)].color}"></i>`).join('') + '<b></b>';
+  vp = $('b', map);
+}
+function apply() {
+  world.style.transform = `translate(${cam.x}px, ${cam.y}px) scale(${cam.s})`;
+  for (const id in P) place(id);
+  vp.style.cssText = `left:${-cam.x / cam.s * M}px;top:${-cam.y / cam.s * M}px;width:${VW / cam.s * M}px;height:${VH / cam.s * M}px`;
+  $('.c-zoom').textContent = Math.round(cam.s * 100) + '%';
+}
+function frame(rs, max = 1.25, pad = 70) {
+  const x0 = Math.min(...rs.map(r => r.x)), y0 = Math.min(...rs.map(r => r.y)), x1 = Math.max(...rs.map(r => r.x + r.w)), y1 = Math.max(...rs.map(r => r.y + r.h));
+  const s = Math.min(max, (VW - 2 * pad) / (x1 - x0), (VH - 2 * pad - 40) / (y1 - y0));
+  cam = { s, x: VW / 2 - (x0 + x1) / 2 * s, y: (VH - 40) / 2 - (y0 + y1) / 2 * s };
+  apply();
+}
+// ---------- whose camera it is ----------
+// The camera follows the crew until the user takes it: a drag, the wheel, the minimap, an arrow key or a zoom button. From then on the crew's
+// shots are only remembered (`want`) and nothing moves by itself. "Follow crew", or the space bar, hands the camera back at the latest shot.
+const BOARD = [{ x: 0, y: 0, w: WW, h: WH }], clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+let following = true, want = null, quiet = 0, grab = null, dragged = false;
+function follow(on) {
+  following = on; stage.classList.toggle('following', on);
+  const b = $('.c-follow'); b.textContent = on ? 'Following' : PH() ? 'Follow' : 'Follow crew'; b.setAttribute('aria-pressed', on);
+  b.title = on ? 'The camera follows the crew. Drag the board or press Space to look around yourself.' : 'The camera is yours. Press Space to follow the crew again.';
+  $('.kc.wait', world)?.classList.toggle('peek', !on); dim?.classList.toggle('peek', !on);   // a phone's open call is put away while the user looks around
+  if (PH()) return on && feedTo();
+  if (on && want) frame(...want);
+}
+function auto(rs, max, pad) { want = [rs, max, pad]; if (PH()) feedTo(); else if (following) frame(rs, max, pad); }   // a shot the crew asks for
+function mine(change, eased) {   // a move the user makes: it ends following, and keeps part of the board in view
+  if (following) follow(false);
+  if (!eased) { clearTimeout(quiet); stage.classList.add('hand'); quiet = setTimeout(() => stage.classList.remove('hand'), 180); }
+  change();
+  cam.s = clamp(cam.s, .2, 1.6); cam.x = clamp(cam.x, 200 - WW * cam.s, VW - 200); cam.y = clamp(cam.y, 200 - WH * cam.s, VH - 200); apply();
+}
+const zoom = (by, px = VW / 2, py = VH / 2, eased = true) => mine(() => { const s = clamp(cam.s * by, .2, 1.6); cam.x = px - (px - cam.x) * s / cam.s; cam.y = py - (py - cam.y) * s / cam.s; cam.s = s; }, eased);
+const CAM = { follow: () => follow(!following), in: () => zoom(1.3), out: () => zoom(1 / 1.3), fit: () => mine(() => frame(BOARD, 1, 14), true) };
+const overview = () => auto(BOARD, 1, 14);
+const KIT = { x: 2190, y: 100, w: 1168, h: 720 };   // the top of both finished pages, for the closing shot
+function focus() {
+  const rs = [];
+  for (const [k, v] of act) { rs.push(CARDS[k]); if (v.phase === 'read') rs.push(...v.src); if (k === 'dev3') rs.push(R('ab')); }
+  if (rs.length) auto(rs);
+}
+function wire(a, b, color) {
+  const ca = [a.x + a.w / 2, a.y + a.h / 2], cb = [b.x + b.w / 2, b.y + b.h / 2];
+  const edge = (r, c, p) => { const dx = p[0] - c[0], dy = p[1] - c[1], t = Math.min(dx ? r.w / 2 / Math.abs(dx) : 1e9, dy ? r.h / 2 / Math.abs(dy) : 1e9); return [c[0] + dx * t, c[1] + dy * t]; };
+  const p = edge(a, ca, cb), q = edge(b, cb, ca), mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2;
+  const path = document.createElementNS(NS, 'path');
+  path.setAttribute('d', Math.abs(q[0] - p[0]) > Math.abs(q[1] - p[1]) ? `M${p} C${mx},${p[1]} ${mx},${q[1]} ${q}` : `M${p} C${p[0]},${my} ${q[0]},${my} ${q}`);
+  path.style.setProperty('--c', color); svg.append(path);
+  let len = 0; try { len = path.getTotalLength(); } catch {}
+  if (len && !REDUCED) { path.style.strokeDasharray = len; path.animate([{ strokeDashoffset: len }, { strokeDashoffset: 0 }], { duration: 700, easing: 'ease-out' }); }
+  return path;
+}
+function seen(k, id) {
+  const s = k in CARDS && $('.kc-seen', kc(k)); if (!s) return;
+  if (!s.children.length) s.insertAdjacentHTML('beforeend', '<span>Read by</span>');
+  s.insertAdjacentHTML('beforeend', face(id, 18));
+}
+function reveal(c) {  // rows fade in one after another; a card grows to fit what the agent wrote
+  $$('.r', c).forEach((x, i) => { x.style.transitionDelay = (i * 90) + 'ms'; });
+  setTimeout(() => $$('.r', c).forEach(x => x.classList.add('in')), 30);
+  const k = c.dataset.k; if (c.offsetHeight && !PH()) CARDS[k].h = Math.max(CARDS[k].h, c.offsetHeight);   // a phone's column says nothing about the board's layout
+}
+// On a phone, finished cards fold to their headers so the feed stays short; the newest stays open. Tap a header to open it again.
+const foldOld = keep => $$('.kc:not(.ghost):not(.on):not(.wait)', world).forEach(c => { if (!['launch', 'kitb', 'kits', keep].includes(c.dataset.k)) c.classList.add('fold'); });
+// On a phone the camera is the feed's scroll: following means keeping the card being worked (or the open call) in view.
+function feedTo() {
+  if (!following) return;
+  requestAnimationFrame(() => {
+    const ask = $('.kc.wait', world), on = $$('.kc.on', world), done = $$('.kc:not(.ghost)', world).sort((a, b) => a.style.order - b.style.order).at(-1);
+    const to = ask || on.at(-1) || done, view = $('.c-view');
+    if (!to) return view.scrollTo({ top: 0, behavior: REDUCED ? 'auto' : 'smooth' });
+    if (!ask) to.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' });
+  });
+}
+// The sizes a phone's previews are drawn at: a page scaled to the width it gets in the feed.
+function feedScale() {
+  if (!PH()) return;
+  const w = $('.c-view').clientWidth - 28, ab = Math.min(w * .86, 360), root = document.documentElement.style;
+  root.setProperty('--abw', ab + 'px'); root.setProperty('--kab', ab / 1280); root.setProperty('--kpf', (w - 28) / 1000); root.setProperty('--kkf', (w - 4) / 1440);
+}
+function reset() {
+  seq++; S = fresh(); act.clear(); chosen = {}; presenting = null; build();
+  AGENTS.forEach(a => { status(a.id, 'offline', 'off'); P[a.id] = PLAN.length ? home(a.id) : [0, 0]; const c = cur(a.id); c.hidden = true; c.classList.add('idle'); $('.cur-c', c).textContent = ''; });
+  status('kurian', 'you'); cur('kurian').classList.remove('click'); awake('kurian', true); chat('kurian', '');
+  P.kurian = [CARDS.problem.x + 190, CARDS.problem.y + 120];
+  $('.c-meta').textContent = ''; if (PLAN.length) refresh(); idle(); want = null; follow(true); overview();   // a new run starts with the camera on the crew
+}
+
+// ---------- every event from the server lands here ----------
+function on(d) {
+  switch (d.t) {
+    case 'hello': PLAN = d.plan; mode(d.fake ? 'offline rehearsal' : `live · ${d.model}`); reset(); break;
+    case 'reset': reset(); break;
+    case 'problem': {
+      S.owner.Problem = 'kurian'; S.t0 = Date.now(); if (d.model) mode(`live · ${d.model}`);
+      const s = kc('problem'); s.className = 'c-sticky' + (d.text.length > 120 ? ' long' : ''); s.title = d.text; s.innerHTML = `<span>${esc(d.text)}</span><footer>${face('kurian', 20)}Kurian, from the room</footer>`;
+      mapSet('problem', 'done'); move('kurian', [CARDS.problem.x + 250, CARDS.problem.y + 70]); later(() => { if (!presenting) awake('kurian', false); }, 1500);
+      AGENTS.forEach((a, i) => later(() => { cur(a.id).hidden = false; if (mem(a.id).classList.contains('off')) status(a.id, 'joined'); if (i === AGENTS.length - 1) refresh(); }, i * 90));
+      running(); auto([CARDS.problem, CARDS.cofounder], 1.05); break;
+    }
+    case 'start': {
+      const k = d.key, c = kc(k), r = CARDS[k], src = [...new Set(d.reads.map(p => PINCARD[p]))];
+      c.classList.remove('ghost'); c.classList.add('on'); $('.kc-st', c).textContent = 'reading…';
+      if (!c.classList.contains('row')) { $('.kc-body', c).innerHTML = '<div class="kc-tools"></div><pre class="kc-raw"></pre>'; $('.kc-file', c).textContent = stepOf(k).file; }
+      act.set(k, { phase: 'read', src: src.map(R), raw: '' }); wires[k] = [];
+      src.forEach((s, i) => later(() => { const w = wire(R(s), r, A[d.a].color); wires[k].push(w); if (S.finished.has(k)) w.classList.add('old'); seen(s, d.a); }, i * 170));
+      cur(d.a).hidden = false; awake(d.a, true); chat(d.a, d.status + '…');
+      move(d.a, k in ROWS ? [AB(k, 0).x + 350, AB(k, 0).y + 170] : [r.x + r.w - 64, r.y + Math.min(r.h - 30, 124)]);
+      status(d.a, d.status + '…', 'on'); mapSet(k, 'on'); running(); focus(); break;
+    }
+    case 'tool': { const t = $('.kc-tools', kc(d.key)); if (t) t.insertAdjacentHTML('beforeend', `<span class="kc-tool"><b>web_search</b>${esc(d.q)}</span>`); chat(d.a, `searching: ${d.q}`); break; }
+    case 'type': {
+      const a = act.get(d.key), c = kc(d.key); if (!a) break;
+      if (a.phase === 'read') { a.phase = 'write'; $('.kc-st', c).textContent = 'writing…'; chat(stepOf(d.key).a, 'writing…'); focus(); }
+      a.raw = (a.raw + d.text).slice(-900); const raw = $('.kc-raw', c); if (raw) raw.textContent = a.raw; break;
+    }
+    case 'wait': chat(d.a, `the free limit is full, waiting ${d.secs}s…`); status(d.a, 'waiting for the free limit…', 'on'); break;
+    case 'retry': { const a = act.get(d.key); if (a) a.raw = ''; const raw = $('.kc-raw', kc(d.key)); if (raw) raw.textContent = ''; if (d.a) chat(d.a, 'one more try, on another model…'); break; }
+    case 'done': {
+      const k = d.key, c = kc(k), x = d.data;
+      S.owner[d.pin] = d.a; S.finished.add(k); c.classList.remove('on'); act.delete(k);
+      if (k in ROWS) {  // three options, each a real page from the kit
+        const opts = k === 'brand' ? x.options.map((o, i) => ({ ...o, html: d.previews[i] })) : x.looks.map(L => ({ ...L, html: d.previews[L.id] }));
+        opts.forEach((o, i) => later(() => { const ab = abOf(k, i); ab.classList.add('in'); $('.ab-l span', ab).textContent = o.label; $('.ab-why', ab).textContent = o.why;
+          fill($('.ab-f', ab), o.html); move(d.a, [AB(k, i).x + 350, AB(k, i).y + 170]); }, i * 350));
+        if (k === 'brand') { const n = kc('idea'); n.classList.remove('ghost'); $('.kc-st', n).textContent = 'Designer'; mapSet('idea', 'done');
+          $('.kc-body', n).innerHTML = `<div class="r k-idea">${esc(x.idea)}</div><div class="r k-words">${x.voice.map(w => `<span>${esc(w)}</span>`).join('')}</div>${x.object ? `<div class="r k-note">Hero photo: ${esc(x.object)}</div>` : ''}`; reveal(n); }
+      } else if (k in PAGES && d.html) {   // the app's screens, the prototype, the deck: the page itself, scaled to the card
+        const link = k === 'proto' ? `<a class="k-open" href="${esc(x.url)}" target="_blank" rel="noopener">Open the prototype ↗</a>`
+          : k === 'deck' ? `<a class="k-open" href="${URL.createObjectURL(new Blob([d.html], { type: 'text/html' }))}" target="_blank" rel="noopener">Open the deck ↗</a>` : '';
+        $('.kc-body', c).innerHTML = `<div class="hf"></div>${link ? `<div class="r k-links">${link}</div>` : ''}`; paint($('.hf', c), d.html, ...PAGES[k]); reveal(c);
+      } else if (k === 'growth') {
+        if (d.html) { $('.kc-body', c).innerHTML = '<div class="pf"></div>'; fill($('.pf', c), d.html); }
+        else $('.kc-body', c).innerHTML = `<div class="r k-note">Instagram</div><div class="r">${esc(x.instagram)}</div><div class="r k-note">WhatsApp</div><div class="r">${esc(x.whatsapp)}</div>`;
+        reveal(c);
+      } else {
+        const tools = ($('.kc-tools', c) || {}).innerHTML || '';
+        $('.kc-body', c).innerHTML = `<div class="kc-tools">${tools}</div>${RENDER[k] ? RENDER[k](x) : ''}`; reveal(c);
+      }
+      if (d.html && k !== 'growth' && chosen.dev1 != null) { fill($('.ab-f', abOf('dev1', chosen.dev1)), d.html); tag('dev1', k === 'dev2' ? 'v1 · preview' : 'v2 · fix applied'); }
+      $('.kc-st', c).textContent = `${d.secs}s`; const f = $('.kc-foot', c); if (f) f.hidden = false;
+      if (x.say) c.dataset.says = x.say; foldOld(k);
+      let made = ''; try { made = MADE[k]?.(x) || ''; } catch { /* an answer missing a field still gets its note, without the summary */ }
+      toast(d.a, x.say, made, k);
+      (wires[k] || []).forEach(w => w.classList.add('old'));
+      chat(d.a, x.say || 'done', 2400); later(() => rest(d.a), 2400);
+      status(d.a, `✓ ${d.file}`, 'done'); mapSet(k, 'done'); refresh(); running(); break;
+    }
+    case 'ask': {
+      const k = ASKCARD[d.ask], c = kc(k), r = CARDS[k];
+      presenting = d.presenter; dim.classList.add('on'); c.classList.add('lift', 'wait'); c.classList.remove('fold'); c.dataset.q = d.q;
+      c.classList.toggle('peek', !following); dim.classList.toggle('peek', !following);   // a phone's sheet rises only for someone following the crew
+      if (d.ask === 'name') $$('.k-names > div', c).forEach((x, i) => { x.dataset.pick = i; x.classList.add('pickable'); });
+      if (k in ROWS) $$('.ab', c).forEach((x, i) => { x.dataset.pick = i; x.classList.add('pickable'); });
+      if (d.ask === 'launch') { c.classList.remove('ghost'); $('.kc-st', c).textContent = 'needs Kurian';
+        $('.kc-body', c).innerHTML = `<p>Saves <b>${esc(S.name)}</b>'s brand kit, site, deck, prototype and posts. Nothing is posted online.</p><div class="opts">${d.options.map((o, i) => `<button class="opt" data-pick="${i}"><b class="lbl">${esc(o.label)}</b><span class="sub">${esc(o.sub)}</span><kbd>${i + 1}</kbd></button>`).join('')}</div>`; }
+      auto([r], k in ROWS ? .8 : 1.25);
+      cur(d.presenter).hidden = false; awake(d.presenter, true); move(d.presenter, [r.x + r.w - 150, r.y - 4]); chat(d.presenter, '@Kurian, your call');
+      awake('kurian', true); move('kurian', [r.x + 40, r.y + r.h + 4]);
+      status('kurian', 'deciding…', 'ask'); mapSet(k, 'on');
+      // a user who is looking elsewhere is not pulled over: the bar tells them, the keys still answer, and "Show me" takes them there
+      bar(`<span class="dia"></span><span><b>Kurian's call</b> · ${esc(d.q)} · ${PH() ? 'tap one' : `click one, or press 1–${d.options.length}`}</span><button data-cam="follow">Show me</button>`, 'ask'); break;
+    }
+    case 'answer': {
+      const k = ASKCARD[d.ask], c = kc(k), r = CARDS[k]; let to = [r.x + 40, r.y + 40];
+      S.calls++; S.finished.add(d.key); presenting = null; dim.classList.remove('on', 'peek'); c.classList.remove('lift', 'wait', 'peek'); delete c.dataset.q;
+      $$('.pickable', world).forEach(x => { x.classList.remove('pickable'); delete x.dataset.pick; });
+      if (d.ask === 'name') { S.owner.Name = 'kurian'; S.name = d.label;
+        $$('.k-names > div', c).forEach((x, i) => x.classList.add(i === d.i ? 'chosen' : 'faded')); $('.kc-st', c).textContent = `Kurian picked ${d.label}`; to = [r.x + 81 + d.i * 134, r.y + 104]; }
+      if (k in ROWS) { S.owner[d.ask === 'brand' ? 'Brand' : 'Look'] = 'kurian'; chosen[k] = d.i;
+        $$('.ab', c).forEach((x, i) => x.classList.add(i === d.i ? 'chosen' : 'faded')); tag(k, "Kurian's pick"); to = [AB(k, d.i).x + 210, AB(k, d.i).y + 160];
+        if (k === 'brand') $('.kc-st', kc('idea')).textContent = `Kurian picked ${d.label}`; }
+      if (d.ask === 'launch') { $$('.opt', c).forEach((b, i) => { b.disabled = true; b.removeAttribute('data-pick'); b.classList.toggle('chosen', i === d.i); }); to = [r.x + 126 + d.i * 227, r.y + 122]; }
+      move('kurian', to); chat('kurian', d.label, 1800);
+      const kcur = cur('kurian'); later(() => { kcur.classList.add('click'); later(() => kcur.classList.remove('click'), 700); }, 700);
+      later(() => { rest(d.presenter); if (!presenting) awake('kurian', false); }, 1700);
+      status('kurian', `${S.calls}/4 calls`); mapSet(k, k === 'launch' ? 'on' : 'done'); refresh(); running(); break;
+    }
+    case 'stats': S.stats = d; break;
+    case 'end': {
+      S.ended = true; S.launched = d.launched; S.dir = d.launched ? d.dir : ''; const c = kc('launch'), st = d.stats, out = f => App.url(CFG, d.dir, f);
+      $('.kc-body', c).innerHTML = `<div class="fin"><div class="fin-k${d.launched ? '' : ' held'}">${d.launched ? 'Launched' : 'Held'}</div>
+        <dl><dt>Time</dt><dd>${fmt(st.secs)}</dd><dt>Agents</dt><dd>10</dd><dt>Human calls</dt><dd>${S.calls}</dd><dt>Tokens</dt><dd>${((st.tin + st.tout) / 1000).toFixed(1)}k</dd><dt>Cost (est.)</dt><dd>₹${st.inr.toFixed(2)}</dd></dl></div>
+        ${d.launched ? `<div class="k-links"><a class="k-open" href="${out('brand.html')}" target="_blank" rel="noopener">Open the brand board ↗</a><a class="k-open" href="${out('index.html')}" target="_blank" rel="noopener">Open the site ↗</a>`
+          + `<a class="k-open" href="${out('deck.html')}" target="_blank" rel="noopener">Open the deck ↗</a><a class="k-open" href="${out('prototype.html')}" target="_blank" rel="noopener">Try the prototype ↗</a></div>` : '<p>Nothing was saved or posted.</p>'}`;
+      $('.kc-st', c).textContent = d.launched ? 'live' : 'held'; mapSet('launch', 'done'); meta(st.secs);
+      const again = '<button data-act="reset">New run</button>';
+      if (!d.launched) { bar(`<span class="dia"></span><span>Launch held. Nothing was saved.</span>${again}`, 'ask'); overview(); break; }
+      tag('dev1', `● live · ${slug(d.name)}`); if (chosen.dev1 != null) abOf('dev1', chosen.dev1).classList.add('live');
+      bar(`<span class="c-dot ok"></span><span><b>${esc(d.name)} is live</b> · ${fmt(st.secs)} · ₹${st.inr.toFixed(2)}${PH() ? '' : ' · B opens the board, O the site'}</span>${again}`, 'ok');
+      // The closing shot waits until both finished pages have loaded, so the camera never lands on empty frames.
+      const run = seq; let ready = 0;
+      const shot = () => {
+        if (run !== seq || ++ready < 2) return;
+        auto([KIT], 1, 40);
+        AGENTS.forEach((a, i) => { cur(a.id).hidden = false; awake(a.id, true); chat(a.id, ''); move(a.id, [KIT.x - 60 + (i % 5) * 290, i < 5 ? KIT.y - 34 : KIT.y + KIT.h - 6]); });
+        later(() => { chat('designer', 'that is a brand.', 2800); chat('dev', 'shipped.', 2800); chat('shark', "fine. I'm in.", 2800); }, 900);
+        later(() => { overview(); AGENTS.forEach(a => { awake(a.id, false); chat(a.id, ''); move(a.id, home(a.id)); }); }, 6500);
+      };
+      for (const k in STRIPS) {  // the finished board and site land in the Launch kit section
+        const strip = kc(k); strip.classList.remove('ghost'); $('.kc-st', strip).textContent = 'live'; mapSet(k, 'done');
+        const box = $('.kf', strip); box.innerHTML = '<iframe sandbox="allow-same-origin" title="Preview" tabindex="-1"></iframe>';
+        const f = $('iframe', box); let shown = false;
+        const show = () => {  // same-origin (and still script-free), so the strip can take the page's real height
+          if (shown) return; shown = true;
+          let tall = 3200; try { tall = f.contentDocument.documentElement.scrollHeight || tall; } catch {}
+          const s = PH() ? box.clientWidth / 1440 : .38889, room = PH() ? innerHeight * .9 : WH - CARDS[k].y - 140, h = Math.round(tall * s);  // a page taller than the room is cut with a fade; B and O open it whole
+          f.style.height = tall + 'px'; f.style.setProperty('--kkf', s); box.style.height = Math.min(h, room) + 'px'; box.classList.toggle('cut', h > room); f.classList.add('in'); shot();
+        };
+        f.onload = show; setTimeout(show, 4000); App.text(CFG, d.dir, STRIPS[k]).then(html => { f.srcdoc = html; }, () => {});
+      }
+      break;
+    }
+    case 'error':
+      S.ended = true; act.clear();
+      $$('.kc.on', world).forEach(c => { c.classList.remove('on'); $('.kc-st', c).textContent = 'stopped'; });
+      AGENTS.forEach(a => { if (mem(a.id).classList.contains('on')) { status(a.id, 'stopped'); chat(a.id, ''); awake(a.id, false); } });
+      bar(`<span class="dia"></span><span>${esc(d.message)}</span>${net?.retry ? '<button data-act="retry">Try again</button>' : ''}<button data-act="reset">New run</button>${net?.replay ? '<button data-act="replay">Replay</button>' : ''}`, 'err'); break;
+  }
+}
+function meta(secs) {
+  const st = S.stats;
+  $('.c-meta').textContent = `${fmt(secs)} · ${((st.tin + st.tout) / 1000).toFixed(1)}k tok · ₹${(st.inr || 0).toFixed(2)}`;
+}
+setInterval(() => { if (S && S.t0 && !S.ended) meta((Date.now() - S.t0) / 1000); }, 500);
+
+// ---------- input ----------
+function fit() {
+  const s = Math.min(innerWidth / 1280, innerHeight / 720);
+  stage.style.transform = PH() ? '' : `translate(${(innerWidth - 1280 * s) / 2}px, ${(innerHeight - 720 * s) / 2}px) scale(${s})`;
+  feedScale();
+}
+addEventListener('resize', fit); fit();
+PHONE.addEventListener('change', () => {   // a phone turned, or a window narrowed past the line: the other layout, at the same moment of the run
+  document.documentElement.classList.toggle('phone', PH()); fit();
+  if (PH()) feedTo(); else if (following && want) frame(...want);
+  follow(following);
+});
+document.addEventListener('click', e => {
+  if (dragged) return;   // the end of a drag is not a click on what was under it
+  const pick = e.target.closest('[data-pick]'); if (pick) net?.answer(+pick.dataset.pick);
+  const btn = e.target.closest('[data-act]'); if (btn) net?.[btn.dataset.act]?.();
+  const m = e.target.closest('[data-mic]'); if (m) mic(m);
+  const c = e.target.closest('[data-cam]'); if (c) CAM[c.dataset.cam]();
+  if (!PH()) return;
+  if (e.target === dim) return follow(false);   // a tap beside the sheet puts it away; "Show me" in the bar brings it back
+  const h = e.target.closest('.kc > header'); if (h && !h.parentElement.matches('.ghost, .wait:not(.peek)')) return h.parentElement.classList.toggle('fold');
+  const who = e.target.closest('.b-mem[data-a]');   // a face in the crew strip: go to what that agent is doing, or did last
+  if (who) {
+    const a = who.dataset.a, keys = PLAN.filter(s => s.a === a).map(s => s.key);
+    const k = [...act.keys()].find(k => stepOf(k).a === a) || keys.filter(k => S.finished.has(k)).at(-1) || keys[0], to = a === 'kurian' ? kc('problem') : k && kc(k);
+    if (to) { follow(false); to.classList.remove('fold'); to.scrollIntoView({ block: 'center', behavior: REDUCED ? 'auto' : 'smooth' }); }
+  }
+});
+addEventListener('keydown', e => {
+  if (e.target.id === 'problem') {   // Enter sends it; Shift+Enter starts a new line
+    if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); if (e.target.value.trim()) net?.start(e.target.value.trim()); }
+    return;
+  }
+  if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const k = e.key.toLowerCase(), step = { arrowleft: [140, 0], arrowright: [-140, 0], arrowup: [0, 140], arrowdown: [0, -140] }[k];
+  if (k === 'f') { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen?.().catch(() => {}); }
+  else if ((k === 'o' || k === 'b') && S.dir) open(App.url(CFG, S.dir, k === 'b' ? 'brand.html' : 'index.html'), '_blank', 'noopener');
+  else if ('123'.includes(k) && k.length === 1) net?.answer(+k - 1);
+  else if (k === ' ' && !e.target.closest('button, a')) { e.preventDefault(); CAM.follow(); }   // on a button, space presses that button instead
+  else if (k === '0') CAM.fit();
+  else if (k === '+' || k === '=') CAM.in();
+  else if (k === '-') CAM.out();
+  else if (step) { e.preventDefault(); mine(() => { cam.x += step[0]; cam.y += step[1]; }, true); }
+});
+
+// The camera in the user's hands. fit() shrinks the whole stage to the window, so every pointer distance is divided by that scale.
+const view = $('.c-view'), shrink = () => Math.min(innerWidth / 1280, innerHeight / 720);
+const at = (e, box) => { const r = box.getBoundingClientRect(), k = shrink(); return [(e.clientX - r.left) / k, (e.clientY - r.top) / k]; };
+view.addEventListener('pointerdown', e => { if (!PH() && !e.button && !e.target.closest('.c-prompt, .c-map')) grab = { x: e.clientX, y: e.clientY, cx: cam.x, cy: cam.y, on: false }; });
+// On a phone the feed is scrolled by hand like any page: a finger on it takes the camera, as a drag does on the board.
+for (const kind of ['touchmove', 'wheel']) view.addEventListener(kind, e => { if (PH() && following && !e.target.closest('.kc.wait:not(.peek), .c-prompt')) follow(false); }, { passive: true });
+addEventListener('pointermove', e => {
+  if (!grab) return;
+  const dx = (e.clientX - grab.x) / shrink(), dy = (e.clientY - grab.y) / shrink();
+  if (!grab.on && Math.hypot(dx, dy) < 5) return;   // a click with a shaky hand is still a click
+  grab.on = true; mine(() => { cam.x = grab.cx + dx; cam.y = grab.cy + dy; });
+});
+addEventListener('pointerup', () => { dragged = !!(grab && grab.on); grab = null; setTimeout(() => { dragged = false; }); });
+view.addEventListener('wheel', e => {
+  if (PH() || e.target.closest('.c-prompt')) return;
+  e.preventDefault(); zoom(Math.exp(-e.deltaY * (e.deltaMode ? .05 : .0016)), ...at(e, view), false);   // toward the pointer
+}, { passive: false });
+world.addEventListener('dblclick', e => { const c = e.target.closest('[data-k]'); if (c) mine(() => frame([CARDS[c.dataset.k]]), true); });
+// the minimap: press or drag on it to look there
+const jump = e => { const [mx, my] = at(e, map); mine(() => { cam.s = Math.max(cam.s, .6); cam.x = VW / 2 - mx / M * cam.s; cam.y = (VH - 40) / 2 - my / M * cam.s; }, !map.onpointermove); };
+map.addEventListener('pointerdown', e => { map.setPointerCapture(e.pointerId); jump(e); map.onpointermove = jump; });
+map.addEventListener('pointerup', () => { map.onpointermove = null; });
+
+// ---------- talking to the crew ----------
+const setup = () => { location.href = '/?setup'; };
+// On a laptop the server runs the crew and pushes every event; the canvas only posts the problem and the picks.
+function localNet() {
+  const es = new EventSource('/events');
+  es.onmessage = e => { try { on(JSON.parse(e.data)); } catch (err) { console.error(err); } };
+  es.onerror = () => bar('<span class="dia"></span><span>Lost the server. Start it again with: python server.py</span>', 'err');
+  const s = App.settings(), mine = s.provider && App.thinker(CFG) === s.provider;   // a provider the visitor chose on the home page, not this laptop's own key
+  return { start: problem => App.post('/start', mine ? { problem, provider: s.provider, model: s.model } : { problem }, App.headers(CFG)), answer: i => App.post('/answer', { i }),
+    reset: () => App.post('/reset'), replay: () => App.post('/replay'), setup };
+}
+// The hosted copy keeps nothing on the server. The canvas holds the run, asks for it one slice at a time (each slice
+// ends at a pick), and keeps the recording and the finished files in this browser. The address carries the run's
+// name, so a refresh picks it up where it stood.
+function hostedNet() {
+  let run = null, ctl = null, asking = false, playing = 0;
+  const save = () => App.runs.put(run).catch(() => {});   // storage can be blocked; the run still plays, it just is not kept
+  const log = ev => run.events.push({ ...ev, ms: Date.now() - run.t0 }), take = ev => { log(ev); on(ev); };   // every event is recorded, then shown
+  const path = q => history.replaceState(null, '', '/canvas' + q);
+  async function slice() {
+    const me = run; let held = null, settled = false;
+    asking = false; S.ended = false; running(); ctl = new AbortController();
+    try {
+      const r = await fetch('/api/run', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...App.headers(CFG) },
+        body: JSON.stringify({ problem: run.problem, provider: run.provider, model: App.settings().model, dir: run.dir, state: run.state }) });
+      if (!r.ok || !r.body) throw new Error(r.status);
+      const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
+      for (let buf = ''; ;) {
+        const { value, done } = await reader.read();
+        if (done) break;
+        const lines = (buf + value).split('\n'); buf = lines.pop();
+        for (const line of lines) {
+          if (!line.trim() || me !== run) continue;
+          const ev = JSON.parse(line);
+          if (ev.t === 'state') { run.state = ev.state; save(); }
+          else if (ev.t === 'files') { run.files = ev.files; run.ended = true; log(held); await save(); on(held); }   // the end is shown once its pages are kept, so they can be drawn
+          else if (ev.t === 'end' && ev.launched) { held = ev; settled = true; }
+          else {
+            take(ev); asking = ev.t === 'ask';
+            if (ev.t === 'end') run.ended = true;
+            if (['ask', 'end', 'error'].includes(ev.t)) { settled = true; save(); }   // kept with the event that closed the slice, so a later visit sees how it stood
+          }
+        }
+      }
+      if (!settled) throw new Error('cut off');
+    } catch (e) {
+      if (e.name !== 'AbortError' && me === run) on({ t: 'error', message: 'The connection dropped. Your run is safe: Try again carries on from here.' });
+    }
+  }
+  const begin = (problem, provider) => {
+    ctl?.abort(); playing++;
+    run = { dir: App.stamp(), problem, provider, state: {}, events: [], files: null, ended: false, t0: Date.now() };
+    path(`?resume=${run.dir}`); on({ t: 'reset' }); mode(provider === 'sample' ? 'sample run' : `live · ${App.label(CFG, provider)}`); slice();
+  };
+  return {
+    start: problem => begin(problem, App.thinker(CFG)), sample: () => begin(CFG.sample, 'sample'), setup,
+    answer: i => { if (!run || !asking) return; asking = false; run.state = { ...run.state, answers: [...(run.state.answers || []), i] }; slice(); },
+    retry: () => { if (run && !run.ended) slice(); },
+    reset: () => { ctl?.abort(); playing++; run = null; path(''); on({ t: 'reset' }); },
+    async open(q) {   // ?sample starts the canned run; ?replay=<run> plays a kept run back; ?resume=<run> carries on with one
+      if (q.has('sample')) return begin(CFG.sample, 'sample');
+      const kept = await App.runs.get(q.get('replay') || q.get('resume') || '').catch(() => null);
+      if (!kept) return path('');
+      if (q.get('replay')) {
+        const me = ++playing; let prev = 0;
+        for (const ev of kept.events) {   // at its own pace, long waits shortened, as the laptop's Replay does
+          await new Promise(ok => setTimeout(ok, Math.min(Math.max(ev.ms - prev, 0), 4000)));
+          if (me !== playing) return;
+          prev = ev.ms; on(ev);
+        }
+        return;
+      }
+      run = kept; run.t0 = Date.now() - (run.events.at(-1)?.ms || 0);
+      run.events.forEach(on);   // the board as it stood
+      const last = run.events.at(-1)?.t;
+      if (last === 'ask') asking = true; else if (!run.ended && last !== 'error') slice();
+    },
+  };
+}
+
+S = fresh(); build(); idle(); follow(true); overview();
+(async function boot() {
+  const veil = $('.c-load');
+  try { CFG = await App.config(); } catch {
+    veil.classList.add('bad');
+    veil.innerHTML = '<span class="c-logo">L</span><b>The crew is not answering</b><span>The server could not be reached. Check that it is running, then try again.</span><nav><a href="">Try again</a><a href="/">Back to the projects</a></nav>';
+    return;
+  }
+  if (App.hosted(CFG)) {
+    net = hostedNet(); on({ t: 'hello', plan: CFG.plan, fake: false, model: '' });
+    mode(!App.thinker(CFG) ? 'no model chosen' : App.thinker(CFG) === 'sample' ? 'sample run' : `live · ${App.label(CFG)}`);
+    await net.open(new URLSearchParams(location.search));
+  } else {
+    net = localNet();   // its first message is the server's hello
+    if (new URLSearchParams(location.search).has('sample')) { history.replaceState(null, '', '/canvas'); App.post('/start', { problem: CFG.sample, provider: 'sample' }); }
+  }
+  // A run started on the home page: its problem waits in this tab's storage for one page load (home.html, step 3).
+  const queued = (() => { try { const q = sessionStorage.getItem('crew.start'); sessionStorage.removeItem('crew.start'); return q; } catch { return ''; } })();
+  if (queued) net.start(queued);
+  veil.remove();
+})();
+</script>
+</body>
+</html>
