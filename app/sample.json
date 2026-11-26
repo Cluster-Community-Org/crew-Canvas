@@ -1,0 +1,473 @@
+{
+ "_problem": "The mess queue eats half our lunch break.",
+ "_searches": [
+  "mess queue app india college",
+  "canteen slot booking students"
+ ],
+ "cofounder": {
+  "problem": "The mess queue eats half our lunch break.",
+  "who": "2,000+ hostellers hitting one mess in a 40-minute window",
+  "pain": "About 18 minutes in line, so many skip lunch twice a week",
+  "idea": "Show the live mess crowd and let students book a 10-minute slot",
+  "win": "Median wait under 5 minutes within 4 weeks",
+  "say": "Brief's on the board.",
+  "now": {
+   "num": "18 min",
+   "label": "average wait in the mess line today"
+  },
+  "goal": {
+   "num": "5 min",
+   "label": "target wait within four weeks"
+  }
+ },
+ "research": {
+  "existing": [
+   {
+    "name": "Canteen pre-order apps",
+    "does": "Order food ahead for pickup",
+    "gap": "No view of the crowd"
+   },
+   {
+    "name": "Bank and hospital queue kiosks",
+    "does": "Hand out queue tokens",
+    "gap": "Costly, not built for campuses"
+   },
+   {
+    "name": "Google Form slot sheets",
+    "does": "Collect meal-time preferences",
+    "gap": "Manual and stale by noon"
+   },
+   {
+    "name": "Hostel WhatsApp groups",
+    "does": "Friends report the line",
+    "gap": "Noisy and always late"
+   }
+  ],
+  "gap": "Nobody shows the live mess crowd with bookable slots, for free.",
+  "say": "Four rivals, one big gap."
+ },
+ "voice": {
+  "quotes": [
+   {
+    "quote": "I skip lunch twice a week because the line reaches the stairs.",
+    "who": "2nd yr, CSE"
+   },
+   {
+    "quote": "If I knew it was empty at 1:20 I'd just go then.",
+    "who": "3rd yr, ECE"
+   },
+   {
+    "quote": "Booking a slot is fine. Standing for 20 minutes isn't.",
+    "who": "1st yr, BBA"
+   }
+  ],
+  "say": "Everyone hates the wait."
+ },
+ "persona": {
+  "personas": [
+   {
+    "name": "Rohit",
+    "who": "2nd yr CSE, boys' hostel",
+    "day": [
+     "12:50 lab runs late, line already at the stairs",
+     "1:15 gives up, buys Maggi at the tapri",
+     "2:00 sits through DBMS on an empty stomach"
+    ],
+    "wants": "Lunch without losing half his break",
+    "hates": "A line that reaches the stairs"
+   },
+   {
+    "name": "Meera",
+    "who": "3rd yr ECE, PG in Alpha 2",
+    "day": [
+     "12:30 free, but can't tell if mess is packed",
+     "1:00 walks over, joins a 20-minute line",
+     "1:20 sees the mess empty out, too late"
+    ],
+    "wants": "To know when the mess is empty",
+    "hates": "Walking over just to check the line"
+   },
+   {
+    "name": "Ishita",
+    "who": "1st yr BBA, day scholar from Ghaziabad",
+    "day": [
+     "7:15 leaves Ghaziabad, skips breakfast",
+     "1:10 stands 20 minutes in the mess line",
+     "1:35 eats in five minutes, runs to class"
+    ],
+    "wants": "Book a slot, walk in, eat",
+    "hates": "Standing 20 minutes for dal chawal"
+   }
+  ],
+  "say": "Meet Rohit, Meera and Ishita. All hungry."
+ },
+ "pm": {
+  "features": [
+   {
+    "title": "Live crowd meter",
+    "line": "Tap-in count, no cameras"
+   },
+   {
+    "title": "Book a 10-min slot",
+    "line": "Walk in, eat, walk out"
+   },
+   {
+    "title": "Quiet-time pings",
+    "line": "We tell you when it empties"
+   }
+  ],
+  "not_building": {
+   "title": "Payments",
+   "why": "Mess fees are already prepaid"
+  },
+  "say": "Three features. That's it."
+ },
+ "screens": {
+  "tabs": [
+   "Slots",
+   "Crowd",
+   "Me"
+  ],
+  "screens": [
+   {
+    "kind": "booking",
+    "place": "Hostel mess",
+    "title": "Lunch slots",
+    "stat": "1:20",
+    "stat_label": "next slot with no line",
+    "stat_pct": "35",
+    "chips": [
+     "Lunch",
+     "Dinner",
+     "Quiet"
+    ],
+    "action": "Book 1:20 pm",
+    "ping": "Mess is half empty. Walk in now.",
+    "items": [
+     {
+      "name": "1:00 pm",
+      "meta": "Mess A, peak rush",
+      "value": "Full",
+      "state": "off"
+     },
+     {
+      "name": "1:10 pm",
+      "meta": "Mess A, long line",
+      "value": "4 left",
+      "state": ""
+     },
+     {
+      "name": "1:20 pm",
+      "meta": "Mess A, no line",
+      "value": "22 left",
+      "state": "on"
+     },
+     {
+      "name": "1:30 pm",
+      "meta": "Mess B, quiet",
+      "value": "40 left",
+      "state": ""
+     }
+    ]
+   },
+   {
+    "kind": "finder",
+    "place": "Hostel messes",
+    "title": "Crowd right now",
+    "stat": "62",
+    "stat_label": "seats free across all messes",
+    "stat_pct": "40",
+    "chips": [
+     "Shortest line",
+     "Near me",
+     "Open now"
+    ],
+    "action": "Ping when quiet",
+    "ping": "Mess A line is down to six people.",
+    "items": [
+     {
+      "name": "Mess B",
+      "meta": "Line of 3, half empty",
+      "value": "2 min",
+      "state": "on"
+     },
+     {
+      "name": "Mess A",
+      "meta": "Line reaches the stairs",
+      "value": "18 min",
+      "state": ""
+     },
+     {
+      "name": "Girls' hostel mess",
+      "meta": "Short line, moving fast",
+      "value": "6 min",
+      "state": ""
+     },
+     {
+      "name": "Mess C",
+      "meta": "Closed for cleaning today",
+      "value": "Closed",
+      "state": "off"
+     }
+    ]
+   },
+   {
+    "kind": "tracker",
+    "place": "Hostel mess",
+    "title": "Today's lunch slot",
+    "stat": "15 min",
+    "stat_label": "till your slot opens",
+    "stat_pct": "60",
+    "chips": [
+     "Today",
+     "This week",
+     "History"
+    ],
+    "action": "Move my slot",
+    "ping": "Your 1:20 slot is held till 1:25.",
+    "items": [
+     {
+      "name": "Slot booked",
+      "meta": "1:20 pm, Mess A",
+      "value": "11:02",
+      "state": ""
+     },
+     {
+      "name": "Reminder sent",
+      "meta": "Leave class by 1:15",
+      "value": "1:05",
+      "state": ""
+     },
+     {
+      "name": "Walk in",
+      "meta": "Scan in at the door",
+      "value": "1:20",
+      "state": "on"
+     },
+     {
+      "name": "Lunch done",
+      "meta": "Rate the wait, one tap",
+      "value": "1:40",
+      "state": "off"
+     }
+    ]
+   }
+  ],
+  "say": "Slots, crowd, me. Three screens, done."
+ },
+ "namer": {
+  "options": [
+   {
+    "name": "Thaali",
+    "tagline": "Skip the line, not the meal.",
+    "name_hi": "थाली"
+   },
+   {
+    "name": "Queueless",
+    "tagline": "Lunch on your schedule.",
+    "name_hi": "क्यूलेस"
+   },
+   {
+    "name": "MessMate",
+    "tagline": "Your mess, minus the mess.",
+    "name_hi": "मेसमेट"
+   }
+  ],
+  "say": "Three names for Kurian."
+ },
+ "pricing": {
+  "free": "Live crowd meter and 2 slots a week",
+  "paid": {
+   "price": "₹29",
+   "period": "per month",
+   "includes": "Unlimited slots and quiet-time pings"
+  },
+  "note": "₹29 is less than two canteen samosas.",
+  "say": "₹29. Less than two samosas."
+ },
+ "copy": {
+  "hero": "Lunch break, not lunch line.",
+  "sub": "Dekho mess kitna full hai, slot book karo, seedha khao.",
+  "cta": "Join the waitlist",
+  "quote": "If I knew it was empty at 1:20 I'd just go then.",
+  "say": "Hinglish hero is in.",
+  "faq": [
+   {
+    "q": "Does it need cameras in the mess?",
+    "a": "No. The crowd meter counts ID taps at the door, nothing else."
+   },
+   {
+    "q": "What if I miss my slot?",
+    "a": "It goes back in the pool after five minutes. No penalty, just book the next one."
+   },
+   {
+    "q": "Is it only for hostellers?",
+    "a": "It starts with the hostel messes. Day scholars can use the crowd meter for the canteens next."
+   }
+  ]
+ },
+ "brand": {
+  "idea": "A queue board for the mess: see the crowd, book a slot, walk straight in.",
+  "voice": [
+   "Direct",
+   "Punctual",
+   "Friendly"
+  ],
+  "options": [
+   {
+    "look": "toon/butter",
+    "symbol": "cuppa",
+    "why": "A cup with a grin: the mess, but friendly"
+   },
+   {
+    "look": "minimal/blue",
+    "symbol": "bar",
+    "why": "One bar for the queue, and nothing else to read"
+   },
+   {
+    "look": "glass/sunset",
+    "symbol": "lens",
+    "why": "Makes the crowd clear at a glance, calm and light"
+   },
+   {
+    "look": "tapri/matchbox",
+    "symbol": "thali",
+    "why": "Warm like the mess itself, with a thali on the label"
+   },
+   {
+    "look": "signal/yellow",
+    "symbol": "bullet",
+    "why": "Reads like a queue board: fast and clear"
+   }
+  ],
+  "say": "Three brands. Your call."
+ },
+ "dev1": {
+  "looks": [
+   {
+    "id": "a",
+    "why": "The fare card across the name: you get it in one look"
+   },
+   {
+    "id": "b",
+    "why": "One loud line a hungry student reads in a second"
+   },
+   {
+    "id": "c",
+    "why": "The name on a departure board, about to leave"
+   },
+   {
+    "id": "label",
+    "why": "Leads with the matchbox label, so the brand lands first"
+   },
+   {
+    "id": "poster",
+    "why": "One loud line a hungry student reads in a second"
+   },
+   {
+    "id": "shutter",
+    "why": "Feels like the shop shutter going up at lunch"
+   },
+   {
+    "id": "lens",
+    "why": "The lens on the name says it: see the crowd clearly"
+   },
+   {
+    "id": "phone",
+    "why": "Shows the app first, standing in front of the name"
+   },
+   {
+    "id": "pane",
+    "why": "A dark stage, the name behind fluted glass"
+   },
+   {
+    "id": "mark",
+    "why": "The name and one shape: you get it in a second"
+   },
+   {
+    "id": "statement",
+    "why": "The headline does the talking, on ink"
+   },
+   {
+    "id": "stack",
+    "why": "Shows the app first, in front of the name"
+   },
+   {
+    "id": "stroll",
+    "why": "The mascot walks across the name: friendly at first sight"
+   },
+   {
+    "id": "comic",
+    "why": "A comic page, with the mascot climbing out of it"
+   },
+   {
+    "id": "stickers",
+    "why": "The headline on a black wall, stickers all round"
+   }
+  ],
+  "say": "Three layouts, same brand."
+ },
+ "growth": {
+  "instagram": "POV: you walk into the mess and there's no line. Dekho kitni bheed hai, slot book karo, seedha khao. Live for Galgotias hostels. Link in bio.",
+  "whatsapp": "Bhai, ab mess ka rush pehle hi dikh jaata hai. Slot book kar aur line skip kar.",
+  "say": "Posts are ready."
+ },
+ "deck": {
+  "problem": {
+   "title": "Lunch break, lost in line",
+   "line": "Hostellers wait 18 minutes in the mess line, so many skip lunch twice a week."
+  },
+  "solution": {
+   "title": "See the crowd, book a slot",
+   "line": "A live crowd meter and 10-minute slots spread 2,000 hostellers across the whole lunch window."
+  },
+  "why_now": {
+   "title": "Nothing shows the crowd yet",
+   "line": "Pre-order apps, token kiosks, Google Forms and WhatsApp groups: none shows the live crowd with bookable slots."
+  },
+  "model": {
+   "title": "₹29, less than two samosas",
+   "line": "Free: crowd meter and two slots a week. ₹29 a month adds unlimited slots and quiet-time pings."
+  },
+  "plan": {
+   "title": "First 500 from the hostels",
+   "line": "We start in one mess, win the lunch rush, then the hostel groups do the rest.",
+   "steps": [
+    "Two-week meter pilot at Mess A",
+    "QR stickers on every table in Mess A",
+    "Wardens share it in hostel block groups"
+   ]
+  },
+  "ask": {
+   "title": "₹30,000 and a mess pilot",
+   "line": "₹30,000 for ID tap readers and a mess committee pilot, to cut the wait to 5 minutes."
+  },
+  "say": "Deck's served hot, team. Let's go!"
+ },
+ "shark": {
+  "judges": [
+   {
+    "verdict": "IN",
+    "line": "Students will open this every single day."
+   },
+   {
+    "verdict": "OUT",
+    "line": "Slots fail if mess staff ignore them."
+   },
+   {
+    "verdict": "IN",
+    "line": "I'm in if you fix that."
+   }
+  ],
+  "fix": {
+   "field": "feature_2",
+   "why": "Booked slots mean nothing unless mess staff see them"
+  },
+  "say": "One fix, then I'm in."
+ },
+ "dev3": {
+  "after": "Mess staff see every booking live",
+  "say": "Fixed. Ready to ship."
+ },
+ "_area": "food"
+}
