@@ -1,0 +1,21 @@
+# Runs, previews and builds made on this laptop
+app/out/
+deploy/
+__pycache__/
+*.pyc
+
+# Keys and local tool settings (launch.json points at this laptop's key files)
+.env
+*.env
+.claude/
+
+# Reference images collected from Pinterest and the web: other people's work, kept for reference only (DESIGN.md)
+styles/
+
+# The talk's slides, and Office's lock files
+talk/
+~$*
+
+# The recorder's frames and its local copy of the video (the published copy is app/static/run.mp4)
+recordings/*.mp4
+recordings/frames/

@@ -1,0 +1,8 @@
+# To run the crew on this laptop. The hosted copy has its own list in app/vercel/requirements.txt.
+anthropic==0.104.1   # Claude runs (Groq and NVIDIA need nothing beyond the standard library)
+qrcode==8.2          # the QR codes on the poster and the prototype card
+
+# Only for the checks (python objects.py, python proto.py) and for re-recording the video
+# pillow
+# opencv-python
+# playwright
