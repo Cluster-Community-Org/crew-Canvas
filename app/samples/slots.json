@@ -1,0 +1,218 @@
+{
+ "_problem": "The badminton courts, the gym and the campus doctor are packed or empty. You only know after walking there.",
+ "_area": "admin",
+ "_match": ["badminton", "gym", "doctor", "court", "sports", "medical", "sick", "appointment", "ground", "tennis", "play", "khel", "bimar", "packed or empty"],
+ "_searches": [
+  "college sports court slot booking app india",
+  "campus gym and health centre appointment booking students"
+ ],
+ "cofounder": {
+  "problem": "The badminton courts, the gym and the campus doctor are packed or empty. You only know after walking there.",
+  "who": "Students who want a court, a workout or the doctor",
+  "pain": "Half the trips are wasted: court full, gym packed, doctor out",
+  "idea": "Show what is free right now and hold a slot before walking",
+  "win": "Only 1 in 10 trips wasted within 4 weeks",
+  "say": "Brief's up. No more wasted walks.",
+  "now": {"num": "1 in 2", "label": "trips to the courts end without a game"},
+  "goal": {"num": "1 in 10", "label": "trips wasted once slots can be booked"}
+ },
+ "research": {
+  "existing": [
+   {"name": "The paper register", "does": "Sign in when you reach the court", "gap": "Useless until you are there"},
+   {"name": "Sports WhatsApp groups", "does": "Friends ask who is playing", "gap": "Replies come after you leave"},
+   {"name": "First come, first served", "does": "Whoever arrives first keeps the court", "gap": "One group plays all evening"},
+   {"name": "Google Sheets sign-ups", "does": "A shared sheet of time slots", "gap": "Overwritten, and nobody checks it"}
+  ],
+  "gap": "Nobody shows live availability for courts, gym and doctor in one place.",
+  "say": "Registers and luck. That's the market."
+ },
+ "voice": {
+  "quotes": [
+   {"quote": "Walked to the courts three evenings this week. Played once.", "who": "2nd yr, CSE"},
+   {"quote": "Gym mein 6 baje itni bheed hoti hai ki treadmill dekh ke wapas aa jao.", "who": "3rd yr, ME"},
+   {"quote": "I had fever and the doctor's room was locked. Nobody could say when she'd be back.", "who": "1st yr, BBA"}
+  ],
+  "say": "Three students, three wasted walks."
+ },
+ "persona": {
+  "personas": [
+   {
+    "name": "Yash",
+    "who": "2nd yr CSE, boys' hostel",
+    "day": ["5:30 walks ten minutes to the courts", "5:40 both courts full, same group again", "6:00 walks back to the hostel, no game"],
+    "wants": "One sure game every evening",
+    "hates": "One group keeping the court all evening"
+   },
+   {
+    "name": "Kunal",
+    "who": "3rd yr ME, PG in Knowledge Park III",
+    "day": ["5:45 auto from his PG to the gym", "6:00 sees the crowd: 'wapas chalo'", "6:20 back in the PG, no workout"],
+    "wants": "To know when the gym is empty",
+    "hates": "Losing an evening to a crowd"
+   },
+   {
+    "name": "Diya",
+    "who": "1st yr BBA, day scholar from Ghaziabad",
+    "day": ["10:00 fever starts in the middle of class", "11:15 walks to the doctor's room: locked", "1:30 heads home to Ghaziabad, still unwell"],
+    "wants": "To know the doctor is in first",
+    "hates": "A locked door and nobody to ask"
+   }
+  ],
+  "say": "Everyone's tired of walking for nothing."
+ },
+ "pm": {
+  "features": [
+   {"title": "Live availability", "line": "Courts, gym and doctor: free or full"},
+   {"title": "Hold a 30-min slot", "line": "Scan in at the court to claim it"},
+   {"title": "Free-slot alerts", "line": "A ping when a no-show opens a court"}
+  ],
+  "not_building": {"title": "Finding partners", "why": "Friends first. Slots are the real problem"},
+  "say": "See it, book it, play."
+ },
+ "screens": {
+  "tabs": ["Courts", "Gym", "Doctor"],
+  "screens": [
+   {
+    "kind": "booking",
+    "place": "Sports Complex",
+    "title": "Badminton courts",
+    "stat": "6:30 pm",
+    "stat_label": "next free court today",
+    "stat_pct": "75",
+    "chips": ["Today", "Tomorrow", "Sat"],
+    "action": "Book 6:30 pm",
+    "ping": "Court 2 just opened at 6:30. Want it?",
+    "items": [
+     {"name": "5:30 pm", "meta": "Badminton, both courts", "value": "Full", "state": "off"},
+     {"name": "6:00 pm", "meta": "Badminton, both courts", "value": "Full", "state": "off"},
+     {"name": "6:30 pm", "meta": "Badminton, Court 2", "value": "1 court", "state": "on"},
+     {"name": "7:00 pm", "meta": "Badminton, both courts", "value": "2 courts", "state": ""}
+    ]
+   },
+   {
+    "kind": "finder",
+    "place": "Campus gym",
+    "title": "Machines free now",
+    "stat": "4",
+    "stat_label": "of 12 machines free",
+    "stat_pct": "33",
+    "chips": ["Cardio", "Weights", "Mats"],
+    "action": "Hold 30 min",
+    "ping": "Crowd thins at 7:30. Two treadmills free then.",
+    "items": [
+     {"name": "Treadmill 3", "meta": "Cardio zone, by the window", "value": "Free", "state": "on"},
+     {"name": "Exercise cycle 2", "meta": "Cardio zone", "value": "Free", "state": ""},
+     {"name": "Bench press", "meta": "Weights, one waiting", "value": "10 min", "state": ""},
+     {"name": "Treadmills 1, 2, 4", "meta": "All in use", "value": "Taken", "state": "off"}
+    ]
+   },
+   {
+    "kind": "tracker",
+    "place": "Health Centre",
+    "title": "Your doctor visit",
+    "stat": "10 min",
+    "stat_label": "until your turn",
+    "stat_pct": "70",
+    "chips": ["Today", "Upcoming", "Past"],
+    "action": "On my way",
+    "ping": "The doctor is back. You're next at 11:30.",
+    "items": [
+     {"name": "Slot booked", "meta": "From your phone, free", "value": "11:02", "state": ""},
+     {"name": "Doctor is in", "meta": "Back from rounds", "value": "11:10", "state": ""},
+     {"name": "Your turn", "meta": "You're next in line", "value": "11:30", "state": "on"},
+     {"name": "Seen", "meta": "Medical slip if needed", "value": "11:45", "state": "off"}
+    ]
+   }
+  ],
+  "say": "Courts, gym, doctor. Checked, checked, checked."
+ },
+ "namer": {
+  "options": [
+   {"name": "Baari", "tagline": "Apni baari, apne time pe.", "name_hi": "बारी"},
+   {"name": "Booked", "tagline": "Walk in, it's already yours.", "name_hi": "बुक्ड"},
+   {"name": "Dibs", "tagline": "Call dibs, then walk over.", "name_hi": "डिब्स"}
+  ],
+  "say": "Three names. Baari sounds like us."
+ },
+ "pricing": {
+  "free": "Live availability and 3 bookings a week",
+  "paid": {"price": "₹25", "period": "per month", "includes": "Instant free-slot alerts and 5 bookings a week"},
+  "note": "₹25 is less than one new shuttlecock.",
+  "say": "₹25. Cheaper than a shuttlecock."
+ },
+ "copy": {
+  "hero": "Book it. Then walk over.",
+  "sub": "Court, gym ya doctor: pehle dekho khali hai ya nahi, phir slot pakdo.",
+  "cta": "Save me a slot",
+  "quote": "Walked to the courts three evenings this week. Played once.",
+  "say": "Short hero. It works.",
+  "faq": [
+   {"q": "How do you know a court is free?", "a": "Players scan a QR at the court when they start. No scan in ten minutes, and the slot reopens."},
+   {"q": "Will the same group book every evening?", "a": "No. Peak-hour bookings are capped for everyone, paid or not, so the courts go around."},
+   {"q": "Do I pay to see the doctor?", "a": "Never. Doctor slots are free for everyone. You just see when the doctor is in before you walk."}
+  ]
+ },
+ "brand": {
+  "idea": "A booking board for courts, gym and doctor: see it free, hold it, go.",
+  "voice": ["Quick", "Fair", "Sporty"],
+  "options": [
+   {"look": "glass/tide", "symbol": "wave", "why": "Health and time in one calm, steady wave"},
+   {"look": "minimal/blue", "symbol": "square", "why": "One square, one court: yours at 6:30"},
+   {"look": "signal/yellow", "symbol": "loop", "why": "A daily loop: same court, same time, every evening"},
+   {"look": "toon/butter", "symbol": "daisy", "why": "A friendly flower for the healthy side of campus"},
+   {"look": "tapri/matchbox", "symbol": "lotus", "why": "Health and a fresh start, painted like a gym wall"}
+  ],
+  "say": "Three brands. Glass is the calmest."
+ },
+ "dev1": {
+  "looks": [
+   {"id": "phone", "why": "The slots screen up front: you see the product first"},
+   {"id": "lens", "why": "A lens on the name: see what's free"},
+   {"id": "pane", "why": "A dark stage, the book button under fluted glass"},
+   {"id": "stack", "why": "The booking screen standing in front of the name"},
+   {"id": "mark", "why": "The name and one square: your court, nothing else"},
+   {"id": "statement", "why": "Book it, then walk over: set huge on ink"},
+   {"id": "c", "why": "A departure board: next free court, 6:30"},
+   {"id": "a", "why": "The fare card across the name, like a court pass"},
+   {"id": "b", "why": "The headline as a poster outside the sports complex"},
+   {"id": "stroll", "why": "The mascot jogs across the name, warming up"},
+   {"id": "stickers", "why": "The headline on a black wall, like gym posters"},
+   {"id": "comic", "why": "A comic page: full court, long walk back, then a booking"},
+   {"id": "shutter", "why": "The name in rows, like a painted gym wall"},
+   {"id": "label", "why": "A matchbox label, small enough for a racket bag"},
+   {"id": "poster", "why": "A night poster, for courts under floodlights"}
+  ],
+  "say": "App-first layouts lead."
+ },
+ "growth": {
+  "instagram": "Walked to the badminton court and it was full again? Ab pehle dekho, phir niklo. Live slots for the courts, the gym and the campus doctor. Book it, then walk over. Coming to Galgotias.",
+  "whatsapp": "Bhai, court khali hai ya nahi ab phone pe dikhta hai. Slot book kar, phir hostel se nikal.",
+  "say": "Posts done. Short and sporty."
+ },
+ "deck": {
+  "problem": {"title": "Walk there, find it full", "line": "1 in 2 trips to the courts ends without a game. Gym and doctor: same gamble."},
+  "solution": {"title": "See it free, then walk", "line": "Live availability for courts, gym and doctor. Hold a 30-minute slot and scan in when you arrive."},
+  "why_now": {"title": "Registers and luck, nothing live", "line": "Paper registers, WhatsApp groups, Google Sheets and first-come rules: none shows what's free before you walk."},
+  "model": {"title": "Free to book, ₹25 for alerts", "line": "Live slots and 3 bookings a week: free. ₹25 a month: 5 a week, plus free-slot alerts."},
+  "plan": {
+   "title": "Courts first, gym next",
+   "line": "We launch on the badminton courts, where the pain is loudest, and reach 500 students by week four.",
+   "steps": ["QR scan-in sticker on every court", "Sports club captains share it first", "Add gym and doctor slots in week three"]
+  },
+  "ask": {"title": "₹15,000 and the sports office", "line": "₹15,000 buys scan-in stands for both courts and the gym. The sports office's nod gets us in."},
+  "say": "Deck's ready. Game on, team."
+ },
+ "shark": {
+  "judges": [
+   {"verdict": "IN", "line": "I'd have used this every evening in college."},
+   {"verdict": "OUT", "line": "Students will book slots and never show up."},
+   {"verdict": "IN", "line": "Make no-shows cost something and I'm in."}
+  ],
+  "fix": {"field": "feature_2", "why": "Nothing stops students booking slots and never showing up"},
+  "say": "No-shows will kill it. Fix that."
+ },
+ "dev3": {
+  "after": "Skip two slots, lose booking for a week",
+  "say": "Done. No-shows now cost you."
+ }
+}

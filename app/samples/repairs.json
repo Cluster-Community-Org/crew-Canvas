@@ -1,0 +1,218 @@
+{
+ "_problem": "Hostel complaints go into a register and vanish. Nobody knows if anyone is coming.",
+ "_area": "hostel",
+ "_match": ["complaint", "repair", "maintenance", "kharab", "broken", "not working", "fan", "geyser", "hot water", "wifi", "leak", "warden", "washroom", "clean"],
+ "_searches": [
+  "hostel complaint tracking app india college",
+  "hostel maintenance request system students"
+ ],
+ "cofounder": {
+  "problem": "Hostel complaints go into a register and vanish. Nobody knows if anyone is coming.",
+  "who": "Every hosteller with a dead fan, cold geyser or dripping tap",
+  "pain": "Six days without a fan, and three trips to the warden's office",
+  "idea": "File a complaint in 20 seconds and track it until it is fixed",
+  "win": "Average fix time down from 6 days to 2",
+  "say": "Brief's up. Six days is the enemy.",
+  "now": {"num": "6 days", "label": "average wait for a hostel repair today"},
+  "goal": {"num": "2 days", "label": "target fix time within four weeks"}
+ },
+ "research": {
+  "existing": [
+   {"name": "The complaint register", "does": "Logs complaints at the warden's desk", "gap": "No status after you sign"},
+   {"name": "Hostel WhatsApp groups", "does": "Students post photos, tag the warden", "gap": "Buried under other messages by evening"},
+   {"name": "Warden's Google Form", "does": "Collects complaints into a sheet", "gap": "Nobody tells you what happened"},
+   {"name": "The college ERP", "does": "Fees, attendance, sometimes a grievance form", "gap": "Not built for daily repairs"}
+  ],
+  "gap": "Nobody shows a hosteller where their complaint is, or who is coming when.",
+  "say": "Four options. None shows the status."
+ },
+ "voice": {
+  "quotes": [
+   {"quote": "Fan band hai ek hafte se. Register mein likha, uske baad koi nahi aaya.", "who": "2nd yr, CSE"},
+   {"quote": "I don't mind waiting two days. I mind not knowing if anyone even read it.", "who": "3rd yr, ME"},
+   {"quote": "The electrician came while I was in class, found the room locked and left. Back to zero.", "who": "1st yr, BBA"}
+  ],
+  "say": "Not knowing hurts more than waiting."
+ },
+ "persona": {
+  "personas": [
+   {
+    "name": "Arjun",
+    "who": "2nd yr CSE, Hostel B2, room 214",
+    "day": ["8:15 writes in the complaint register, again", "6:00 back from class, fan still dead", "1:30 am drags his mattress to a friend's"],
+    "wants": "His fan fixed this week, not next",
+    "hates": "Writing the same complaint three times"
+   },
+   {
+    "name": "Ritika",
+    "who": "3rd yr ME, girls' hostel, 4th floor",
+    "day": ["7:00 cold water, geyser dead since Friday", "1:00 asks the warden, who hasn't seen it", "10:00 pm no reply, no status, nothing"],
+    "wants": "To know someone actually read it",
+    "hates": "Silence after she hits submit"
+   },
+   {
+    "name": "Dev",
+    "who": "1st yr BBA, Hostel A1, shared room",
+    "day": ["9:00 locks the room, leaves for class", "11:20 electrician finds it locked, leaves", "5:00 told to file it all over again"],
+    "wants": "A visit time when he's actually in",
+    "hates": "Missing the electrician by ten minutes"
+   }
+  ],
+  "say": "All three just want to know, yaar."
+ },
+ "pm": {
+  "features": [
+   {"title": "Track every complaint", "line": "Reported, assigned, on the way, fixed"},
+   {"title": "Nudge after 48 hours", "line": "One tap reminds the warden, politely"},
+   {"title": "Know who's coming", "line": "A name and a time, so you are in"}
+  ],
+  "not_building": {"title": "Staff ratings", "why": "We need wardens on our side first"},
+  "say": "Three features. No staff ratings."
+ },
+ "screens": {
+  "tabs": ["Track", "New", "Me"],
+  "screens": [
+   {
+    "kind": "tracker",
+    "place": "Hostel B2",
+    "title": "Fan not working",
+    "stat": "Day 2",
+    "stat_label": "since you reported it",
+    "stat_pct": "60",
+    "chips": ["All", "Open", "Fixed"],
+    "action": "Nudge the warden",
+    "ping": "Electrician assigned. Coming by 5 pm.",
+    "items": [
+     {"name": "Reported", "meta": "By you, room 214", "value": "Mon 9am", "state": ""},
+     {"name": "Seen by warden", "meta": "Warden, Block B2", "value": "Mon 2pm", "state": ""},
+     {"name": "Electrician assigned", "meta": "Coming today by 5", "value": "Tue 11am", "state": "on"},
+     {"name": "Fixed", "meta": "You confirm it works", "value": "Pending", "state": "off"}
+    ]
+   },
+   {
+    "kind": "booking",
+    "place": "Hostel B2",
+    "title": "New complaint",
+    "stat": "5:00",
+    "stat_label": "next visit when you're in",
+    "stat_pct": "60",
+    "chips": ["Electric", "Plumbing", "Wifi"],
+    "action": "File complaint",
+    "ping": "The electrician is free at 5 pm today.",
+    "items": [
+     {"name": "9:00 am", "meta": "Before your first class", "value": "Full", "state": "off"},
+     {"name": "1:00 pm", "meta": "Lunch break", "value": "2 left", "state": ""},
+     {"name": "5:00 pm", "meta": "After classes, you're in", "value": "3 left", "state": "on"},
+     {"name": "8:00 pm", "meta": "Evening round", "value": "1 left", "state": ""}
+    ]
+   },
+   {
+    "kind": "board",
+    "place": "Room 214",
+    "title": "Your complaints",
+    "stat": "3",
+    "stat_label": "fixed this semester",
+    "stat_pct": "75",
+    "chips": ["This sem", "Electric", "Plumbing"],
+    "action": "New complaint",
+    "ping": "Your fan complaint reached the warden's WhatsApp.",
+    "items": [
+     {"name": "Fan not working", "meta": "Open, electrician assigned", "value": "Day 2", "state": "on"},
+     {"name": "Geyser not heating", "meta": "Fixed in 2 days", "value": "Oct 12", "state": ""},
+     {"name": "Wifi down, floor 2", "meta": "Fixed in 1 day", "value": "Sep 28", "state": ""},
+     {"name": "Window latch broken", "meta": "Closed without a visit", "value": "Aug 14", "state": "off"}
+    ]
+   }
+  ],
+  "say": "Track, file, look back. All ticked."
+ },
+ "namer": {
+  "options": [
+   {"name": "Theek", "tagline": "Complaint kiya, theek hua.", "name_hi": "ठीक"},
+   {"name": "Sorted", "tagline": "Every complaint, tracked to done.", "name_hi": "सॉर्टेड"},
+   {"name": "Fixkaro", "tagline": "Report it, track it, fixed.", "name_hi": "फिक्सकरो"}
+  ],
+  "say": "Three names. Theek is my pick."
+ },
+ "pricing": {
+  "free": "File and track every complaint, always free",
+  "paid": {"price": "₹19", "period": "per month", "includes": "Auto-nudges and who's-coming pings for your room"},
+  "note": "₹19 is less than one cold drink at the canteen.",
+  "say": "₹19. Cheaper than a cold drink."
+ },
+ "copy": {
+  "hero": "Report once. Watch it get fixed.",
+  "sub": "Complaint daalo, status dekho, aur jaano kaun kab aa raha hai.",
+  "cta": "Add my hostel",
+  "quote": "I don't mind waiting two days. I mind not knowing if anyone even read it.",
+  "say": "Hinglish sub is in.",
+  "faq": [
+   {"q": "Will the warden actually see my complaint?", "a": "Yes. Each complaint lands on the warden's phone, and you see the moment it is opened."},
+   {"q": "Can other students see my complaint?", "a": "No. Only you, the warden and the person fixing it see your room number."},
+   {"q": "What if nobody comes after the nudge?", "a": "After 48 hours it moves up to the chief warden, with the full history attached."}
+  ]
+ },
+ "brand": {
+  "idea": "A status board for hostel repairs: every complaint gets a stage, a name and a time.",
+  "voice": ["Plain", "Punctual", "Persistent"],
+  "options": [
+   {"look": "signal/red", "symbol": "queue", "why": "A line that moves: reported, assigned, fixed"},
+   {"look": "minimal/pine", "symbol": "bar", "why": "One bar filling up as the repair gets closer"},
+   {"look": "tapri/kadak", "symbol": "kettle", "why": "Hostel life on the label: warm, loud, hard to ignore"},
+   {"look": "glass/frost", "symbol": "drop", "why": "Water, power, wifi: the essentials, made clear"},
+   {"look": "toon/mint", "symbol": "bulby", "why": "A bulb that lights up when it's fixed"}
+  ],
+  "say": "Three directions. Signal fits a tracker."
+ },
+ "dev1": {
+  "looks": [
+   {"id": "c", "why": "A departure board: your complaint's next stop, with a time"},
+   {"id": "a", "why": "The fare card across the name reads like a complaint slip"},
+   {"id": "b", "why": "The headline as a poster the whole corridor reads"},
+   {"id": "stack", "why": "The tracker screen up front, the name in rows behind"},
+   {"id": "mark", "why": "The name and one bar, nothing else to chase"},
+   {"id": "statement", "why": "The promise set huge on ink: report once"},
+   {"id": "shutter", "why": "The name in rows on a shutter, kettle out front"},
+   {"id": "label", "why": "A matchbox label: small, loud, in every room"},
+   {"id": "poster", "why": "A night poster, for the 2 am geyser complaint"},
+   {"id": "lens", "why": "A lens on the name: see where it's stuck"},
+   {"id": "phone", "why": "The app up front, because the tracker is the product"},
+   {"id": "pane", "why": "A dark stage, the button waiting under fluted glass"},
+   {"id": "comic", "why": "A comic page: the fan dies, the mascot climbs out"},
+   {"id": "stroll", "why": "The mascot walks the name like an electrician on rounds"},
+   {"id": "stickers", "why": "The headline on a black wall, like a hostel door"}
+  ],
+  "say": "Three layouts. Board goes first."
+ },
+ "growth": {
+  "instagram": "POV: your fan died on Monday and it's fixed by Wednesday. Complaint daalo, track every step, know who's coming and when. No more register, no more guessing. Starting with the Galgotias hostels.",
+  "whatsapp": "Bhai, fan ya geyser kharab hai toh yahan complaint daal. Status dikhta hai aur pata chalta hai kaun kab aayega.",
+  "say": "Posts are ready to forward."
+ },
+ "deck": {
+  "problem": {"title": "Six days to fix a fan", "line": "A hostel repair takes 6 days on average, and the register never says if anyone read it."},
+  "solution": {"title": "Every complaint, tracked to fixed", "line": "File in 20 seconds, see each stage, know who's coming when, and nudge the warden after 48 hours."},
+  "why_now": {"title": "Everyone collects, nobody tracks", "line": "The register, WhatsApp groups, the warden's Google Form and the ERP all collect complaints. None shows status."},
+  "model": {"title": "Free to file, ₹19 to chase", "line": "Filing and tracking are always free. ₹19 a month adds auto-nudges and pings when someone's on the way."},
+  "plan": {
+   "title": "One hostel, then every hostel",
+   "line": "We start in Hostel B2, with nudges on the warden's WhatsApp, then open to 500 hostellers.",
+   "steps": ["QR sticker on every room door in B2", "Warden gets complaints on WhatsApp, no app", "Share every two-day fix in hostel groups"]
+  },
+  "ask": {"title": "A pilot with the chief warden", "line": "One hostel for one semester, with the warden's WhatsApp on our side. That's 6 days down to 2."},
+  "say": "Six slides. Let's get that fan fixed."
+ },
+ "shark": {
+  "judges": [
+   {"verdict": "IN", "line": "Every hosteller files complaints. None can track them."},
+   {"verdict": "OUT", "line": "Wardens won't install an app just to be nagged."},
+   {"verdict": "IN", "line": "Put it on their WhatsApp and I'm in."}
+  ],
+  "fix": {"field": "feature_2", "why": "The nudge fails if wardens must open a new app"},
+  "say": "One fix, then we're in."
+ },
+ "dev3": {
+  "after": "Lands on the warden's WhatsApp, no new app",
+  "say": "Fixed. Nudges go to WhatsApp."
+ }
+}

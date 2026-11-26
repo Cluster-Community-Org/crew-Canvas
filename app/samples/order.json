@@ -1,0 +1,489 @@
+{
+ "_problem": "The canteen menu is a mystery and ordering takes forever.",
+ "_area": "food",
+ "_match": [
+  "canteen",
+  "cafe",
+  "menu",
+  "food court",
+  "kya bana",
+  "ordering",
+  "to order",
+  "order food",
+  "food order",
+  "order ahead",
+  "order online",
+  "order kar",
+  "pre-order",
+  "preorder"
+ ],
+ "_searches": [
+  "college canteen pre-order app india",
+  "campus canteen menu online ordering pickup"
+ ],
+ "cofounder": {
+  "problem": "The canteen menu is a mystery and ordering takes forever.",
+  "who": "Day scholars and hostellers with twenty minutes between classes",
+  "pain": "Fifteen minutes at the counter, then the dish you wanted is over",
+  "idea": "Show today's menu live and let students order ahead for pickup",
+  "win": "Under 4 minutes at the counter within 4 weeks",
+  "say": "Brief's up. Menu first, then orders.",
+  "now": {
+   "num": "15 min",
+   "label": "at the counter for one plate"
+  },
+  "goal": {
+   "num": "4 min",
+   "label": "at the counter, by week four"
+  }
+ },
+ "research": {
+  "existing": [
+   {
+    "name": "Food delivery apps",
+    "does": "Bring outside food to the gate",
+    "gap": "Delivery fee, and skips the canteen"
+   },
+   {
+    "name": "Paper token counter",
+    "does": "Pay, take a token, wait",
+    "gap": "Two waits for one plate"
+   },
+   {
+    "name": "Menu board at the counter",
+    "does": "Lists today's dishes in chalk",
+    "gap": "You read it after walking there"
+   },
+   {
+    "name": "Hostel WhatsApp groups",
+    "does": "Someone asks what's cooking today",
+    "gap": "Answers come after the break"
+   }
+  ],
+  "gap": "Nobody shows today's canteen menu live and takes the order before you walk.",
+  "say": "Four options. None shows today's menu."
+ },
+ "voice": {
+  "quotes": [
+   {
+    "quote": "I walk to the canteen for rajma chawal and it's finished by 1:15.",
+    "who": "2nd yr, CSE"
+   },
+   {
+    "quote": "Ten minutes to pay, ten more for the token. My break is twenty.",
+    "who": "3rd yr, ECE"
+   },
+   {
+    "quote": "Bas menu phone pe dikha do, main khud time pe aa jaungi.",
+    "who": "1st yr, BBA"
+   }
+  ],
+  "say": "They just want to know what's cooking."
+ },
+ "persona": {
+  "personas": [
+   {
+    "name": "Arjun",
+    "who": "2nd yr CSE, PG in Knowledge Park 2",
+    "day": [
+     "12:55 class ends, rushes to the canteen",
+     "1:15 rajma chawal finished, settles for bread pakora",
+     "1:35 eats standing, late for the lab"
+    ],
+    "wants": "His plate saved before it runs out",
+    "hates": "Walking over to find it's finished"
+   },
+   {
+    "name": "Rahul",
+    "who": "3rd yr ECE, boys' hostel",
+    "day": [
+     "11:20 twenty-minute break between two labs",
+     "11:22 ten minutes in the payment line",
+     "11:32 ten more for the token, then runs"
+    ],
+    "wants": "Pay once, from class, by UPI",
+    "hates": "Two lines for one plate"
+   },
+   {
+    "name": "Ananya",
+    "who": "1st yr BBA, day scholar from Delhi",
+    "day": [
+     "7:40 metro from Delhi, no time for breakfast",
+     "12:10 walks to the canteen to read the board",
+     "12:20 nothing she likes, buys chips instead"
+    ],
+    "wants": "Today's menu on her phone",
+    "hates": "Walking over to read a chalk board"
+   }
+  ],
+  "say": "Arjun, Rahul, Ananya. Sab bhooke hain."
+ },
+ "pm": {
+  "features": [
+   {
+    "title": "Today's live menu",
+    "line": "What's cooking, what's over"
+   },
+   {
+    "title": "Order ahead",
+    "line": "Pay by UPI, get a pickup time"
+   },
+   {
+    "title": "Ready ping",
+    "line": "A buzz when your plate is up"
+   }
+  ],
+  "not_building": {
+   "title": "Hostel delivery",
+   "why": "Runners cost money; the canteen is close"
+  },
+  "say": "Menu, order, ping. Nothing else."
+ },
+ "screens": {
+  "tabs": [
+   "Menu",
+   "Orders",
+   "Me"
+  ],
+  "screens": [
+   {
+    "kind": "order",
+    "place": "Main canteen",
+    "title": "Today's menu",
+    "stat": "4 min",
+    "stat_label": "at the counter right now",
+    "stat_pct": "25",
+    "chips": [
+     "Snacks",
+     "Meals",
+     "Chai"
+    ],
+    "action": "Order for 1:05",
+    "ping": "Rajma chawal ready at counter 2.",
+    "items": [
+     {
+      "name": "Rajma chawal",
+      "meta": "Rajma, rice, onion salad",
+      "value": "₹50",
+      "state": "on"
+     },
+     {
+      "name": "Chole bhature",
+      "meta": "Two bhature, chole, pickle",
+      "value": "₹60",
+      "state": ""
+     },
+     {
+      "name": "Veg thali",
+      "meta": "Dal, sabzi, roti, rice",
+      "value": "₹70",
+      "state": ""
+     },
+     {
+      "name": "Samosa plate",
+      "meta": "Two samosas, green chutney",
+      "value": "Sold out",
+      "state": "off"
+     }
+    ]
+   },
+   {
+    "kind": "tracker",
+    "place": "Main canteen",
+    "title": "Rajma chawal, ₹50",
+    "stat": "6 min",
+    "stat_label": "till it's ready at counter 2",
+    "stat_pct": "70",
+    "chips": [
+     "Live",
+     "Today",
+     "Earlier"
+    ],
+    "action": "Move pickup time",
+    "ping": "Kitchen started your rajma chawal.",
+    "items": [
+     {
+      "name": "Ordered from class",
+      "meta": "Paid ₹50 by UPI",
+      "value": "12:52",
+      "state": ""
+     },
+     {
+      "name": "Kitchen got it",
+      "meta": "Token 47, counter 2",
+      "value": "12:53",
+      "state": ""
+     },
+     {
+      "name": "Cooking",
+      "meta": "On the stove now",
+      "value": "12:58",
+      "state": "on"
+     },
+     {
+      "name": "Ready at counter",
+      "meta": "Held for ten minutes",
+      "value": "1:05",
+      "state": "off"
+     }
+    ]
+   },
+   {
+    "kind": "board",
+    "place": "Main canteen",
+    "title": "Your past orders",
+    "stat": "1 left",
+    "stat_label": "free pre-order this week",
+    "stat_pct": "67",
+    "chips": [
+     "All orders",
+     "Favourites",
+     "Receipts"
+    ],
+    "action": "Go unlimited, ₹19",
+    "ping": "Rajma chawal is on tomorrow's menu.",
+    "items": [
+     {
+      "name": "Rajma chawal",
+      "meta": "Today, your usual",
+      "value": "Thu 1:05",
+      "state": "on"
+     },
+     {
+      "name": "Veg thali",
+      "meta": "Picked up in 3 min",
+      "value": "Mon 1:10",
+      "state": ""
+     },
+     {
+      "name": "Cold coffee",
+      "meta": "Ready ping, zero wait",
+      "value": "Fri 4:30",
+      "state": ""
+     },
+     {
+      "name": "Chole bhature",
+      "meta": "Held while class ran late",
+      "value": "Wed 1:20",
+      "state": ""
+     }
+    ]
+   }
+  ],
+  "say": "Menu, orders, me. Three tabs, ticked."
+ },
+ "namer": {
+  "options": [
+   {
+    "name": "Parchi",
+    "tagline": "Your token, before you walk.",
+    "name_hi": "पर्ची"
+   },
+   {
+    "name": "Hotplate",
+    "tagline": "Ordered in class. Hot at pickup.",
+    "name_hi": "हॉटप्लेट"
+   },
+   {
+    "name": "Bhukkad",
+    "tagline": "Hungry now. Fed in four minutes.",
+    "name_hi": "भुक्कड़"
+   }
+  ],
+  "say": "Three names. Parchi is my pick."
+ },
+ "pricing": {
+  "free": "Today's menu and three pre-orders a week",
+  "paid": {
+   "price": "₹19",
+   "period": "per month",
+   "includes": "Unlimited pre-orders and the ready ping"
+  },
+  "note": "₹19 is less than one canteen cold coffee.",
+  "say": "₹19. Cheaper than a cold coffee."
+ },
+ "copy": {
+  "hero": "Order from class. Eat on time.",
+  "sub": "Aaj kya bana hai dekho, phone se order karo, counter se seedha uthao.",
+  "cta": "Get early access",
+  "quote": "Ten minutes to pay, ten more for the token. My break is twenty.",
+  "say": "Copy's in. Hinglish sub, as promised.",
+  "faq": [
+   {
+    "q": "Does the canteen have to change anything?",
+    "a": "Only one phone at the counter. Staff tap a dish when it is ready or finished."
+   },
+   {
+    "q": "What if my class runs late?",
+    "a": "Your plate is held for ten minutes. After that, tell us and we move the pickup time once."
+   },
+   {
+    "q": "Do I have to pay online?",
+    "a": "Yes, by UPI when you order. That is what lets the kitchen start before you arrive."
+   }
+  ]
+ },
+ "brand": {
+  "idea": "A menu board in your pocket: see what's cooking, order, pick it up hot.",
+  "voice": [
+   "Quick",
+   "Warm",
+   "Straight"
+  ],
+  "options": [
+   {
+    "look": "tapri/dhaba",
+    "symbol": "thali",
+    "why": "A dhaba signboard with a thali: clearly about food"
+   },
+   {
+    "look": "toon/gum",
+    "symbol": "cuppa",
+    "why": "A grinning takeaway cup makes ordering ahead feel fun"
+   },
+   {
+    "look": "signal/red",
+    "symbol": "arrow",
+    "why": "An arrow past the counter: the shortcut to your plate"
+   },
+   {
+    "look": "glass/sunset",
+    "symbol": "drop",
+    "why": "Makes a mystery menu clear, warm as a kitchen"
+   },
+   {
+    "look": "minimal/ember",
+    "symbol": "arc",
+    "why": "One arc: the shortest path from class to plate"
+   }
+  ],
+  "say": "Three brands. Dhaba green is my favourite."
+ },
+ "dev1": {
+  "looks": [
+   {
+    "id": "shutter",
+    "why": "The canteen shutter going up, kettle already on"
+   },
+   {
+    "id": "label",
+    "why": "The label lands first, like a token in your hand"
+   },
+   {
+    "id": "poster",
+    "why": "A kulhad rising at night, for the evening snack run"
+   },
+   {
+    "id": "stroll",
+    "why": "The cup walks across the name, order in hand"
+   },
+   {
+    "id": "comic",
+    "why": "A comic strip of one break, with a happy ending"
+   },
+   {
+    "id": "stickers",
+    "why": "Loud headline on black, stickers like a hostel laptop"
+   },
+   {
+    "id": "a",
+    "why": "The fare card reads like a token: order, pay, collect"
+   },
+   {
+    "id": "c",
+    "why": "A departure board, but for plates leaving the kitchen"
+   },
+   {
+    "id": "b",
+    "why": "The headline as a poster on the canteen wall"
+   },
+   {
+    "id": "phone",
+    "why": "The menu screen stands in front: that is the product"
+   },
+   {
+    "id": "lens",
+    "why": "A lens on the name: the mystery menu, made clear"
+   },
+   {
+    "id": "pane",
+    "why": "Dark and calm, with the order button at its foot"
+   },
+   {
+    "id": "stack",
+    "why": "The app in front of the name, menu showing"
+   },
+   {
+    "id": "statement",
+    "why": "The promise set huge: order from class, eat on time"
+   },
+   {
+    "id": "mark",
+    "why": "One shape and the name: nothing else to read"
+   }
+  ],
+  "say": "Three layouts. Same brand, different doors."
+ },
+ "growth": {
+  "instagram": "POV: it's 12:55, you're still in class, and your rajma chawal is already on the counter with your name on it. Aaj ka menu dekho, order karo, uthao. Starting with the Galgotias main canteen.",
+  "whatsapp": "Bhai, canteen ka menu ab phone pe dikhta hai. Class se order kar, break mein seedha utha le.",
+  "say": "Posts are ready to forward."
+ },
+ "deck": {
+  "problem": {
+   "title": "Fifteen minutes for one plate",
+   "line": "15 minutes at the counter for one plate, and often the dish you wanted is finished."
+  },
+  "solution": {
+   "title": "Order from class, pick up hot",
+   "line": "Today's menu live on your phone, a UPI pre-order, and the kitchen starts before you walk over."
+  },
+  "why_now": {
+   "title": "Nobody shows today's menu",
+   "line": "Delivery apps skip the canteen, tokens mean two waits, and the chalk board needs you there first."
+  },
+  "model": {
+   "title": "₹19, less than a cold coffee",
+   "line": "Free: today's menu and three pre-orders a week. ₹19 a month adds unlimited pre-orders and ready pings."
+  },
+  "plan": {
+   "title": "One canteen, then the campus",
+   "line": "We start at the main canteen at lunch, when the counter line is longest.",
+   "steps": [
+    "One staff phone at counter 2",
+    "QR menu cards on every canteen table",
+    "First pre-order free, shared in class groups"
+   ]
+  },
+  "ask": {
+   "title": "₹25,000 and one canteen pilot",
+   "line": "₹25,000 and a two-week pilot with the main canteen, to get the counter wait to 4 minutes."
+  },
+  "say": "Deck's ready for pickup, team!"
+ },
+ "shark": {
+  "judges": [
+   {
+    "verdict": "IN",
+    "line": "Every student eats daily. The habit is built in."
+   },
+   {
+    "verdict": "OUT",
+    "line": "No canteen owner updates a menu at rush hour."
+   },
+   {
+    "verdict": "IN",
+    "line": "Fix the kitchen's side and I'm in."
+   }
+  ],
+  "fix": {
+   "field": "feature_1",
+   "why": "A live menu dies unless updating it takes staff one tap"
+  },
+  "say": "One fix, then two of us are in."
+ },
+ "dev3": {
+  "after": "One staff tap marks a dish over",
+  "say": "One tap for staff. Fixed."
+ }
+}

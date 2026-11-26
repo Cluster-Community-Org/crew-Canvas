@@ -1,0 +1,218 @@
+{
+ "_problem": "We hear about club events and fests after they are over. Notices are buried in WhatsApp groups.",
+ "_area": "events",
+ "_match": ["event", "fest", "workshop", "hackathon", "club", "notice", "seminar", "competition", "webinar", "announce", "cultural", "tournament", "audition", "guest lecture"],
+ "_searches": [
+  "college event discovery app india students",
+  "campus club events calendar students"
+ ],
+ "cofounder": {
+  "problem": "We hear about club events and fests after they are over. Notices are buried in WhatsApp groups.",
+  "who": "Every student who is not in the right WhatsApp group",
+  "pain": "Missed workshops, hackathon deadlines and fests they would have joined",
+  "idea": "One board of everything on campus this week, with reminders",
+  "win": "Only 1 in 5 hear too late, within 4 weeks",
+  "say": "Brief's pinned. Late news is the enemy.",
+  "now": {"num": "3 in 5", "label": "students heard of an event too late"},
+  "goal": {"num": "1 in 5", "label": "still hear too late, four weeks in"}
+ },
+ "research": {
+  "existing": [
+   {"name": "Club WhatsApp groups", "does": "Clubs post events to their members", "gap": "Only members ever see them"},
+   {"name": "Instagram club pages", "does": "Posters and reels for each event", "gap": "Twenty pages, no single calendar"},
+   {"name": "Notice boards", "does": "Printed posters near the stairs", "gap": "Nobody stops to read them"},
+   {"name": "College ERP and email", "does": "Official circulars to every student", "gap": "Unread, and no club events"}
+  ],
+  "gap": "No single place lists everything on campus this week, with a reminder.",
+  "say": "Four channels. Zero calendars."
+ },
+ "voice": {
+  "quotes": [
+   {"quote": "I found out about the hackathon from someone's story. Registrations had closed the night before.", "who": "2nd yr, CSE"},
+   {"quote": "Itne groups hain ki maine sab mute kar diye. Ab kuch pata hi nahi chalta.", "who": "3rd yr, BCA"},
+   {"quote": "We booked a seminar hall for 200. Forty came, the rest said they never knew.", "who": "4th yr, ECE"}
+  ],
+  "say": "Students and organisers both lose."
+ },
+ "persona": {
+  "personas": [
+   {
+    "name": "Ishaan",
+    "who": "2nd yr CSE, PG in Alpha 2",
+    "day": ["9:10 sees a hackathon story during class", "9:12 opens the form: registrations closed", "6:30 pm spots the poster by the stairs"],
+    "wants": "Every deadline before it closes",
+    "hates": "Finding out from someone's Instagram story"
+   },
+   {
+    "name": "Neha",
+    "who": "3rd yr BCA, day scholar from Ghaziabad",
+    "day": ["7:20 mutes six club groups on the bus", "12:40 audition notice lands in a muted group", "4:30 learns auditions ended at 2"],
+    "wants": "Only dance and cultural events, nothing else",
+    "hates": "Sau groups, ek bhi kaam ka nahi"
+   },
+   {
+    "name": "Rohan",
+    "who": "4th yr ECE, club head, boys' hostel",
+    "day": ["10:00 books the seminar hall for 200", "1:00 forwards the poster to twelve groups", "5:00 counts forty people in the hall"],
+    "wants": "A full hall without begging in groups",
+    "hates": "Hearing 'we never knew' after the event"
+   }
+  ],
+  "say": "Meet the three. Sab ke saath hua hai."
+ },
+ "pm": {
+  "features": [
+   {"title": "One campus board", "line": "Every club, fest and workshop, in date order"},
+   {"title": "Filter by interest", "line": "Tech, cultural, sports. See only yours"},
+   {"title": "Deadline reminders", "line": "A ping before registrations close"}
+  ],
+  "not_building": {"title": "Ticket sales", "why": "Payments can wait. Discovery is the problem"},
+  "say": "Board, filters, reminders. Done."
+ },
+ "screens": {
+  "tabs": ["Board", "Saved", "Club"],
+  "screens": [
+   {
+    "kind": "board",
+    "place": "Main campus",
+    "title": "On this week",
+    "stat": "23",
+    "stat_label": "events on campus this week",
+    "stat_pct": "70",
+    "chips": ["All", "This week", "Tech"],
+    "action": "Remind me",
+    "ping": "Hack Night registrations close at 6 pm.",
+    "items": [
+     {"name": "Hack Night 3.0", "meta": "Coding Club, C Block", "value": "Fri 6pm", "state": "on"},
+     {"name": "Open mic night", "meta": "Drama Society, Amphitheatre", "value": "Sat 5pm", "state": ""},
+     {"name": "Startup meet-up", "meta": "E-Cell, Knowledge Park II", "value": "Mon 3pm", "state": ""},
+     {"name": "Resume clinic", "meta": "Placement Cell, Seminar Hall", "value": "Over", "state": "off"}
+    ]
+   },
+   {
+    "kind": "tracker",
+    "place": "Saved events",
+    "title": "Hack Night 3.0",
+    "stat": "6 hrs",
+    "stat_label": "until registrations close",
+    "stat_pct": "80",
+    "chips": ["Upcoming", "Registered", "Past"],
+    "action": "Register now",
+    "ping": "Reminder: Hack Night registrations close in 6 hours.",
+    "items": [
+     {"name": "Saved to your list", "meta": "From this week's board", "value": "Mon 4pm", "state": ""},
+     {"name": "Reminder sent", "meta": "One day before closing", "value": "Tue 6pm", "state": ""},
+     {"name": "Registrations close", "meta": "Today, Coding Club form", "value": "6 pm", "state": "on"},
+     {"name": "Hack Night starts", "meta": "C Block, bring a laptop", "value": "Fri 6pm", "state": "off"}
+    ]
+   },
+   {
+    "kind": "finder",
+    "place": "Coding Club",
+    "title": "Your club's events",
+    "stat": "164",
+    "stat_label": "RSVPs for Hack Night 3.0",
+    "stat_pct": "82",
+    "chips": ["Live", "Drafts", "Past"],
+    "action": "Post an event",
+    "ping": "Twelve new RSVPs since your reminder blast.",
+    "items": [
+     {"name": "Hack Night 3.0", "meta": "Fri 6pm, C Block", "value": "164/200", "state": "on"},
+     {"name": "Web dev basics", "meta": "Wed 4pm, Lab 3", "value": "31/40", "state": ""},
+     {"name": "Git workshop", "meta": "Sat 11am, Lab 5", "value": "18/60", "state": ""},
+     {"name": "DSA mock contest", "meta": "Last week, online", "value": "Over", "state": "off"}
+    ]
+   }
+  ],
+  "say": "Board, saved, club. Three tabs, ticked."
+ },
+ "namer": {
+  "options": [
+   {"name": "Mehfil", "tagline": "Campus ki har mehfil, ek jagah.", "name_hi": "महफ़िल"},
+   {"name": "Noticed", "tagline": "Every campus event, noticed in time.", "name_hi": "नोटिस्ड"},
+   {"name": "Fomo", "tagline": "Hear it first, miss nothing.", "name_hi": "फ़ोमो"}
+  ],
+  "say": "Three names. Mehfil has my vote."
+ },
+ "pricing": {
+  "free": "Free for students: the board, filters and reminders",
+  "paid": {"price": "₹99", "period": "per month", "includes": "For clubs: pinned posts, RSVP counts, reminder blasts"},
+  "note": "₹99 is less than printing posters for one event.",
+  "say": "Students free. Clubs pay ₹99."
+ },
+ "copy": {
+  "hero": "Hear about it before it's over.",
+  "sub": "Har club, fest aur workshop ek hi board pe. Deadline se pehle reminder bhi.",
+  "cta": "Get this week's board",
+  "quote": "I found out about the hackathon from someone's story. Registrations had closed the night before.",
+  "say": "Copy's in. Hinglish sub too.",
+  "faq": [
+   {"q": "Who puts the events on the board?", "a": "Club heads post their own events. We add official circulars too, so nothing depends on one forward."},
+   {"q": "Is this one more app to check?", "a": "No. One digest each morning and a ping before a deadline. Open it only when you want more."},
+   {"q": "Does my club have to pay?", "a": "Listing is free for every club. The paid plan only adds pinned posts, RSVP counts and reminder blasts."}
+  ]
+ },
+ "brand": {
+  "idea": "The campus notice board, rebuilt as one lively feed that reminds you in time.",
+  "voice": ["Lively", "Timely", "Open"],
+  "options": [
+   {"look": "toon/gum", "symbol": "twinkle", "why": "A star for fest season: events should feel fun"},
+   {"look": "tapri/gulabi", "symbol": "chai", "why": "Loud as a fest poster, checked daily like chai"},
+   {"look": "signal/orange", "symbol": "interchange", "why": "Every club on one map, meeting at one station"},
+   {"look": "glass/dusk", "symbol": "spark", "why": "Fest-week energy, calm enough to scan in seconds"},
+   {"look": "minimal/ember", "symbol": "dot", "why": "One dot on the calendar: the event you'd miss"}
+  ],
+  "say": "Three brands. Toon feels like fest."
+ },
+ "dev1": {
+  "looks": [
+   {"id": "stickers", "why": "A black wall of stickers, like a fest notice board"},
+   {"id": "comic", "why": "Panels like event posters, the mascot climbing out of one"},
+   {"id": "stroll", "why": "The mascot strolls the name, off to the next event"},
+   {"id": "poster", "why": "A night poster, exactly what a fest deserves"},
+   {"id": "shutter", "why": "The name repeated like flyers pasted on a shutter"},
+   {"id": "label", "why": "A matchbox label you'd spot on any notice board"},
+   {"id": "b", "why": "The headline as a giant poster nobody can scroll past"},
+   {"id": "c", "why": "A departure board: what's on next, and when"},
+   {"id": "a", "why": "The fare card across the name, like an entry pass"},
+   {"id": "phone", "why": "This week's board up front, the name behind it"},
+   {"id": "pane", "why": "A dark stage, like a hall before the lights come up"},
+   {"id": "lens", "why": "A lens on the name: spot the event you'd miss"},
+   {"id": "statement", "why": "The headline set huge on ink, the whole pitch"},
+   {"id": "stack", "why": "The board itself up front, the name in three rows"},
+   {"id": "mark", "why": "The name and one dot, like a date circled"}
+  ],
+  "say": "Three layouts. Same loud brand."
+ },
+ "growth": {
+  "instagram": "That workshop you wanted? It happened yesterday. Ab nahi. Every club event, fest and hackathon at Galgotias on one board, with a ping before registrations close. Mute the groups, keep the plans.",
+  "whatsapp": "Bhai, ab koi event miss nahi hoga. Saare clubs ke events ek board pe hain, deadline se pehle reminder bhi aata hai.",
+  "say": "Posts ready. Easy to forward."
+ },
+ "deck": {
+  "problem": {"title": "Students hear about events too late", "line": "3 in 5 students hear of an event after it's over. Notices drown in muted WhatsApp groups."},
+  "solution": {"title": "One board for all of campus", "line": "We put every club, fest and workshop on one board, with a ping before registrations close."},
+  "why_now": {"title": "Four channels, zero calendars", "line": "WhatsApp groups, Instagram pages, notice boards and ERP emails each show a slice. None lists the whole week."},
+  "model": {"title": "Free for students, clubs pay", "line": "Students never pay. Clubs pay ₹99 a month for pinned posts, RSVP counts and reminder blasts."},
+  "plan": {
+   "title": "Every club on day one",
+   "line": "We load every club's events before launch, so the first 500 students find a full board.",
+   "steps": ["Sign up 20 club heads in week one", "QR codes on every fest poster", "Morning digest forwarded to every hostel group"]
+  },
+  "ask": {"title": "₹30,000 and one fest season", "line": "Plus the student welfare office's club list, so the board is full before fest week starts."},
+  "say": "Six slides. We're ready for the sharks."
+ },
+ "shark": {
+  "judges": [
+   {"verdict": "IN", "line": "Every student opens this in fest season."},
+   {"verdict": "OUT", "line": "An empty board on day one kills it."},
+   {"verdict": "IN", "line": "Load every club first, then I'm in."}
+  ],
+  "fix": {"field": "feature_1", "why": "A board is worthless until every club is already on it"},
+  "say": "Fix the empty board first."
+ },
+ "dev3": {
+  "after": "Day one: every club's events already on it",
+  "say": "Done. Board ships pre-loaded."
+ }
+}

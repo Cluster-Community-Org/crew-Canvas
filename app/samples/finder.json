@@ -1,0 +1,489 @@
+{
+ "_problem": "In a free hour, we can't find a khali classroom to sit and study.",
+ "_area": "rooms",
+ "_match": [
+  "khali",
+  "khali class",
+  "empty class",
+  "empty room",
+  "vacant",
+  "gap",
+  "free class",
+  "free room",
+  "free period",
+  "free hour",
+  "between class",
+  "to sit",
+  "place to study",
+  "study room"
+ ],
+ "_searches": [
+  "find empty classroom app college india",
+  "free classroom finder from timetable students"
+ ],
+ "cofounder": {
+  "problem": "In a free hour, we can't find a khali classroom to sit and study.",
+  "who": "Day scholars with timetable gaps and no hostel room nearby",
+  "pain": "Ten minutes checking doors, block by block, then they give up",
+  "idea": "Show every free classroom right now, from the timetable plus student check-ins",
+  "win": "Finding a room takes under a minute within 4 weeks",
+  "say": "Brief's done. Rooms exist, nobody sees them.",
+  "now": {
+   "num": "10 min",
+   "label": "spent hunting for a free room"
+  },
+  "goal": {
+   "num": "1 min",
+   "label": "to find one, by week four"
+  }
+ },
+ "research": {
+  "existing": [
+   {
+    "name": "Timetables taped on doors",
+    "does": "Show that one room's classes",
+    "gap": "One door at a time"
+   },
+   {
+    "name": "The college ERP",
+    "does": "Shows your own class timetable",
+    "gap": "Not which rooms sit empty"
+   },
+   {
+    "name": "Class WhatsApp groups",
+    "does": "Someone asks which room is free",
+    "gap": "Replies come after the hour"
+   },
+   {
+    "name": "The library reading hall",
+    "does": "Quiet seats for solo study",
+    "gap": "Fills early, no group work"
+   }
+  ],
+  "gap": "Nobody turns the timetable into a live map of khali rooms.",
+  "say": "The data exists. Nobody joined it up."
+ },
+ "voice": {
+  "quotes": [
+   {
+    "quote": "We walk the whole B Block corridor pushing doors to see which one is khali.",
+    "who": "2nd yr, CSE"
+   },
+   {
+    "quote": "I have a two-hour gap on Tuesdays and I spend it on the stairs.",
+    "who": "1st yr, B.Com"
+   },
+   {
+    "quote": "Group project ke liye room chahiye hota hai, canteen mein kaam nahi hota.",
+    "who": "3rd yr, ME"
+   }
+  ],
+  "say": "Stairs are not a study room."
+ },
+ "persona": {
+  "personas": [
+   {
+    "name": "Nikhil",
+    "who": "2nd yr CSE, PG in Alpha 1",
+    "day": [
+     "10:05 pushes doors along the B Block corridor",
+     "10:15 finds one khali, a class walks in",
+     "10:25 ends up on a corridor bench"
+    ],
+    "wants": "A khali room in under a minute",
+    "hates": "Pushing ten doors to find one"
+   },
+   {
+    "name": "Pooja",
+    "who": "1st yr B.Com, day scholar from Noida",
+    "day": [
+     "11:00 two-hour gap starts, every Tuesday",
+     "11:10 library reading hall already full",
+     "11:20 settles on the stairs with her notes"
+    ],
+    "wants": "A quiet seat for her Tuesday gap",
+    "hates": "Spending two hours on the stairs"
+   },
+   {
+    "name": "Farhan",
+    "who": "3rd yr ME, boys' hostel",
+    "day": [
+     "2:00 project group of five, no room",
+     "2:15 tries the canteen, too loud to think",
+     "2:40 they split up, nothing gets done"
+    ],
+    "wants": "A room with a whiteboard for five",
+    "hates": "Doing group work in the canteen"
+   }
+  ],
+  "say": "Nikhil, Pooja, Farhan. Sabko ek room chahiye."
+ },
+ "pm": {
+  "features": [
+   {
+    "title": "Free rooms now",
+    "line": "Every khali room, block by block"
+   },
+   {
+    "title": "One-tap check-in",
+    "line": "Say you're inside, or it's locked"
+   },
+   {
+    "title": "Free until when",
+    "line": "Know when the next class walks in"
+   }
+  ],
+  "not_building": {
+   "title": "Room booking",
+   "why": "Booking needs admin approval; finding doesn't"
+  },
+  "say": "Find, don't book. That's the MVP."
+ },
+ "screens": {
+  "tabs": [
+   "Rooms",
+   "Alerts",
+   "Me"
+  ],
+  "screens": [
+   {
+    "kind": "finder",
+    "place": "B Block",
+    "title": "Free rooms now",
+    "stat": "7",
+    "stat_label": "rooms free right now",
+    "stat_pct": "35",
+    "chips": [
+     "Quiet",
+     "Now",
+     "Plugs"
+    ],
+    "action": "Check in here",
+    "ping": "B-204 is free till 2:00. Go now.",
+    "items": [
+     {
+      "name": "B-204",
+      "meta": "2nd floor, 60 seats",
+      "value": "2:00 pm",
+      "state": "on"
+     },
+     {
+      "name": "B-310",
+      "meta": "3rd floor, 40 seats",
+      "value": "1:30 pm",
+      "state": ""
+     },
+     {
+      "name": "C-105",
+      "meta": "Ground floor, 80 seats",
+      "value": "3:00 pm",
+      "state": ""
+     },
+     {
+      "name": "A-112",
+      "meta": "1st floor, reported locked",
+      "value": "Locked",
+      "state": "off"
+     }
+    ]
+   },
+   {
+    "kind": "board",
+    "place": "B Block",
+    "title": "Free hours this week",
+    "stat": "6 hrs",
+    "stat_label": "of gaps in your timetable",
+    "stat_pct": "25",
+    "chips": [
+     "This week",
+     "Solo",
+     "Group"
+    ],
+    "action": "Get alerts, ₹15",
+    "ping": "Tuesday gap: C-105 is khali till 1:00.",
+    "items": [
+     {
+      "name": "C-105, ground floor",
+      "meta": "Your two-hour gap",
+      "value": "Tue 11am",
+      "state": "on"
+     },
+     {
+      "name": "B-310, 3rd floor",
+      "meta": "Free hour after lunch",
+      "value": "Wed 2pm",
+      "state": ""
+     },
+     {
+      "name": "Seminar hall 2",
+      "meta": "Group room, fits eight",
+      "value": "Thu 3pm",
+      "state": ""
+     },
+     {
+      "name": "A-112",
+      "meta": "Often locked on Fridays",
+      "value": "Fri 10am",
+      "state": "off"
+     }
+    ]
+   },
+   {
+    "kind": "tracker",
+    "place": "B-204",
+    "title": "Checked in, B-204",
+    "stat": "38 min",
+    "stat_label": "till the next class walks in",
+    "stat_pct": "35",
+    "chips": [
+     "Now",
+     "Today",
+     "Saved"
+    ],
+    "action": "Check out",
+    "ping": "Leave by 1:55. A class starts at 2:00.",
+    "items": [
+     {
+      "name": "Found B-204",
+      "meta": "Free in the timetable",
+      "value": "1:12",
+      "state": ""
+     },
+     {
+      "name": "Checked in",
+      "meta": "Khali, plugs work",
+      "value": "1:15",
+      "state": ""
+     },
+     {
+      "name": "Studying",
+      "meta": "You and 3 classmates",
+      "value": "1:22",
+      "state": "on"
+     },
+     {
+      "name": "Next class walks in",
+      "meta": "Pack up by 1:55",
+      "value": "2:00",
+      "state": "off"
+     }
+    ]
+   }
+  ],
+  "say": "Rooms, alerts, me. No booking. Done."
+ },
+ "namer": {
+  "options": [
+   {
+    "name": "Khali",
+    "tagline": "A free room, found in seconds.",
+    "name_hi": "खाली"
+   },
+   {
+    "name": "Vacant",
+    "tagline": "Every empty room, right now.",
+    "name_hi": "वेकेंट"
+   },
+   {
+    "name": "Roomy",
+    "tagline": "Plenty of room, if you know where.",
+    "name_hi": "रूमी"
+   }
+  ],
+  "say": "Khali says it in one word."
+ },
+ "pricing": {
+  "free": "Every free room on campus, live",
+  "paid": {
+   "price": "₹15",
+   "period": "per month",
+   "includes": "Alerts for your free hours, plus favourite rooms"
+  },
+  "note": "₹15 is one chai at the campus tapri.",
+  "say": "₹15. One chai a month."
+ },
+ "copy": {
+  "hero": "A free hour deserves a free room.",
+  "sub": "Dekho kaunsi class khali hai, kab tak khali hai, aur seedha jaake baith jao.",
+  "cta": "Find a room",
+  "quote": "I have a two-hour gap on Tuesdays and I spend it on the stairs.",
+  "say": "Copy's done. Free hour, free room.",
+  "faq": [
+   {
+    "q": "How do you know a room is free?",
+    "a": "From the official timetable first. Student check-ins then confirm it, or flag a room that is locked."
+   },
+   {
+    "q": "What if a class walks in?",
+    "a": "Every room shows when its next class starts, so you can leave before the faculty arrives."
+   },
+   {
+    "q": "Can I reserve a room?",
+    "a": "No. Booking needs the admin. This only shows what is empty, which is the part nobody could see."
+   }
+  ]
+ },
+ "brand": {
+  "idea": "A live map of every khali room, so a free hour is never wasted.",
+  "voice": [
+   "Calm",
+   "Exact",
+   "Helpful"
+  ],
+  "options": [
+   {
+    "look": "glass/frost",
+    "symbol": "lens",
+    "why": "A lens over the campus: see which room is free"
+   },
+   {
+    "look": "minimal/blue",
+    "symbol": "square",
+    "why": "One square for one room, and nothing else"
+   },
+   {
+    "look": "signal/orange",
+    "symbol": "arrow",
+    "why": "Reads like a wayfinding sign pointing at the door"
+   },
+   {
+    "look": "toon/mint",
+    "symbol": "bulby",
+    "why": "A bulb mascot who found you a study spot"
+   },
+   {
+    "look": "tapri/kadak",
+    "symbol": "lantern",
+    "why": "A lantern for finding your way to a quiet room"
+   }
+  ],
+  "say": "Three brands. Glass sees clearest."
+ },
+ "dev1": {
+  "looks": [
+   {
+    "id": "lens",
+    "why": "The lens scans the name like we scan the blocks"
+   },
+   {
+    "id": "phone",
+    "why": "The room list stands in front, ready to use"
+   },
+   {
+    "id": "pane",
+    "why": "A dark corridor and one lit pane: the free room"
+   },
+   {
+    "id": "mark",
+    "why": "One square on the name, one room on the map"
+   },
+   {
+    "id": "stack",
+    "why": "The app in front, free rooms already listed"
+   },
+   {
+    "id": "statement",
+    "why": "The promise set huge: a free hour, a free room"
+   },
+   {
+    "id": "c",
+    "why": "A departure board of rooms, each with a free-until time"
+   },
+   {
+    "id": "a",
+    "why": "The fare card becomes a room card: block, floor, time"
+   },
+   {
+    "id": "b",
+    "why": "A loud wall sign pointing you to the door"
+   },
+   {
+    "id": "stroll",
+    "why": "The mascot wanders across the name, hunting for a seat"
+   },
+   {
+    "id": "comic",
+    "why": "A comic of the door-pushing walk, with a better ending"
+   },
+   {
+    "id": "stickers",
+    "why": "The headline on black, stickers like a classroom desk"
+   },
+   {
+    "id": "label",
+    "why": "The label first, pinned up like a room nameplate"
+   },
+   {
+    "id": "shutter",
+    "why": "A shutter rolling up, like a locked room finally opening"
+   },
+   {
+    "id": "poster",
+    "why": "A night poster for the evening study crowd"
+   }
+  ],
+  "say": "Layouts ranked. Room list goes first."
+ },
+ "growth": {
+  "instagram": "That two-hour gap on Tuesday does not have to be spent on the stairs. Dekho kaunsi class khali hai, kab tak, kis block mein. Every free room at Galgotias, live on your phone.",
+  "whatsapp": "Free period mein khali class dhundhna band. Ab phone pe dikhta hai kaunsa room khali hai aur kab tak.",
+  "say": "Posts done. The stairs get a mention."
+ },
+ "deck": {
+  "problem": {
+   "title": "Free hour, no free room",
+   "line": "Day scholars lose 10 minutes pushing doors for a khali room, then study on the stairs."
+  },
+  "solution": {
+   "title": "Every khali room, right now",
+   "line": "The timetable becomes a live list of free rooms, confirmed by one-tap student check-ins."
+  },
+  "why_now": {
+   "title": "Nobody joined the dots yet",
+   "line": "Door timetables, the ERP and WhatsApp each know a little. Nobody maps khali rooms live."
+  },
+  "model": {
+   "title": "Free to find, ₹15 for alerts",
+   "line": "Finding rooms is free. ₹15 a month, one tapri chai, adds free-hour alerts and favourite rooms."
+  },
+  "plan": {
+   "title": "B Block first, then campus",
+   "line": "We load B Block's timetable first, then add a block a week as check-ins grow.",
+   "steps": [
+    "QR check-in sticker on every B Block door",
+    "Class reps share it before free periods",
+    "Posters at the full library reading hall"
+   ]
+  },
+  "ask": {
+   "title": "Timetable access and one block",
+   "line": "The admin's timetable file and a B Block pilot, to get room-finding under one minute."
+  },
+  "say": "Deck's ready, team. Let's pitch it."
+ },
+ "shark": {
+  "judges": [
+   {
+    "verdict": "IN",
+    "line": "Costs nothing to run. The timetable already exists."
+   },
+   {
+    "verdict": "OUT",
+    "line": "Timetables lie. Classes shift and rooms get locked."
+   },
+   {
+    "verdict": "IN",
+    "line": "Prove the rooms are really free and I'm in."
+   }
+  ],
+  "fix": {
+   "field": "feature_1",
+   "why": "A room from the timetable isn't free until someone confirms it"
+  },
+  "say": "Trust the data, then I'm in."
+ },
+ "dev3": {
+  "after": "Khali rooms, confirmed by students",
+  "say": "Confirmed rooms only. Fixed."
+ }
+}

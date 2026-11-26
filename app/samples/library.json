@@ -1,0 +1,489 @@
+{
+ "_problem": "Our notes and PDFs are scattered across WhatsApp groups and drive links.",
+ "_area": "notes",
+ "_match": [
+  "notes",
+  "pdf",
+  "ppt",
+  "study material",
+  "material",
+  "pyq",
+  "previous year",
+  "question paper",
+  "scattered",
+  "organise",
+  "organize",
+  "google drive",
+  "drive link",
+  "documents and notes"
+ ],
+ "_searches": [
+  "notes sharing app college students india",
+  "organise class notes pdf by subject and unit"
+ ],
+ "cofounder": {
+  "problem": "Our notes and PDFs are scattered across WhatsApp groups and drive links.",
+  "who": "Every student in the week before sessionals and end-sems",
+  "pain": "An hour of scrolling old chats for one unit's notes",
+  "idea": "One searchable shelf of notes per subject, rated by classmates",
+  "win": "Any unit's notes found in under a minute by week four",
+  "say": "Brief's pinned. Unlike the notes.",
+  "now": {
+   "num": "40 min",
+   "label": "to find one unit's notes"
+  },
+  "goal": {
+   "num": "1 min",
+   "label": "to find them, by week four"
+  }
+ },
+ "research": {
+  "existing": [
+   {
+    "name": "Class WhatsApp groups",
+    "does": "Notes get forwarded as PDFs",
+    "gap": "Buried under chat by evening"
+   },
+   {
+    "name": "Google Drive folders",
+    "does": "One student shares a link",
+    "gap": "Link lost, folders unlabelled"
+   },
+   {
+    "name": "Telegram channels",
+    "does": "Collect PDFs for many colleges",
+    "gap": "Wrong syllabus, no quality check"
+   },
+   {
+    "name": "The college ERP",
+    "does": "Holds official slides and notices",
+    "gap": "Not the notes students write"
+   }
+  ],
+  "gap": "Nobody sorts notes by subject and unit, and shows which ones are good.",
+  "say": "Notes exist. Finding them is the job."
+ },
+ "voice": {
+  "quotes": [
+   {
+    "quote": "The night before DBMS I scrolled three groups for Unit 4. Found it at 2 am.",
+    "who": "2nd yr, CSE"
+   },
+   {
+    "quote": "Topper ke notes sabke paas hain, bas mere paas link nahi hota.",
+    "who": "1st yr, BCA"
+   },
+   {
+    "quote": "I have six files called final_notes. None of them is final.",
+    "who": "3rd yr, ECE"
+   }
+  ],
+  "say": "Everyone has notes. Nobody can find them."
+ },
+ "persona": {
+  "personas": [
+   {
+    "name": "Yash",
+    "who": "2nd yr CSE, boys' hostel",
+    "day": [
+     "11:30 pm opens three class groups for DBMS",
+     "1:00 am still scrolling, Unit 4 nowhere",
+     "2:00 am finds it, paper at 10"
+    ],
+    "wants": "Unit 4 notes in one search",
+    "hates": "Scrolling three groups at 2 am"
+   },
+   {
+    "name": "Kavya",
+    "who": "1st yr BCA, day scholar from Noida",
+    "day": [
+     "9:00 hears the topper shared notes yesterday",
+     "1:00 asks four classmates for the drive link",
+     "6:30 on the metro home, still no link"
+    ],
+    "wants": "The topper's notes without begging for links",
+    "hates": "Being the last one without the link"
+   },
+   {
+    "name": "Zoya",
+    "who": "3rd yr ECE, PG near Pari Chowk",
+    "day": [
+     "8:00 opens final_notes, then final_notes_v2",
+     "8:20 none of the six covers Unit 3",
+     "8:40 photocopies a friend's unit for ₹60"
+    ],
+    "wants": "One file that is actually final",
+    "hates": "Six files called final_notes"
+   }
+  ],
+  "say": "Yash, Kavya, Zoya. Notes kahan hain, yaar?"
+ },
+ "pm": {
+  "features": [
+   {
+    "title": "Sorted by unit",
+    "line": "Branch, semester, subject, unit"
+   },
+   {
+    "title": "Search inside PDFs",
+    "line": "Type a topic, land on the page"
+   },
+   {
+    "title": "Classmate ratings",
+    "line": "The best notes rise to the top"
+   }
+  ],
+  "not_building": {
+   "title": "AI summaries",
+   "why": "Students trust a topper's notes more"
+  },
+  "say": "Sort, search, rate. No AI yet."
+ },
+ "screens": {
+  "tabs": [
+   "Shelf",
+   "Upload",
+   "Me"
+  ],
+  "screens": [
+   {
+    "kind": "library",
+    "place": "CSE, Sem 3",
+    "title": "Top notes this week",
+    "stat": "128",
+    "stat_label": "files for your semester",
+    "stat_pct": "80",
+    "chips": [
+     "PYQs",
+     "Notes",
+     "Slides"
+    ],
+    "action": "Upload notes",
+    "ping": "New: DBMS Unit 4 notes, rated 4.8.",
+    "items": [
+     {
+      "name": "DBMS Unit 4",
+      "meta": "DBMS, by Aditi S.",
+      "value": "4.8/5",
+      "state": "on"
+     },
+     {
+      "name": "OS Unit 2",
+      "meta": "Operating Systems, by Rohan",
+      "value": "4.6/5",
+      "state": ""
+     },
+     {
+      "name": "Maths III formula sheet",
+      "meta": "Maths III, by Sana",
+      "value": "4.5/5",
+      "state": ""
+     },
+     {
+      "name": "DSA lab file",
+      "meta": "DSA lab, under review",
+      "value": "Flagged",
+      "state": "off"
+     }
+    ]
+   },
+   {
+    "kind": "tracker",
+    "place": "CSE, Sem 3",
+    "title": "OS Unit 3 notes",
+    "stat": "2 min",
+    "stat_label": "till it's on the shelf",
+    "stat_pct": "75",
+    "chips": [
+     "PDF",
+     "Photos",
+     "Slides"
+    ],
+    "action": "Upload another",
+    "ping": "Your OS notes are now searchable.",
+    "items": [
+     {
+      "name": "Uploaded",
+      "meta": "os_unit3_final.pdf, 14 pages",
+      "value": "9:40",
+      "state": ""
+     },
+     {
+      "name": "Sorted to Unit 3",
+      "meta": "Operating Systems, Sem 3",
+      "value": "9:41",
+      "state": ""
+     },
+     {
+      "name": "Made searchable",
+      "meta": "All 14 pages indexed",
+      "value": "9:43",
+      "state": "on"
+     },
+     {
+      "name": "On the shelf",
+      "meta": "With your name on it",
+      "value": "9:45",
+      "state": "off"
+     }
+    ]
+   },
+   {
+    "kind": "board",
+    "place": "CSE, Sem 3",
+    "title": "Your notes, rated",
+    "stat": "4.7",
+    "stat_label": "average rating on your uploads",
+    "stat_pct": "94",
+    "chips": [
+     "Ratings",
+     "Saved",
+     "Downloads"
+    ],
+    "action": "See my uploads",
+    "ping": "Your COA notes hit 50 downloads.",
+    "items": [
+     {
+      "name": "OS Unit 3 notes",
+      "meta": "Just went live",
+      "value": "9:45",
+      "state": "on"
+     },
+     {
+      "name": "Rated 5 by Rohan",
+      "meta": "COA Unit 2, clear diagrams",
+      "value": "Mon 9pm",
+      "state": ""
+     },
+     {
+      "name": "Saved by 12 classmates",
+      "meta": "DSA Unit 1 summary",
+      "value": "Sun 11pm",
+      "state": ""
+     },
+     {
+      "name": "Flagged once",
+      "meta": "Maths III, wrong unit",
+      "value": "Sat 2pm",
+      "state": "off"
+     }
+    ]
+   }
+  ],
+  "say": "Shelf, upload, me. Scope held."
+ },
+ "namer": {
+  "options": [
+   {
+    "name": "Kunji",
+    "tagline": "Every unit's notes, one tap away.",
+    "name_hi": "कुंजी"
+   },
+   {
+    "name": "Binder",
+    "tagline": "All your notes, finally in order.",
+    "name_hi": "बाइंडर"
+   },
+   {
+    "name": "Ratta",
+    "tagline": "Less searching. More cramming.",
+    "name_hi": "रट्टा"
+   }
+  ],
+  "say": "Kunji. Your seniors will get it."
+ },
+ "pricing": {
+  "free": "Search, download and upload, for your own branch",
+  "paid": {
+   "price": "₹49",
+   "period": "per semester",
+   "includes": "Every branch, offline downloads and previous-year papers"
+  },
+  "note": "₹49 is less than photocopying one unit.",
+  "say": "₹49 a semester. Less than photocopies."
+ },
+ "copy": {
+  "hero": "Stop scrolling. Start studying.",
+  "sub": "Har subject ke best notes, unit-wise, ek hi jagah. Group mein dhundhna band.",
+  "cta": "Find my notes",
+  "quote": "I have six files called final_notes. None of them is final.",
+  "say": "Four-word hero. Done.",
+  "faq": [
+   {
+    "q": "Who uploads the notes?",
+    "a": "Students do. Each file carries the uploader's name, branch and semester, and classmates rate it after using it."
+   },
+   {
+    "q": "What stops bad or wrong notes?",
+    "a": "Ratings and reports. Low-rated files sink, and anything flagged twice is hidden until a class rep checks it."
+   },
+   {
+    "q": "Is sharing faculty slides allowed?",
+    "a": "Only notes you wrote or have permission to share. Faculty can ask us to take anything down."
+   }
+  ]
+ },
+ "brand": {
+  "idea": "The class kunji, rebuilt: every subject's best notes, sorted, searchable and rated.",
+  "voice": [
+   "Clear",
+   "Studious",
+   "Friendly"
+  ],
+  "options": [
+   {
+    "look": "glass/tide",
+    "symbol": "prism",
+    "why": "Turns a murky pile of PDFs into something clear"
+   },
+   {
+    "look": "toon/grape",
+    "symbol": "bulby",
+    "why": "A bulb mascot for the night-before-exam crowd"
+   },
+   {
+    "look": "minimal/pine",
+    "symbol": "dot",
+    "why": "One dot: the one file you were looking for"
+   },
+   {
+    "look": "tapri/kadak",
+    "symbol": "lantern",
+    "why": "A lantern for late-night study, warm like a guidebook cover"
+   },
+   {
+    "look": "signal/yellow",
+    "symbol": "bullet",
+    "why": "Subjects as lines, units as stops: easy to follow"
+   }
+  ],
+  "say": "Three brands. Clear beats clever."
+ },
+ "dev1": {
+  "looks": [
+   {
+    "id": "lens",
+    "why": "A lens on the name: search is the whole product"
+   },
+   {
+    "id": "phone",
+    "why": "The notes shelf stands in front, ratings showing"
+   },
+   {
+    "id": "pane",
+    "why": "A dark desk at 2 am, one clear pane"
+   },
+   {
+    "id": "stroll",
+    "why": "Bulby strolls the name like a topper before exams"
+   },
+   {
+    "id": "comic",
+    "why": "A comic of the 2 am scroll, with an ending"
+   },
+   {
+    "id": "stickers",
+    "why": "The headline on black, stickers like a laptop lid"
+   },
+   {
+    "id": "mark",
+    "why": "One shape, one name: as tidy as the shelf"
+   },
+   {
+    "id": "statement",
+    "why": "Stop scrolling, start studying, set huge on ink"
+   },
+   {
+    "id": "stack",
+    "why": "The app in front, units listed in order"
+   },
+   {
+    "id": "label",
+    "why": "The label first, like the cover of a guidebook"
+   },
+   {
+    "id": "poster",
+    "why": "A night poster, for the night before the paper"
+   },
+   {
+    "id": "shutter",
+    "why": "The name in rows, like the photocopy shop's shutter"
+   },
+   {
+    "id": "a",
+    "why": "The fare card becomes a file card: subject, unit, rating"
+   },
+   {
+    "id": "c",
+    "why": "A board of subjects, each unit flipping into place"
+   },
+   {
+    "id": "b",
+    "why": "The headline as a loud poster on the notice wall"
+   }
+  ],
+  "say": "Search goes up front. Ranked."
+ },
+ "growth": {
+  "instagram": "It is 2 am. The paper is at 10. You are scrolling a group called CSE-B Official for Unit 4. Never again. Har subject ke best notes, unit-wise, rated by your own batch.",
+  "whatsapp": "Notes ke liye group scroll karna band karo. Saare subjects ke notes unit-wise ek jagah. Apne bhi daal do.",
+  "say": "Posts ready. Forward before sessionals."
+ },
+ "deck": {
+  "problem": {
+   "title": "40 minutes for one unit",
+   "line": "Before every sessional, students lose 40 minutes scrolling WhatsApp groups and drive links for one unit's notes."
+  },
+  "solution": {
+   "title": "One shelf, sorted by unit",
+   "line": "Every subject's notes sorted by unit, searchable inside the PDF, and rated by your own batch."
+  },
+  "why_now": {
+   "title": "Notes exist, nobody sorts them",
+   "line": "Groups bury files, drive links vanish, Telegram channels miss our syllabus, the ERP holds only slides."
+  },
+  "model": {
+   "title": "₹49 a semester, less than photocopies",
+   "line": "Free for your own branch. ₹49 a semester adds every branch, offline downloads and previous-year papers."
+  },
+  "plan": {
+   "title": "One batch, then the campus",
+   "line": "We seed CSE Sem 3 before sessionals, when every student is hunting notes at once.",
+   "steps": [
+    "Class reps upload the first 100 files",
+    "Top uploaders get their name on the shelf",
+    "One link pinned in every class group"
+   ]
+  },
+  "ask": {
+   "title": "₹20,000 and ten class reps",
+   "line": "₹20,000 and ten class reps for one sessional season, to make any unit one minute away."
+  },
+  "say": "Deck's sorted, unit-wise. Let's go!"
+ },
+ "shark": {
+  "judges": [
+   {
+    "verdict": "IN",
+    "line": "Exam week alone makes this a habit."
+   },
+   {
+    "verdict": "OUT",
+    "line": "An empty shelf is useless. Who uploads first?"
+   },
+   {
+    "verdict": "IN",
+    "line": "Solve the first hundred uploads and I'm in."
+   }
+  ],
+  "fix": {
+   "field": "feature_3",
+   "why": "Ratings need notes first; nothing here rewards the people who upload"
+  },
+  "say": "Uploads first. Then we talk money."
+ },
+ "dev3": {
+  "after": "Top notes rise; uploaders get credit",
+  "say": "Uploaders get credit now. Fixed."
+ }
+}

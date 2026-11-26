@@ -1,0 +1,218 @@
+{
+ "_problem": "Lost ID cards and chargers end up in a guard's drawer or a WhatsApp forward nobody sees.",
+ "_area": "general",
+ "_match": ["lost", "missing", "kho gaya", "kho gayi", "kho gya", "kho jata", "gum ho", "bhool", "id card", "charger", "wallet", "bottle", "earphone", "umbrella"],
+ "_searches": [
+  "lost and found app college campus india",
+  "lost id card college students whatsapp group"
+ ],
+ "cofounder": {
+  "problem": "Lost ID cards and chargers end up in a guard's drawer or a WhatsApp forward nobody sees.",
+  "who": "Anyone who has lost an ID card, charger or bottle here",
+  "pain": "A duplicate ID fee, a new charger, and days of asking around",
+  "idea": "One campus board where finders post and owners claim in a minute",
+  "win": "3 in 5 lost items returned within 4 weeks",
+  "say": "Brief's up. Things should come home.",
+  "now": {"num": "1 in 5", "label": "lost items find their owner today"},
+  "goal": {"num": "3 in 5", "label": "lost items returned, four weeks in"}
+ },
+ "research": {
+  "existing": [
+   {"name": "Security desk drawers", "does": "Guards keep whatever is handed in", "gap": "Nobody knows what is inside"},
+   {"name": "WhatsApp forwards", "does": "A photo travels group to group", "gap": "Buried in the chat within an hour"},
+   {"name": "Notice board slips", "does": "Handwritten notes with a phone number", "gap": "Seen only by whoever walks past"},
+   {"name": "Campus Instagram pages", "does": "Repost lost-item stories for a day", "gap": "Stories vanish in 24 hours"}
+  ],
+  "gap": "No single searchable place where a found item meets its owner.",
+  "say": "Drawers, forwards, slips. Nothing searchable."
+ },
+ "voice": {
+  "quotes": [
+   {"quote": "My ID card was at the gate for two weeks. I had already paid for a duplicate.", "who": "2nd yr, CSE"},
+   {"quote": "Charger library mein chhoot gaya tha. Wapas gaya toh kisi ko kuch pata nahi.", "who": "1st yr, BCA"},
+   {"quote": "I found a calculator before the exam and had no idea who to give it to.", "who": "3rd yr, Civil"}
+  ],
+  "say": "Finders are as stuck as owners."
+ },
+ "persona": {
+  "personas": [
+   {
+    "name": "Kavya",
+    "who": "2nd yr CSE, day scholar from Delhi",
+    "day": ["9:05 stopped at the gate without her ID", "1:15 asks two security desks, both shrug", "4:00 pays for a duplicate ID card"],
+    "wants": "Her ID card back the same day",
+    "hates": "Paying twice for one ID card"
+   },
+   {
+    "name": "Aditya",
+    "who": "1st yr BCA, boys' hostel",
+    "day": ["11:00 leaves his charger in the library", "2:30 goes back, staff say 'pata nahi'", "10:30 pm borrows his roommate's charger, again"],
+    "wants": "One place to check before buying new",
+    "hates": "Asking every group, 'kisi ne dekha?'"
+   },
+   {
+    "name": "Meera",
+    "who": "3rd yr Civil, PG in Delta 1",
+    "day": ["9:40 finds a calculator under her exam desk", "9:45 nobody in the hall claims it", "5:00 posts in three groups, no reply"],
+    "wants": "To return it with one post",
+    "hates": "Carrying someone else's calculator all week"
+   }
+  ],
+  "say": "Finders want to help too, yaar."
+ },
+ "pm": {
+  "features": [
+   {"title": "Lost and found feed", "line": "Every lost and found post, newest first"},
+   {"title": "Post in 20 seconds", "line": "Photo, place, done. No group needed"},
+   {"title": "Match alerts", "line": "A ping when your item shows up"}
+  ],
+  "not_building": {"title": "Cash rewards", "why": "Rewards attract false claims. Thanks is enough"},
+  "say": "Post, match, return. That's all."
+ },
+ "screens": {
+  "tabs": ["Board", "Post", "Me"],
+  "screens": [
+   {
+    "kind": "board",
+    "place": "All blocks",
+    "title": "Lost and found",
+    "stat": "14",
+    "stat_label": "items returned this week",
+    "stat_pct": "60",
+    "chips": ["All", "Today", "Mine"],
+    "action": "That's mine",
+    "ping": "An ID card with your name was found.",
+    "items": [
+     {"name": "Student ID card", "meta": "Found by guard, Gate 2", "value": "5 min", "state": "on"},
+     {"name": "Black laptop charger", "meta": "Found by Riya, library", "value": "1 hr", "state": ""},
+     {"name": "Scientific calculator", "meta": "Lost by Kabir, Lab 3", "value": "3 hr", "state": ""},
+     {"name": "Steel water bottle", "meta": "Returned to its owner", "value": "Claimed", "state": "off"}
+    ]
+   },
+   {
+    "kind": "finder",
+    "place": "Central library",
+    "title": "Drop it nearby",
+    "stat": "3",
+    "stat_label": "security desks open near you",
+    "stat_pct": "75",
+    "chips": ["ID card", "Charger", "Other"],
+    "action": "Post a photo",
+    "ping": "Post first, so the owner knows which desk.",
+    "items": [
+     {"name": "Library desk", "meta": "Ground floor, 1 min away", "value": "8 pm", "state": "on"},
+     {"name": "Gate 2 desk", "meta": "Main gate, 6 min away", "value": "10 pm", "state": ""},
+     {"name": "Hostel B2 desk", "meta": "Boys' hostel, 9 min away", "value": "24 hrs", "state": ""},
+     {"name": "Admin block desk", "meta": "Shuts at 5 pm", "value": "Closed", "state": "off"}
+    ]
+   },
+   {
+    "kind": "tracker",
+    "place": "Gate 2",
+    "title": "Your ID card",
+    "stat": "2 hrs",
+    "stat_label": "since you reported it lost",
+    "stat_pct": "75",
+    "chips": ["Lost", "Found", "Returned"],
+    "action": "Answer the question",
+    "ping": "The guard at Gate 2 has your ID card.",
+    "items": [
+     {"name": "Reported lost", "meta": "By you, near C Block", "value": "9:10", "state": ""},
+     {"name": "Match found", "meta": "Guard posted it, Gate 2", "value": "11:05", "state": ""},
+     {"name": "Owner check", "meta": "One question only you know", "value": "Now", "state": "on"},
+     {"name": "Collect at Gate 2", "meta": "Show this screen", "value": "By 8 pm", "state": "off"}
+    ]
+   }
+  ],
+  "say": "Post, match, return. Three tabs, done."
+ },
+ "namer": {
+  "options": [
+   {"name": "Milgaya", "tagline": "Kho gaya tha, mil gaya.", "name_hi": "मिलगया"},
+   {"name": "Reunite", "tagline": "Lost things, back with their people.", "name_hi": "रीयूनाइट"},
+   {"name": "Finders", "tagline": "Finders, not keepers.", "name_hi": "फ़ाइंडर्स"}
+  ],
+  "say": "Three names. Milgaya says it all."
+ },
+ "pricing": {
+  "free": "Post, search and claim, with a daily digest",
+  "paid": {"price": "₹29", "period": "per semester", "includes": "Instant match alerts and pinned lost posts"},
+  "note": "₹29 a semester is far less than one new charger.",
+  "say": "Board is free. Alerts ₹29."
+ },
+ "copy": {
+  "hero": "Lost on campus? Not for long.",
+  "sub": "Kuch kho gaya ya kuch mila? Ek board pe daalo, sahi insaan tak pahunchega.",
+  "cta": "Find my stuff",
+  "quote": "My ID card was at the gate for two weeks. I had already paid for a duplicate.",
+  "say": "Hero asks, sub answers.",
+  "faq": [
+   {"q": "How do you stop false claims?", "a": "The claimer answers one question only the owner would know, like the name inside or the wallpaper."},
+   {"q": "Where do I leave something I found?", "a": "Post a photo, then drop it at the nearest security desk. The post tells the owner which gate."},
+   {"q": "Does it work for ID cards?", "a": "Best of all. Type the name on the card and its owner gets a ping straight away."}
+  ]
+ },
+ "brand": {
+  "idea": "A friendly campus noticeboard where every lost thing has a way home.",
+  "voice": ["Warm", "Honest", "Quick"],
+  "options": [
+   {"look": "tapri/dhaba", "symbol": "lantern", "why": "A lantern for lost things, warm like a helpful senior"},
+   {"look": "toon/mint", "symbol": "globo", "why": "Brings finder and owner together, with a grin"},
+   {"look": "glass/frost", "symbol": "pair", "why": "Finder and owner, matched: two halves of one story"},
+   {"look": "minimal/pine", "symbol": "ring", "why": "A ring: what goes around comes back to you"},
+   {"look": "signal/orange", "symbol": "arrow", "why": "An arrow pointing your charger the way home"}
+  ],
+  "say": "Three brands. Tapri feels like home."
+ },
+ "dev1": {
+  "looks": [
+   {"id": "label", "why": "A matchbox label, like a tag tied to a lost bag"},
+   {"id": "shutter", "why": "The name on a shutter, like the guard's cabin"},
+   {"id": "poster", "why": "A night poster with a warm glow: come find it"},
+   {"id": "stroll", "why": "The mascot walks the name, carrying things home"},
+   {"id": "comic", "why": "A comic page: lost, posted, found, returned"},
+   {"id": "stickers", "why": "The headline on a black wall of found-item stickers"},
+   {"id": "lens", "why": "A lens on the name: this is how you search"},
+   {"id": "phone", "why": "The board itself up front, glass over the name"},
+   {"id": "pane", "why": "A dark stage, one button under fluted glass"},
+   {"id": "mark", "why": "The name and one ring: it comes back around"},
+   {"id": "stack", "why": "The feed standing in front of the name in rows"},
+   {"id": "statement", "why": "The question set huge on ink: lost on campus?"},
+   {"id": "a", "why": "The fare card across the name, like a claim slip"},
+   {"id": "c", "why": "A departure board listing what was found, and where"},
+   {"id": "b", "why": "The headline as a poster on every gate"}
+  ],
+  "say": "Label leads. It looks like a tag."
+ },
+ "growth": {
+  "instagram": "Kuch kho gaya? Before you pay for a duplicate ID, check the board. Every lost and found item at Galgotias in one place, with a ping when yours turns up. Finders, post it here.",
+  "whatsapp": "Bhai, ID card ya charger kho gaya toh yahan dekh. Kuch mila hai toh yahan daal, owner tak pahunch jayega.",
+  "say": "Posts ready for every group."
+ },
+ "deck": {
+  "problem": {"title": "Lost on campus means lost forever", "line": "Today only 1 in 5 lost items find their owner. The rest sit in a guard's drawer."},
+  "solution": {"title": "One board where things come home", "line": "Finders post a photo in 20 seconds. Owners get a ping, answer one question and collect."},
+  "why_now": {"title": "Drawers hide, forwards vanish", "line": "Guard drawers, WhatsApp forwards, notice slips and Instagram stories: none of it is searchable a day later."},
+  "model": {"title": "Free board, ₹29 for speed", "line": "Posting, searching and claiming stay free. ₹29 a semester buys instant match alerts and pinned lost posts."},
+  "plan": {
+   "title": "Start at every security desk",
+   "line": "Guards post what they already hold, so the first 500 students find a board full of items.",
+   "steps": ["Photograph every item in the gate drawers", "QR poster at every security desk", "Post each return in the hostel groups"]
+  },
+  "ask": {"title": "A pilot with campus security", "line": "We need the security office logging every found item for a semester. That's 3 in 5 home."},
+  "say": "Deck's done. Let's bring things home."
+ },
+ "shark": {
+  "judges": [
+   {"verdict": "IN", "line": "Everyone loses something every semester. Cheap to run."},
+   {"verdict": "OUT", "line": "Anyone can claim a charger that isn't theirs."},
+   {"verdict": "IN", "line": "Prove ownership before handover and I'm in."}
+  ],
+  "fix": {"field": "feature_2", "why": "A full photo lets anyone describe the item and claim it"},
+  "say": "Claims need proof. One fix."
+ },
+ "dev3": {
+  "after": "Photo hides one detail only the owner knows",
+  "say": "Done. Owners prove it's theirs."
+ }
+}

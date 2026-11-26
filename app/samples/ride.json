@@ -1,0 +1,489 @@
+{
+ "_problem": "From Pari Chowk to college, autos and cabs are unreliable and feel unsafe.",
+ "_area": "transport",
+ "_match": [
+  "auto",
+  "autos",
+  "auto wala",
+  "cab",
+  "shuttle",
+  "transport",
+  "commute",
+  "travel",
+  "metro",
+  "pari chowk",
+  "unsafe",
+  "safe",
+  "college bus",
+  "aana jaana"
+ ],
+ "_searches": [
+  "student shuttle greater noida pari chowk college",
+  "college commute shared cab safety students india"
+ ],
+ "cofounder": {
+  "problem": "From Pari Chowk to college, autos and cabs are unreliable and feel unsafe.",
+  "who": "Day scholars from Alpha, Delta, Knowledge Park and the metro",
+  "pain": "Haggling, waiting and unsafe rides; many miss the 9 am class",
+  "idea": "A fixed-time student shuttle with verified drivers and a seat you book",
+  "win": "Morning wait under 5 minutes on two routes in 4 weeks",
+  "say": "Brief's in. Safe and on time.",
+  "now": {
+   "num": "25 min",
+   "label": "spent finding a ride each morning"
+  },
+  "goal": {
+   "num": "5 min",
+   "label": "at the stop, shuttle on schedule"
+  }
+ },
+ "research": {
+  "existing": [
+   {
+    "name": "Shared autos at Pari Chowk",
+    "does": "Leave when every seat fills",
+    "gap": "No timetable, fares change daily"
+   },
+   {
+    "name": "Rapido or Uber autos",
+    "does": "Book a ride from your phone",
+    "gap": "Costs add up every day"
+   },
+   {
+    "name": "The college bus",
+    "does": "Runs fixed routes at fixed times",
+    "gap": "One timing, yearly fee upfront"
+   },
+   {
+    "name": "Carpool WhatsApp groups",
+    "does": "Students split a cab together",
+    "gap": "Falls apart when one cancels"
+   }
+  ],
+  "gap": "Nobody runs a timed, verified, student-only ride across these sectors.",
+  "say": "Four ways in. None is reliable."
+ },
+ "voice": {
+  "quotes": [
+   {
+    "quote": "The auto wala waits till he has six people. I've missed my 9 am twice this week.",
+    "who": "2nd yr, CSE"
+   },
+   {
+    "quote": "After 6 pm my parents call every ten minutes until I'm home in Alpha 2.",
+    "who": "1st yr, BBA"
+   },
+   {
+    "quote": "Metro se Pari Chowk tak sab theek hai. Uske baad roz ka jugaad hai.",
+    "who": "3rd yr, ECE"
+   }
+  ],
+  "say": "Parents worry more than students do."
+ },
+ "persona": {
+  "personas": [
+   {
+    "name": "Aditya",
+    "who": "2nd yr CSE, PG in Delta 1",
+    "day": [
+     "8:05 at Pari Chowk, auto has two people",
+     "8:30 auto still waiting for a sixth",
+     "9:10 slips into the 9 am lecture, late"
+    ],
+    "wants": "A ride that leaves on time",
+    "hates": "Waiting for the auto to fill up"
+   },
+   {
+    "name": "Sanya",
+    "who": "1st yr BBA, day scholar, Alpha 2",
+    "day": [
+     "6:10 last class ends, no shared auto in sight",
+     "6:25 rides alone in a cab, Papa on call",
+     "6:50 home in Alpha 2 after four calls"
+    ],
+    "wants": "Her parents tracking the ride live",
+    "hates": "Being alone in a stranger's cab"
+   },
+   {
+    "name": "Sameer",
+    "who": "3rd yr ECE, day scholar from Delhi",
+    "day": [
+     "7:00 metro from Delhi, smooth till Pari Chowk",
+     "8:20 haggles fares with three auto walas",
+     "8:40 squeezes in as the sixth passenger"
+    ],
+    "wants": "The last mile as easy as the metro",
+    "hates": "Roz ka jugaad after the metro"
+   }
+  ],
+  "say": "Aditya, Sanya, Sameer. Roz ka same jugaad."
+ },
+ "pm": {
+  "features": [
+   {
+    "title": "Fixed-time shuttles",
+    "line": "Same stop, same time, daily"
+   },
+   {
+    "title": "Verified drivers",
+    "line": "ID checked, number plate shown"
+   },
+   {
+    "title": "Share my trip",
+    "line": "Parents follow the shuttle live"
+   }
+  ],
+  "not_building": {
+   "title": "Door-to-door pickup",
+   "why": "Fixed stops keep fares low and timings honest"
+  },
+  "say": "Stops, not doorsteps. Three features."
+ },
+ "screens": {
+  "tabs": [
+   "Rides",
+   "Book",
+   "Me"
+  ],
+  "screens": [
+   {
+    "kind": "ride",
+    "place": "Pari Chowk",
+    "title": "Morning shuttle",
+    "stat": "12 min",
+    "stat_label": "till your shuttle reaches you",
+    "stat_pct": "60",
+    "chips": [
+     "Metro",
+     "Campus",
+     "Home"
+    ],
+    "action": "Save my seat",
+    "ping": "Your shuttle just left Alpha 1.",
+    "items": [
+     {
+      "name": "Delta 1",
+      "meta": "Delta 1 metro station",
+      "value": "7:48",
+      "state": "off"
+     },
+     {
+      "name": "Alpha 1",
+      "meta": "Alpha 1 metro station",
+      "value": "7:58",
+      "state": "off"
+     },
+     {
+      "name": "Pari Chowk",
+      "meta": "Pari Chowk metro station",
+      "value": "8:10",
+      "state": "on"
+     },
+     {
+      "name": "Campus",
+      "meta": "University main gate",
+      "value": "8:35",
+      "state": ""
+     }
+    ]
+   },
+   {
+    "kind": "booking",
+    "place": "Pari Chowk",
+    "title": "Book tomorrow's seat",
+    "stat": "8:10",
+    "stat_label": "your usual shuttle",
+    "stat_pct": "70",
+    "chips": [
+     "Morning",
+     "Evening",
+     "Weekend"
+    ],
+    "action": "Book for ₹39",
+    "ping": "Seats for tomorrow close at 10 pm.",
+    "items": [
+     {
+      "name": "7:50 am",
+      "meta": "Pari Chowk, early labs",
+      "value": "Full",
+      "state": "off"
+     },
+     {
+      "name": "8:10 am",
+      "meta": "Pari Chowk, for 9 am",
+      "value": "4 left",
+      "state": "on"
+     },
+     {
+      "name": "8:30 am",
+      "meta": "Pari Chowk, second run",
+      "value": "9 left",
+      "state": ""
+     },
+     {
+      "name": "9:00 am",
+      "meta": "Pari Chowk, for 10 am",
+      "value": "11 left",
+      "state": ""
+     }
+    ]
+   },
+   {
+    "kind": "tracker",
+    "place": "Pari Chowk",
+    "title": "This week's rides",
+    "stat": "3 of 3",
+    "stat_label": "rides on time this week",
+    "stat_pct": "75",
+    "chips": [
+     "This week",
+     "Last week",
+     "Shared"
+    ],
+    "action": "Share my trip",
+    "ping": "Papa is following your ride live.",
+    "items": [
+     {
+      "name": "Mon, 8:10 shuttle",
+      "meta": "Reached gate 8:34, free",
+      "value": "₹0",
+      "state": ""
+     },
+     {
+      "name": "Tue, 8:10 shuttle",
+      "meta": "Reached gate 8:36, free",
+      "value": "₹0",
+      "state": ""
+     },
+     {
+      "name": "Wed, 6:15 pm home",
+      "meta": "Shared live with Papa",
+      "value": "₹39",
+      "state": ""
+     },
+     {
+      "name": "Thu, 8:10 shuttle",
+      "meta": "Seat 4, boarding now",
+      "value": "₹39",
+      "state": "on"
+     }
+    ]
+   }
+  ],
+  "say": "Route, seat, trip log. Ticked."
+ },
+ "namer": {
+  "options": [
+   {
+    "name": "Safar",
+    "tagline": "Same stop. Same time. Safely there.",
+    "name_hi": "सफ़र"
+   },
+   {
+    "name": "Onboard",
+    "tagline": "A saved seat, every morning.",
+    "name_hi": "ऑनबोर्ड"
+   },
+   {
+    "name": "Phatphat",
+    "tagline": "The ride that actually shows up.",
+    "name_hi": "फटफट"
+   }
+  ],
+  "say": "Safar sounds like safer. Intended."
+ },
+ "pricing": {
+  "free": "Live shuttle tracking and your first two rides",
+  "paid": {
+   "price": "₹39",
+   "period": "per ride",
+   "includes": "A confirmed seat, verified driver and trip sharing"
+  },
+  "note": "₹39 is about one shared auto ride.",
+  "say": "₹39 a ride. No haggling."
+ },
+ "copy": {
+  "hero": "Pari Chowk, 8:10. Every morning.",
+  "sub": "Fixed stops, verified drivers, aur ghar walon ko live location. Roz ka jugaad khatam.",
+  "cta": "Save my seat",
+  "quote": "After 6 pm my parents call every ten minutes until I'm home in Alpha 2.",
+  "say": "Copy's on time, like the shuttle.",
+  "faq": [
+   {
+    "q": "Which areas does it cover?",
+    "a": "Alpha 1, Alpha 2, Delta, Knowledge Park, Pari Chowk and Botanical Garden metro. New stops open when twenty students ask."
+   },
+   {
+    "q": "How do I know the driver is safe?",
+    "a": "Every driver's ID and vehicle papers are checked. You see the name, photo and number plate before boarding."
+   },
+   {
+    "q": "What if the shuttle is late?",
+    "a": "You see it on the map from its first stop. If it is over ten minutes late, that ride is free."
+   }
+  ]
+ },
+ "brand": {
+  "idea": "A campus line with a timetable: same stop, same time, someone always watching.",
+  "voice": [
+   "Punctual",
+   "Reassuring",
+   "Plain"
+  ],
+  "options": [
+   {
+    "look": "signal/yellow",
+    "symbol": "interchange",
+    "why": "Transit signage for a real line: stops, times, a map"
+   },
+   {
+    "look": "glass/dusk",
+    "symbol": "wave",
+    "why": "Calm and steady at dusk, the hour parents worry"
+   },
+   {
+    "look": "minimal/noir",
+    "symbol": "arc",
+    "why": "Black and yellow like a taxi, one arc home"
+   },
+   {
+    "look": "toon/butter",
+    "symbol": "globo",
+    "why": "Globo gets around, and makes the commute feel friendly"
+   },
+   {
+    "look": "tapri/matchbox",
+    "symbol": "sun",
+    "why": "Truck-art lettering and a morning sun: made for the road"
+   }
+  ],
+  "say": "Three brands. Signal was made for this."
+ },
+ "dev1": {
+  "looks": [
+   {
+    "id": "c",
+    "why": "The name on a departure board: this is a timetable"
+   },
+   {
+    "id": "a",
+    "why": "The fare card across the name: ₹39, seat confirmed"
+   },
+   {
+    "id": "b",
+    "why": "The 8:10 promise as a poster at the stop"
+   },
+   {
+    "id": "pane",
+    "why": "Dusk outside, one lit pane: the safe ride home"
+   },
+   {
+    "id": "phone",
+    "why": "The route and its stop times stand in front"
+   },
+   {
+    "id": "lens",
+    "why": "A lens on the name, like tracking the shuttle live"
+   },
+   {
+    "id": "mark",
+    "why": "One arc over the name: home to gate"
+   },
+   {
+    "id": "statement",
+    "why": "The 8:10 line set huge on ink, nothing else"
+   },
+   {
+    "id": "stack",
+    "why": "The app in front, your stop and time showing"
+   },
+   {
+    "id": "stroll",
+    "why": "The mascot strolls across the name, never in a hurry"
+   },
+   {
+    "id": "comic",
+    "why": "A comic of one morning commute, drama removed"
+   },
+   {
+    "id": "stickers",
+    "why": "Headline on black, stickers like the back of an auto"
+   },
+   {
+    "id": "shutter",
+    "why": "The name in rows, like lettering on a truck"
+   },
+   {
+    "id": "label",
+    "why": "The label first, like a pass in your wallet"
+   },
+   {
+    "id": "poster",
+    "why": "A night poster for the ride home after six"
+   }
+  ],
+  "say": "Departure board first. Obviously."
+ },
+ "growth": {
+  "instagram": "The auto wala is waiting for a sixth passenger. Your 9 am is not waiting for you. Fixed stops from Pari Chowk, Alpha, Delta and Knowledge Park, verified drivers, live location for ghar wale.",
+  "whatsapp": "Pari Chowk se college, roz same time, verified driver. Seat pehle se book, ghar walon ko live location.",
+  "say": "Posts ready. Parents will forward these."
+ },
+ "deck": {
+  "problem": {
+   "title": "25 minutes to find a ride",
+   "line": "Every morning day scholars lose 25 minutes haggling at Pari Chowk, and evenings feel unsafe."
+  },
+  "solution": {
+   "title": "Same stop, same time, verified",
+   "line": "Fixed stops keep it cheap and on time: verified drivers, a booked seat, parents following live."
+  },
+  "why_now": {
+   "title": "No timed, verified ride yet",
+   "line": "Autos wait to fill, cab apps cost daily, the college bus has one timing, carpools fall apart."
+  },
+  "model": {
+   "title": "₹39 a ride, no haggling",
+   "line": "Live tracking and two rides free, then ₹39 for a confirmed seat, about one shared auto fare."
+  },
+  "plan": {
+   "title": "Two routes, then 500 riders",
+   "line": "Two routes first, via Pari Chowk and Knowledge Park; riders' parents spread the word for us.",
+   "steps": [
+    "Sign-up desk at Pari Chowk metro, 8 am",
+    "First two rides free, shared in fresher groups",
+    "Trip-share links parents forward to parents"
+   ]
+  },
+  "ask": {
+   "title": "Pilot with the transport office",
+   "line": "Two routes, one month, with the transport office: morning waits drop under 5 minutes."
+  },
+  "say": "Deck's on time, team. Let's ride."
+ },
+ "shark": {
+  "judges": [
+   {
+    "verdict": "IN",
+    "line": "Parents will pay for this before students do."
+   },
+   {
+    "verdict": "OUT",
+    "line": "Verified once is not safe. Who checks again?"
+   },
+   {
+    "verdict": "IN",
+    "line": "Tighten the safety promise and I'm in."
+   }
+  ],
+  "fix": {
+   "field": "feature_2",
+   "why": "A one-time ID check is the weakest line on a safety page"
+  },
+  "say": "Fix the safety line. Then we talk."
+ },
+ "dev3": {
+  "after": "ID re-checked monthly, plate shown",
+  "say": "Re-checked monthly. It's on the page."
+ }
+}

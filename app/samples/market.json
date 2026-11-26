@@ -1,0 +1,489 @@
+{
+ "_problem": "Seniors throw away books and lab coats while juniors buy new ones.",
+ "_area": "market",
+ "_match": [
+  "second hand",
+  "second-hand",
+  "used book",
+  "old book",
+  "books",
+  "sell",
+  "bech",
+  "buy new",
+  "senior",
+  "lab coat",
+  "calculator",
+  "cycle",
+  "raddi",
+  "marketplace"
+ ],
+ "_searches": [
+  "buy sell used books college students india",
+  "campus marketplace second hand lab coat calculator"
+ ],
+ "cofounder": {
+  "problem": "Seniors throw away books and lab coats while juniors buy new ones.",
+  "who": "First-years buying a full kit; final-years clearing their hostel rooms",
+  "pain": "A first-year kit costs about ₹6,000 new; seniors dump the same things",
+  "idea": "A campus-only marketplace where seniors list and juniors buy, hand to hand",
+  "win": "300 items sold between students in the first 4 weeks",
+  "say": "Brief's up. Seniors sell, juniors save.",
+  "now": {
+   "num": "₹6,000",
+   "label": "what a first-year kit costs new"
+  },
+  "goal": {
+   "num": "₹2,000",
+   "label": "the same kit, bought from seniors"
+  }
+ },
+ "research": {
+  "existing": [
+   {
+    "name": "OLX",
+    "does": "Lists used goods across the city",
+    "gap": "Strangers, not your own campus"
+   },
+   {
+    "name": "Hostel WhatsApp groups",
+    "does": "Seniors post items for sale",
+    "gap": "Lost in chat within hours"
+   },
+   {
+    "name": "Notice board posters",
+    "does": "Pin up a paper ad",
+    "gap": "No photos, torn by Friday"
+   },
+   {
+    "name": "Bookshops near the gate",
+    "does": "Sell new books and kits",
+    "gap": "Full price, every single year"
+   }
+  ],
+  "gap": "Nobody runs a trusted, campus-only place to pass things down.",
+  "say": "Four options. None is campus-only."
+ },
+ "voice": {
+  "quotes": [
+   {
+    "quote": "I paid ₹1,200 for a calculator. My senior threw the same one in a carton.",
+    "who": "1st yr, ME"
+   },
+   {
+    "quote": "Final year mein room khali karna tha. Saari books raddi wale ko de di.",
+    "who": "4th yr, CSE"
+   },
+   {
+    "quote": "I'd buy second hand happily, I just don't know which senior has what.",
+    "who": "1st yr, ECE"
+   }
+  ],
+  "say": "Sellers and buyers, two corridors apart."
+ },
+ "persona": {
+  "personas": [
+   {
+    "name": "Manav",
+    "who": "1st yr ME, PG in Alpha 1",
+    "day": [
+     "8:30 first-week list: lab coat, drafter, calculator",
+     "10:00 pays ₹1,200 for a calculator at the gate",
+     "6:00 spots the same one in a senior's carton"
+    ],
+    "wants": "His whole kit for under ₹2,000",
+    "hates": "Paying full price for one semester's use"
+   },
+   {
+    "name": "Neha",
+    "who": "4th yr CSE, girls' hostel",
+    "day": [
+     "10:00 told to empty her room by Sunday",
+     "2:00 posts books in the hostel group, no replies",
+     "5:30 raddi wala takes twenty books for ₹150"
+    ],
+    "wants": "Her books with juniors, not the raddi",
+    "hates": "Selling four years of books by the kilo"
+   },
+   {
+    "name": "Tanya",
+    "who": "1st yr ECE, day scholar from Delhi",
+    "day": [
+     "11:00 needs Engineering Maths 1 by Monday",
+     "1:15 asks around, nobody knows which senior has it",
+     "4:30 buys it new at the gate for ₹650"
+    ],
+    "wants": "To know which senior has what",
+    "hates": "Buying new when a senior has one"
+   }
+  ],
+  "say": "Manav, Neha, Tanya. Bas milna baaki hai."
+ },
+ "pm": {
+  "features": [
+   {
+    "title": "List in a minute",
+    "line": "One photo, one price, your block"
+   },
+   {
+    "title": "Campus-only login",
+    "line": "Every seller is a verified student"
+   },
+   {
+    "title": "Meet and hand over",
+    "line": "Meet on campus, pay UPI or cash"
+   }
+  ],
+  "not_building": {
+   "title": "In-app payments",
+   "why": "UPI between students already works fine"
+  },
+  "say": "List, verify, hand over. Done."
+ },
+ "screens": {
+  "tabs": [
+   "Browse",
+   "Sell",
+   "Meet"
+  ],
+  "screens": [
+   {
+    "kind": "market",
+    "place": "On campus",
+    "title": "Listed today",
+    "stat": "23",
+    "stat_label": "new listings today",
+    "stat_pct": "60",
+    "chips": [
+     "Books",
+     "Gear",
+     "Cycles"
+    ],
+    "action": "List an item",
+    "ping": "Aman is at Gate 2 with your calculator.",
+    "items": [
+     {
+      "name": "Scientific calculator",
+      "meta": "Like new, Hostel C",
+      "value": "₹450",
+      "state": "on"
+     },
+     {
+      "name": "Engineering Maths, Sem 1",
+      "meta": "Some highlighting, Hostel A",
+      "value": "₹180",
+      "state": ""
+     },
+     {
+      "name": "Lab coat, size M",
+      "meta": "Washed, Girls' Hostel 1",
+      "value": "₹120",
+      "state": ""
+     },
+     {
+      "name": "Gear cycle",
+      "meta": "Two years old, Hostel D",
+      "value": "Sold",
+      "state": "off"
+     }
+    ]
+   },
+   {
+    "kind": "tracker",
+    "place": "Girls' Hostel 1",
+    "title": "Lab coat, size M",
+    "stat": "3",
+    "stat_label": "juniors asked about it",
+    "stat_pct": "75",
+    "chips": [
+     "Active",
+     "Sold",
+     "Drafts"
+    ],
+    "action": "List another item",
+    "ping": "Priya will meet you at Gate 2, 4:30.",
+    "items": [
+     {
+      "name": "Listed",
+      "meta": "One photo, ₹120, Hostel 1",
+      "value": "9:05",
+      "state": ""
+     },
+     {
+      "name": "Juniors asked",
+      "meta": "3 verified first-years",
+      "value": "11:40",
+      "state": ""
+     },
+     {
+      "name": "Meet fixed",
+      "meta": "Priya, Gate 2",
+      "value": "12:10",
+      "state": "on"
+     },
+     {
+      "name": "Handed over",
+      "meta": "She checks, pays by UPI",
+      "value": "4:30",
+      "state": "off"
+     }
+    ]
+   },
+   {
+    "kind": "booking",
+    "place": "On campus",
+    "title": "Pick a handover time",
+    "stat": "4:30",
+    "stat_label": "when you're both free",
+    "stat_pct": "60",
+    "chips": [
+     "Today",
+     "Tomorrow",
+     "Saturday"
+    ],
+    "action": "Confirm 4:30 meet",
+    "ping": "Meet in a public spot. Check before paying.",
+    "items": [
+     {
+      "name": "1:30 pm",
+      "meta": "Library steps",
+      "value": "In class",
+      "state": "off"
+     },
+     {
+      "name": "4:30 pm",
+      "meta": "Gate 2",
+      "value": "Free",
+      "state": "on"
+     },
+     {
+      "name": "5:30 pm",
+      "meta": "Main canteen",
+      "value": "Free",
+      "state": ""
+     },
+     {
+      "name": "7:00 pm",
+      "meta": "Night canteen",
+      "value": "Free",
+      "state": ""
+     }
+    ]
+   }
+  ],
+  "say": "Browse, sell, meet. Three tabs. Done."
+ },
+ "namer": {
+  "options": [
+   {
+    "name": "Dobara",
+    "tagline": "Senior ka purana, junior ka naya.",
+    "name_hi": "दोबारा"
+   },
+   {
+    "name": "Handover",
+    "tagline": "What seniors leave, juniors need.",
+    "name_hi": "हैंडओवर"
+   },
+   {
+    "name": "Bechdo",
+    "tagline": "Don't dump it. Bechdo.",
+    "name_hi": "बेचदो"
+   }
+  ],
+  "say": "Dobara. Because once is a waste."
+ },
+ "pricing": {
+  "free": "Browse, list and sell up to five items",
+  "paid": {
+   "price": "₹25",
+   "period": "per semester",
+   "includes": "Unlimited listings and first alerts on new items"
+  },
+  "note": "₹25 is one Maggi at the night canteen.",
+  "say": "₹25 a semester. One Maggi."
+ },
+ "copy": {
+  "hero": "Your senior already has your books.",
+  "sub": "Books, lab coat, calculator, cycle. Seniors se seedha lo, aadhe daam mein, campus ke andar.",
+  "cta": "See what's listed",
+  "quote": "I'd buy second hand happily, I just don't know which senior has what.",
+  "say": "Copy's done. Seniors are the hero.",
+  "faq": [
+   {
+    "q": "How do I know the seller is genuine?",
+    "a": "Everyone signs in with a college email, and every listing shows the seller's year, branch and hostel block."
+   },
+   {
+    "q": "What if the item is in bad shape?",
+    "a": "You meet on campus and check it before paying. Nothing is paid in advance, so you can walk away."
+   },
+   {
+    "q": "Do you take a cut of the sale?",
+    "a": "No. The money goes straight from buyer to seller by UPI or cash. We never touch it."
+   }
+  ]
+ },
+ "brand": {
+  "idea": "A hostel corridor sale that never closes: seniors pass it down, juniors pick it up.",
+  "voice": [
+   "Thrifty",
+   "Honest",
+   "Cheerful"
+  ],
+  "options": [
+   {
+    "look": "tapri/gulabi",
+    "symbol": "kettle",
+    "why": "Hand-painted like a bazaar sign; the kettle means hostel sharing"
+   },
+   {
+    "look": "toon/butter",
+    "symbol": "twinkle",
+    "why": "A star sticker, like a price tag that smiles"
+   },
+   {
+    "look": "glass/sunset",
+    "symbol": "pair",
+    "why": "Two shapes meeting: one senior, one junior, one handover"
+   },
+   {
+    "look": "minimal/pine",
+    "symbol": "ring",
+    "why": "One ring: things going round instead of in the bin"
+   },
+   {
+    "look": "signal/orange",
+    "symbol": "loop",
+    "why": "A loop line: every item comes back into service"
+   }
+  ],
+  "say": "Three brands. Bazaar lettering wins this one."
+ },
+ "dev1": {
+  "looks": [
+   {
+    "id": "label",
+    "why": "The label lies on the name like a price tag"
+   },
+   {
+    "id": "shutter",
+    "why": "The name on a shop shutter: the corridor sale is open"
+   },
+   {
+    "id": "poster",
+    "why": "A night poster for the hostel sale after dinner"
+   },
+   {
+    "id": "stickers",
+    "why": "Headline on black with stickers, like price tags"
+   },
+   {
+    "id": "stroll",
+    "why": "The mascot strolls past like a senior carrying a carton"
+   },
+   {
+    "id": "comic",
+    "why": "A comic of one calculator finding its second owner"
+   },
+   {
+    "id": "phone",
+    "why": "The listings stand in front, prices showing"
+   },
+   {
+    "id": "lens",
+    "why": "A lens on the name: find what a senior has"
+   },
+   {
+    "id": "pane",
+    "why": "A dark stage, the button at the pane's foot"
+   },
+   {
+    "id": "mark",
+    "why": "One ring on the name: things going round"
+   },
+   {
+    "id": "stack",
+    "why": "The app in front, today's listings on it"
+   },
+   {
+    "id": "statement",
+    "why": "The senior line set huge; it sells itself"
+   },
+   {
+    "id": "a",
+    "why": "The fare card becomes a price tag across the name"
+   },
+   {
+    "id": "b",
+    "why": "The headline as a sale poster on the loud colour"
+   },
+   {
+    "id": "c",
+    "why": "Listings flip past like a board of departures"
+   }
+  ],
+  "say": "Price-tag layouts go first."
+ },
+ "growth": {
+  "instagram": "Your senior's calculator is in a carton under a bed in Block D. You are about to pay ₹1,200 for the same one. Don't. Seniors list, juniors buy, sab kuch campus ke andar.",
+  "whatsapp": "Seniors, books aur lab coat raddi mein mat do. Yahan list karo, juniors aadhe daam mein le lenge.",
+  "say": "Posts up. Seniors first, then juniors."
+ },
+ "deck": {
+  "problem": {
+   "title": "A ₹6,000 kit, bought new",
+   "line": "First-years spend ₹6,000 on a new kit while seniors sell the same things to the raddi wala."
+  },
+  "solution": {
+   "title": "Seniors list, juniors buy",
+   "line": "A campus-only marketplace: one-minute listings, verified students, and you check it on campus before paying."
+  },
+  "why_now": {
+   "title": "Nobody keeps it on campus",
+   "line": "OLX lists the whole city, groups bury posts, posters tear, and gate shops charge full price."
+  },
+  "model": {
+   "title": "₹25 a semester, one Maggi",
+   "line": "Five listings free; ₹25 a semester for unlimited listings and first alerts. No cut on sales."
+  },
+  "plan": {
+   "title": "Seniors in May, juniors in July",
+   "line": "We collect listings as final-years move out, then open sales when first-years arrive.",
+   "steps": [
+    "Listing desk in each hostel at move-out",
+    "Seniors bundle ₹2,000 kits per branch",
+    "A stall at fresher orientation week"
+   ]
+  },
+  "ask": {
+   "title": "Two hostels, one move-out",
+   "line": "A move-out pilot with wardens of two hostels, to pass down 300 items in four weeks."
+  },
+  "say": "Deck's listed, team. Let's sell it."
+ },
+ "shark": {
+  "judges": [
+   {
+    "verdict": "IN",
+    "line": "A fresh batch of buyers walks in every July."
+   },
+   {
+    "verdict": "OUT",
+    "line": "Books sell for two weeks. Then it goes quiet."
+   },
+   {
+    "verdict": "IN",
+    "line": "Sell more than books and I'm in."
+   }
+  ],
+  "fix": {
+   "field": "hero",
+   "why": "Books sell once a year; promise everything a student passes down"
+  },
+  "say": "Think beyond books. Then I'm in."
+ },
+ "dev3": {
+  "after": "Your senior already has what you need.",
+  "say": "Hero's wider now. Shipped."
+ }
+}

@@ -1,0 +1,218 @@
+{
+ "_problem": "One bonafide certificate means four days of running between offices, and nobody knows where the paper is stuck.",
+ "_area": "admin",
+ "_match": ["certificate", "bonafide", "bona fide", "dues", "sign", "office", "form", "stamp", "chakkar", "noc", "approval", "paperwork", "hod", "admin"],
+ "_searches": [
+  "bonafide certificate online application college india",
+  "student document request tracking system university"
+ ],
+ "cofounder": {
+  "problem": "One bonafide certificate means four days of running between offices, and nobody knows where the paper is stuck.",
+  "who": "Students who need a bonafide, no-dues or any signed form",
+  "pain": "Four days, three offices and missed classes for one signature",
+  "idea": "Apply once online and track the paper from desk to desk",
+  "win": "A bonafide in one day, with one trip to collect",
+  "say": "Brief's in. Four days for one stamp.",
+  "now": {"num": "4 days", "label": "to get one bonafide certificate today"},
+  "goal": {"num": "1 day", "label": "target, with one trip to collect"}
+ },
+ "research": {
+  "existing": [
+   {"name": "Paper forms and stamps", "does": "You carry the form desk to desk", "gap": "Nobody knows where it stops"},
+   {"name": "The college ERP", "does": "Fees, attendance and some online forms", "gap": "No tracking after you apply"},
+   {"name": "Email to the department", "does": "Send a request and wait", "gap": "No reply, no status"},
+   {"name": "Seniors on WhatsApp", "does": "Explain which office, which day", "gap": "The advice changes every semester"}
+  ],
+  "gap": "Nobody shows which desk the paper is on, or how long it stays.",
+  "say": "Lots of forms. No tracking anywhere."
+ },
+ "voice": {
+  "quotes": [
+   {"quote": "Bonafide ke liye chaar din chakkar kaate. Har baar bola, kal aana.", "who": "2nd yr, CSE"},
+   {"quote": "My form sat on one desk for three days because sir was on leave. Nobody told me.", "who": "3rd yr, ECE"},
+   {"quote": "I missed two labs standing outside the accounts office for a no-dues stamp.", "who": "2nd yr, MBA"}
+  ],
+  "say": "Everyone has heard kal aana."
+ },
+ "persona": {
+  "personas": [
+   {
+    "name": "Harsh",
+    "who": "2nd yr CSE, day scholar from Noida",
+    "day": ["9:45 needs a bonafide for his internship", "11:00 third trip to admin: 'kal aana'", "4:30 Aqua Line home, still unsigned"],
+    "wants": "Apply once, collect once, done",
+    "hates": "Hearing 'kal aana' four days running"
+   },
+   {
+    "name": "Ananya",
+    "who": "3rd yr ECE, girls' hostel",
+    "day": ["9:00 submits her form at the department", "2:00 day three: desk empty, sir on leave", "8:00 pm scholarship deadline is two days away"],
+    "wants": "To know whose desk, and since when",
+    "hates": "Finding out on day three, by accident"
+   },
+   {
+    "name": "Sana",
+    "who": "2nd yr MBA, PG near Pari Chowk",
+    "day": ["9:30 joins the accounts office queue", "11:30 still queuing, misses her second lab", "3:00 told the no-dues stamp is tomorrow"],
+    "wants": "A stamp without standing in a queue",
+    "hates": "Losing lab attendance to an office queue"
+   }
+  ],
+  "say": "Teeno thak gaye. Chakkar pe chakkar."
+ },
+ "pm": {
+  "features": [
+   {"title": "Apply once, online", "line": "Bonafide or no-dues, from your phone"},
+   {"title": "See whose desk", "line": "Know exactly where the paper is sitting"},
+   {"title": "Pings at every desk", "line": "Know the moment it moves or is signed"}
+  ],
+  "not_building": {"title": "Digital signatures", "why": "Legal sign-off takes months. Tracking does not"},
+  "say": "Track first. E-sign can wait."
+ },
+ "screens": {
+  "tabs": ["Track", "Apply", "Collect"],
+  "screens": [
+   {
+    "kind": "tracker",
+    "place": "Admin Block",
+    "title": "Bonafide certificate",
+    "stat": "Day 2",
+    "stat_label": "since you applied",
+    "stat_pct": "50",
+    "chips": ["All", "Pending", "Done"],
+    "action": "Remind the office",
+    "ping": "Your form just reached the HOD's desk.",
+    "items": [
+     {"name": "Applied", "meta": "By you, from phone", "value": "Mon 10am", "state": ""},
+     {"name": "Department office", "meta": "Checked by the clerk", "value": "Mon 3pm", "state": ""},
+     {"name": "HOD signature", "meta": "On the HOD's desk", "value": "Today", "state": "on"},
+     {"name": "Ready to collect", "meta": "Window 3, Admin Block", "value": "Pending", "state": "off"}
+    ]
+   },
+   {
+    "kind": "order",
+    "place": "Admin Block",
+    "title": "What do you need?",
+    "stat": "1 day",
+    "stat_label": "to a signed bonafide",
+    "stat_pct": "75",
+    "chips": ["Certificates", "No-dues", "Forms"],
+    "action": "Apply now",
+    "ping": "Applied. The department clerk sees it today.",
+    "items": [
+     {"name": "Bonafide certificate", "meta": "Internships, bank, bus pass", "value": "1 day", "state": "on"},
+     {"name": "No-dues clearance", "meta": "Library, accounts and hostel", "value": "2 days", "state": ""},
+     {"name": "Character certificate", "meta": "Signed by your HOD", "value": "2 days", "state": ""},
+     {"name": "Migration certificate", "meta": "Final years, opens in May", "value": "May", "state": "off"}
+    ]
+   },
+   {
+    "kind": "booking",
+    "place": "Window 3",
+    "title": "Collect your bonafide",
+    "stat": "4:30",
+    "stat_label": "first free slot tomorrow",
+    "stat_pct": "60",
+    "chips": ["Tomorrow", "Thu", "Fri"],
+    "action": "Book 4:30 pm",
+    "ping": "We'll ping you the moment it's signed.",
+    "items": [
+     {"name": "3:30 pm", "meta": "Window 3, Admin Block", "value": "Full", "state": "off"},
+     {"name": "4:00 pm", "meta": "Window 3, Admin Block", "value": "Full", "state": "off"},
+     {"name": "4:30 pm", "meta": "5-min pickup, no queue", "value": "2 left", "state": "on"},
+     {"name": "5:00 pm", "meta": "Last slot of the day", "value": "4 left", "state": ""}
+    ]
+   }
+  ],
+  "say": "Track, apply, collect. Three tabs, ticked."
+ },
+ "namer": {
+  "options": [
+   {"name": "Mohar", "tagline": "Apply karo, mohar tak track karo.", "name_hi": "मोहर"},
+   {"name": "Docket", "tagline": "Every form, tracked desk to desk.", "name_hi": "डॉकेट"},
+   {"name": "Deskhop", "tagline": "Your form hops desks, you don't.", "name_hi": "डेस्कहॉप"}
+  ],
+  "say": "Three names. Mohar gets my stamp."
+ },
+ "pricing": {
+  "free": "Apply and see which desk has your form",
+  "paid": {"price": "₹20", "period": "per certificate", "includes": "Pings at every desk and auto-reminders when it stalls"},
+  "note": "₹20 is less than the photocopies for one form.",
+  "say": "₹20. Cheaper than the photocopies."
+ },
+ "copy": {
+  "hero": "One form. Zero chakkar.",
+  "sub": "Bonafide ho ya no-dues, ek baar apply karo aur dekho paper kis desk pe hai.",
+  "cta": "Track my form",
+  "quote": "Bonafide ke liye chaar din chakkar kaate. Har baar bola, kal aana.",
+  "say": "Zero chakkar is the line.",
+  "faq": [
+   {"q": "Will the office staff really use this?", "a": "Each desk does one quick scan as the paper leaves. It saves them answering the same question all day."},
+   {"q": "Is the certificate itself digital?", "a": "Not yet. You still collect the signed paper, but only once, and only when it is ready."},
+   {"q": "What if my form is stuck for days?", "a": "After two working days on one desk, the office gets a reminder and you see who has it."}
+  ]
+ },
+ "brand": {
+  "idea": "A parcel tracker for campus paperwork: every form has a desk, a status, a date.",
+  "voice": ["Clear", "Patient", "Exact"],
+  "options": [
+   {"look": "minimal/noir", "symbol": "arc", "why": "A shortcut past the office run, plain as a form"},
+   {"look": "signal/yellow", "symbol": "arrow", "why": "Signage for paperwork: this desk next, then that one"},
+   {"look": "glass/sunset", "symbol": "lens", "why": "Makes a murky process clear, desk by desk"},
+   {"look": "tapri/kadak", "symbol": "lantern", "why": "A lantern through the offices, warm and a little cheeky"},
+   {"look": "toon/grape", "symbol": "sunny", "why": "Good news when it's signed: a sun that grins"}
+  ],
+  "say": "Three brands. Minimal suits paperwork."
+ },
+ "dev1": {
+  "looks": [
+   {"id": "statement", "why": "The headline set huge on ink: it says it all"},
+   {"id": "mark", "why": "The name and one arc, clean as a signed form"},
+   {"id": "stack", "why": "The tracker up front, the name stepping back in rows"},
+   {"id": "c", "why": "A departure board: your form's next desk, and when"},
+   {"id": "a", "why": "The fare card across the name, like a stamped receipt"},
+   {"id": "b", "why": "The headline as a poster outside the admin block"},
+   {"id": "lens", "why": "A lens on the name: see where the paper is"},
+   {"id": "phone", "why": "The tracking screen first, standing in front of the name"},
+   {"id": "pane", "why": "A dark stage, the track button under fluted glass"},
+   {"id": "label", "why": "A matchbox label that looks like an office stamp"},
+   {"id": "shutter", "why": "The name in rows, like the photocopy shop's shutter"},
+   {"id": "poster", "why": "A night poster, for forms filled at midnight"},
+   {"id": "comic", "why": "A comic page: four offices, one tired student, one fix"},
+   {"id": "stickers", "why": "The headline on a black wall, loud as a stamp"},
+   {"id": "stroll", "why": "The mascot walks the name so you don't have to"}
+  ],
+  "say": "Statement first. The line is strong."
+ },
+ "growth": {
+  "instagram": "Bonafide chahiye? Pehle: chaar din, teen office, ek 'kal aana'. Ab: apply once from your phone and watch your form move desk to desk. One trip, only to collect. Coming to Galgotias.",
+  "whatsapp": "Bhai, bonafide ya no-dues ke liye phone se apply kar. Form kis desk pe hai dikhta hai, bas lene jaana hai.",
+  "say": "Posts ready. Kal aana is over."
+ },
+ "deck": {
+  "problem": {"title": "Four days for one stamp", "line": "A bonafide takes 4 days of office chakkar today, and nobody can say whose desk it's on."},
+  "solution": {"title": "Your form moves, you don't", "line": "Apply once from your phone, see which desk has your form, and walk over only to collect."},
+  "why_now": {"title": "Forms everywhere, tracking nowhere", "line": "Paper stamps, the ERP, emails and seniors' advice all stop at 'applied'. Nobody shows the desk."},
+  "model": {"title": "Free to apply, ₹20 for pings", "line": "Applying and desk status are free. ₹20 per certificate adds desk pings and a nudge when it stalls."},
+  "plan": {
+   "title": "Start with one department",
+   "line": "We pilot bonafides in CSE first, then add no-dues, reaching 500 students by semester end.",
+   "steps": ["Scan stickers on all four desks", "QR on the admin block notice board", "Seniors share it before internship season"]
+  },
+  "ask": {"title": "A one-semester pilot with admin", "line": "We need the CSE office and accounts desk scanning forms. That takes 4 days down to 1."},
+  "say": "Deck's done. We're one stamp away."
+ },
+ "shark": {
+  "judges": [
+   {"verdict": "IN", "line": "Every student has run this race. Real pain."},
+   {"verdict": "OUT", "line": "Zero chakkar is a lie. They still collect it."},
+   {"verdict": "IN", "line": "Promise one honest trip and I'm in."}
+  ],
+  "fix": {"field": "hero", "why": "Zero is false: students still walk over once to collect"},
+  "say": "Honest headline, then I'm in."
+ },
+ "dev3": {
+  "after": "One form. Ek hi chakkar.",
+  "say": "Fixed. One honest chakkar."
+ }
+}
