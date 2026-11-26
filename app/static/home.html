@@ -1,0 +1,783 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Start here · Crew Canvas</title>
+<meta name="description" content="Ten AI agents turn one campus problem into a startup with a name, a brand and a landing page, and stop four times for you to choose.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%239db8ff'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='20' fill='%230b0e12'%3EL%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap">
+<style>
+/* The lobby is the board. Every piece here is one the canvas (index.html) already has, with its colours and sizes:
+   the top bar, the crew rail, the dotted board and its numbered sections, paper cards with a header in their owner's
+   colour, the yellow sticky, cursors that talk, pick tiles, and the bottom bar in its tones. What the lobby adds is
+   small: big words on the board, and a sticky-yellow button for the human's own move. Change a shared piece in both
+   files, or the two pages drift apart. */
+:root {
+  color-scheme: dark;
+  --fg: #e7eaee; --muted: #8b95a2; --accent: #9db8ff; --ok: #5ee08f; --wait: #f6c453; --bad: #ff7a85;
+  --paper: #f4f3ee; --ink: #15191e; --ink-2: #555c66; --rule: #dcdad2; --note: #fde68a;
+  --sans: "Geist", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  --mono: "Geist Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html { background: #0b0e12 }
+body { margin: 0; color: var(--fg); font: 14px/1.5 var(--sans) }
+h1, h2, h3, p, dl, dd { margin: 0 }
+img { display: block; max-width: 100%; height: auto }
+button, input { font: inherit; color: inherit }
+button { cursor: pointer }
+a { color: inherit; text-decoration: none }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+kbd { font: 500 11px var(--mono); padding: 1px 5px; border-radius: 4px; border: 1px solid #2f3945; color: var(--muted); background: #0a0c10 }
+.px { image-rendering: pixelated; display: block; flex: none; border-radius: 4px; background: #1a2029 }
+.skip { position: absolute; left: 14px; top: 8px; z-index: 9; padding: 6px 12px; border-radius: 6px; background: var(--note); color: #1d1a0f; font-weight: 600; transform: translateY(-64px) }
+.skip:focus { transform: none }
+
+/* ---- the shell: the canvas's top bar and crew rail ---- */
+.c-top { position: sticky; top: 0; z-index: 5; height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 14px; background: #0e1217; border-bottom: 1px solid #1c232b; white-space: nowrap; font-size: 13px }
+.c-home { display: flex; align-items: center; gap: 12px; margin-right: auto; min-width: 0; border-radius: 7px }
+.c-logo { flex: none; width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; background: var(--accent); color: #0b0e12; font-weight: 700 }
+.c-crumb { color: var(--muted) }
+.c-crumb i { font-style: normal; color: #3d4856; margin: 0 4px }
+.c-crumb b { color: #fff; font-weight: 600 }
+.c-follow { display: inline-flex; align-items: center; gap: 7px; height: 26px; padding: 0 10px; border-radius: 6px; border: 1px solid #222a34; background: #161b22; font: 500 12px var(--sans); color: #c3cad3 }
+.c-follow::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--ok) }
+.c-follow.none { border-color: var(--wait); color: #f3d68b }
+.c-follow.none::before { background: var(--wait) }
+.c-follow:hover { border-color: #4b5664; color: #fff }
+.c-go { display: inline-flex; align-items: center; height: 26px; padding: 0 12px; border-radius: 6px; background: var(--note); color: #1d1a0f; font: 600 12px var(--sans) }
+.c-go:hover { background: #fff0ae }
+.c-team { position: fixed; left: 0; top: 44px; bottom: 0; width: 196px; z-index: 4; display: flex; flex-direction: column; gap: 1px; padding: 6px 8px; overflow: auto; background: #0d1014; border-right: 1px solid #1e252d; font-size: 13px; color: #959fab }
+.b-sec { padding: 11px 8px 4px; font-size: 11.5px; color: #5c6673; font-weight: 500 }
+.b-mem { display: flex; align-items: center; gap: 9px; padding: 3px 8px; border-radius: 6px; min-width: 0 }
+.b-mem > div { min-width: 0; line-height: 1.2 }
+.b-mem b { display: block; font-weight: 500; color: #c3cad3; font-size: 13px }
+.b-st { display: block; font-size: 11px; color: #5c6673; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.b-mem .av { position: relative; flex: none }
+.b-mem .av .px { border-radius: 6px }
+.b-mem .av i { position: absolute; right: -3px; bottom: -3px; width: 9px; height: 9px; border-radius: 50%; background: #2e6b47; border: 2px solid #0d1014 }
+.b-mem.you { background: rgb(246 196 83 / .1) }
+.b-mem.you .b-st { color: var(--wait) }
+
+/* ---- the board: the canvas's dot grid and numbered sections, on a page that scrolls ---- */
+.board { margin-left: 196px; min-height: calc(100vh - 44px); min-height: calc(100dvh - 44px); padding: 32px 32px 96px; background-image: radial-gradient(#222a35 1.5px, transparent 1.7px); background-size: 28px 28px }
+.page, #hello { display: grid; gap: 32px }
+.page { max-width: 1180px; margin: 0 auto; container-type: inline-size }
+.c-sec { position: relative; border-radius: 28px; background: rgb(255 255 255 / .022); border: 1.5px solid #1f2731; padding: 84px 32px 32px }
+.c-sec > h1, .c-sec > h2 { position: absolute; left: 32px; top: 20px; font: 600 34px var(--sans); letter-spacing: -.02em; color: #465262 }
+.c-sec > h1 i, .c-sec > h2 i { font-style: normal; color: #2c3541; margin-right: 14px }
+.c-sec > em { position: absolute; right: 32px; top: 36px; font: 500 11.5px var(--mono); font-style: normal; color: #6b7581 }
+
+/* the sticky */
+.c-sticky { display: grid; align-content: space-between; gap: 12px; padding: 16px 18px; background: var(--note); color: #1d1a0f; font-size: 21px; font-weight: 600; line-height: 1.25; letter-spacing: -.01em; transform: rotate(-2deg); box-shadow: 0 12px 30px rgb(0 0 0 / .4) }
+.c-sticky footer { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 500; letter-spacing: 0; color: #5c5330 }
+.c-sticky footer .px { border-radius: 50% }
+.c-sticky.ghost { background: transparent; border: 2px dashed #313b47; box-shadow: none; font: 12.5px var(--mono); letter-spacing: 0; color: #556170 }
+.c-sticky.small { font-size: 15px; line-height: 1.3 }
+.c-sticky.small > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 4; overflow: hidden }
+
+/* paper cards: the header takes its owner's colour (here, the brand's) */
+.kc { min-width: 0; display: flex; flex-direction: column; border: 2px solid transparent; border-radius: 13px; background: var(--paper); color: var(--ink); font-size: 14.5px; line-height: 1.45; box-shadow: 0 12px 34px rgb(0 0 0 / .4) }
+.kc > header { flex: none; display: flex; align-items: center; gap: 9px; height: 42px; padding: 0 12px; border-radius: 11px 11px 0 0; background: color-mix(in srgb, var(--c) 42%, var(--paper)); font-size: 14px; white-space: nowrap; min-width: 0 }
+.kc > header b, .kc > header h2 { flex: 0 1 auto; max-width: 62%; font: inherit; font-weight: 700; overflow: hidden; text-overflow: ellipsis }
+.kc > header .px { border-radius: 6px; background: rgb(21 25 30 / .13) }
+.kc-who { flex: 1 1 0; min-width: 0; font-size: 12.5px; color: rgb(21 25 30 / .62); overflow: hidden; text-overflow: ellipsis }
+.kc-st { flex: none; margin-left: auto; font: 500 11.5px var(--mono); color: rgb(21 25 30 / .7) }
+.kc-body { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; align-content: start; padding: 14px 16px }
+.kc-foot { flex: none; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 34px; padding: 0 16px 12px; font-size: 12px; color: #5b636d }
+.kc-file { font: 11.5px var(--mono); padding: 2px 8px; border-radius: 5px; background: #e2e0d8; color: #2a3038 }
+.kc.ghost { background: transparent; border: 2px dashed #313b47; box-shadow: none; color: #6b7581 }
+.kc.ghost > header { background: none }
+.kc.ghost > header b, .kc.ghost > header h2 { color: #aab3be }
+.kc.ghost .kc-who, .kc.ghost .kc-st { color: #6b7581 }
+.kc.ghost > header .px { filter: saturate(.3) brightness(.75); background: #1a2029 }
+.kc.ghost .kc-body { font: 12.5px var(--mono); color: #556170 }
+.k-brief { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 18px }
+.k-brief dt { font: 500 10.5px var(--mono); color: #6b6f76; text-transform: uppercase; letter-spacing: .06em }
+.k-brief dd { margin: 2px 0 0 }
+.k-names { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+.k-names div { padding: 10px 8px; border-radius: 8px; background: #fff; border: 1px solid var(--rule); display: grid; gap: 3px; align-content: start; outline: 2px dashed #b88a00; outline-offset: 3px }
+.k-names b { font-size: 15px; letter-spacing: -.02em }
+.k-names span { font-size: 12px; color: var(--ink-2) }
+.k-idea { font-size: 19px; font-weight: 700; letter-spacing: -.02em; line-height: 1.2; text-wrap: balance }
+.k-note { font-size: 12.5px; color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden }
+.k-meta { font: 11.5px var(--mono); color: #6b6f76 }
+.kc.ghost .k-note, .kc.ghost .k-meta { color: inherit }
+.k-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px }
+.k-stats div { display: grid; gap: 1px; padding: 9px 11px; border-radius: 8px; background: #fff; border: 1px solid var(--rule) }
+.k-stats b { font-size: 22px; letter-spacing: -.03em; line-height: 1.1 }
+.k-stats span { font-size: 11.5px; line-height: 1.3; color: var(--ink-2) }
+.k-stats div:last-child { background: var(--ink); border-color: var(--ink); color: var(--paper) }
+.k-stats div:last-child span { color: #b9c0c9 }
+.k-open { white-space: nowrap; padding: 8px 14px; border-radius: 8px; background: var(--ink); color: var(--paper); font-weight: 600; font-size: 13.5px; border: 0 }
+.k-open:hover { background: #2a3038 }
+.k-open.lite { background: #fff; color: var(--ink); border: 1px solid var(--rule); padding: 7px 13px }
+.k-open.lite:hover { background: #fff; border-color: var(--ink) }
+.kc.ghost .k-open.lite { background: #151b22; border-color: #2c3540; color: #c3cad3 }
+.kc.ghost .k-open.lite:hover { background: #18202a; border-color: var(--accent) }
+.k-del { margin-left: auto; padding: 0; border: 0; background: none; font-size: 12.5px; color: #8a8f97; text-decoration: underline; text-underline-offset: 3px }
+.k-del:hover { color: #be123c }
+.kc.ghost .k-del { color: #6b7581 }
+.kc.ghost .k-del:hover { color: #ffc2c7 }
+.acts .ask { flex: 1 1 100%; font-size: 12.5px; color: var(--ink-2) }
+.acts .ask b { color: #8a5a00 }
+.kc.ghost .acts .ask { color: #c3cad3 }
+.kc.ghost .acts .ask b { color: var(--wait) }
+.note { padding: 0 16px 12px; font-size: 12.5px; color: #be123c }
+.kc.ghost .note { color: #ffc2c7 }
+/* a shipped site, drawn at 1280 by 800 and scaled to its card (--s comes from the card's width). No script runs in it.
+   While it is on its way the box breathes, as previews do on the canvas. */
+.thumb { position: relative; aspect-ratio: 16 / 10; border-radius: 6px; overflow: hidden; background: #141a21; box-shadow: 0 6px 18px rgb(0 0 0 / .18) }
+.thumb iframe { display: block; width: 1280px; height: 800px; border: 0; transform: scale(var(--s, .25)); transform-origin: 0 0; opacity: 0; pointer-events: none; transition: opacity .45s }
+.thumb iframe.in { opacity: 1 }
+.thumb a { position: absolute; inset: 0; border-radius: 6px }
+.thumb.wait::after, .breathe { content: ""; position: absolute; inset: 0; background: #1f2731; animation: breathe 1s ease-in-out infinite alternate }
+.breathe { position: static; aspect-ratio: 16 / 10; border-radius: 6px }
+.thumb.none { display: grid; place-items: center; padding: 16px; text-align: center; font-size: 12.5px; color: var(--ink-2); background: #e9e7df; box-shadow: none }
+@keyframes breathe { to { opacity: .35 } }
+@keyframes rise { from { transform: translateY(12px); opacity: 0 } }
+
+/* cursors that talk */
+.cur { position: absolute; display: block }
+.cur svg { display: block; width: 18px; height: 22px; filter: drop-shadow(0 2px 4px rgb(0 0 0 / .5)) }
+.cur path { fill: var(--c); stroke: #0b0e12; stroke-width: 1.5; stroke-linejoin: round }
+.cur-l { position: absolute; left: 13px; top: 17px; width: max-content; display: grid; gap: 1px; padding: 3px 10px 3px 4px; border-radius: 4px 14px 14px 14px; background: var(--c); color: #0b0e12; white-space: nowrap; font-size: 12.5px; font-weight: 600; box-shadow: 0 6px 16px rgb(0 0 0 / .4) }
+.cur-l > span:first-child { display: flex; align-items: center; gap: 6px }
+.cur-l .px { border-radius: 50%; background: rgb(11 14 18 / .2) }
+.cur-c { max-width: 270px; padding: 0 2px 3px 4px; font-size: 12px; font-weight: 500; white-space: normal }
+.says { position: static; min-width: 0; max-width: 100% }   /* a cursor used as the voice of a message */
+.says .cur-l { position: static; width: fit-content; max-width: 100% }
+.says .cur-c { max-width: none }
+
+/* the bottom bar and its tones, and the pick tiles */
+.c-prompt { min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 8px 8px 8px 16px; border-radius: 12px; background: rgb(21 26 33 / .96); border: 1px solid #2f3945; box-shadow: 0 16px 40px rgb(0 0 0 / .5); font-size: 13.5px; color: #c3cad3 }
+.c-prompt b { color: #fff; font-weight: 600 }
+.c-prompt > span:not(.dia):not(.c-dot) { flex: 1; min-width: 0 }
+.c-prompt input { flex: 1; width: 0; min-width: 0; text-overflow: ellipsis; height: 30px; border: 0; outline: 0; background: none; color: var(--fg); font: 14.5px/21px var(--sans) }
+.c-prompt input::placeholder { color: #6b7581 }
+.c-prompt button, .c-prompt a { flex: none; display: inline-flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 8px; border: 1px solid #2f3945; background: #1b222b; font-size: 12.5px; color: #c3cad3; white-space: nowrap }
+.c-prompt button:hover, .c-prompt a:hover { color: #fff; border-color: #4b5664 }
+.c-prompt svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round }
+.c-prompt:focus-within { border-color: var(--accent) }
+.c-prompt.ask { border-color: var(--wait); color: #f3d68b }
+.c-prompt.ok { border-color: var(--ok); color: #b5f3cb }
+.c-prompt.err, .c-prompt:has([aria-invalid="true"]) { border-color: var(--bad); color: #ffc2c7 }
+.dia { flex: none; display: inline-block; width: 11px; height: 11px; border: 2px solid var(--wait); background: rgb(246 196 83 / .25); border-radius: 2px; transform: rotate(45deg) }
+.err .dia { border-color: var(--bad); background: rgb(255 122 133 / .25) }
+.c-dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--ok) }
+.opts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; border: 0; padding: 0; margin: 0 }
+.opt { position: relative; display: grid; gap: 3px; align-content: start; text-align: left; padding: 11px 13px; border-radius: 9px; border: 1px solid #2c3540; background: #151b22; color: var(--fg); cursor: pointer; transition: border-color .15s, background .15s }
+.opt:hover { border-color: var(--accent); background: #18202a }
+.opt input { position: absolute; opacity: 0; pointer-events: none }
+.opt .lbl { font-size: 15px; font-weight: 600; padding-right: 22px }
+.opt .sub { font-size: 12px; color: var(--muted) }
+.opt kbd { position: absolute; right: 9px; top: 9px }
+.opt:has(input:checked) { border-color: var(--ok); background: #13231a }
+.opt:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px }
+.ab { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; align-content: start }
+.ab-l { display: flex; align-items: center; gap: 10px; height: 20px; font: 500 13px var(--mono); color: var(--muted) }
+.ab-l i { font-style: normal; color: var(--ok) }
+.ab-f { border-radius: 6px; overflow: hidden; box-shadow: 0 14px 40px rgb(0 0 0 / .45) }
+
+/* ---- what the home page adds: big words on the board, a button for the human, and the three steps ---- */
+.c-secs { display: flex; gap: 6px; margin: 0 auto 0 20px; font: 500 11.5px var(--mono); color: #6b7581 }   /* the canvas's section chips, here the three steps */
+.c-secs a { padding: 3px 10px; border-radius: 99px; border: 1px solid #222a34; transition: color .3s, border-color .3s }
+.c-secs a:hover { color: #fff }
+.c-secs a.on { color: var(--fg); border-color: #4b5664 }
+.c-secs a.done { color: var(--ok); border-color: #263a2f }
+.c-secs em { font-style: normal; margin-left: 7px; opacity: .7 }
+.c-home { margin-right: 0 }
+.c-link { padding: 3px 6px; border-radius: 6px; font-size: 12.5px; color: var(--muted) }
+.c-link:hover, .c-link[aria-current] { color: #fff }
+.say { font: 600 clamp(30px, 3.9cqw, 44px)/1.08 var(--sans); letter-spacing: -.02em; color: #fff; text-wrap: balance }
+.say em { font-style: normal; color: var(--wait) }
+.lead { font-size: 16px; line-height: 1.5; color: var(--muted); max-width: 500px; text-wrap: pretty }
+.go { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 20px; border-radius: 10px; border: 1px solid #2c3540; background: #151b22; font: 600 15px var(--sans); color: var(--fg); transition: border-color .15s, background .15s }
+.btn:hover { border-color: var(--accent); background: #18202a }
+.btn.you { border-color: var(--note); background: var(--note); color: #1d1a0f }   /* the human's move: sticky yellow, like their note */
+.btn.you:hover { border-color: #fff0ae; background: #fff0ae }
+.btn.small { height: 32px; padding: 0 14px; font-size: 13px }
+.link { padding: 0; border: 0; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; font: inherit }
+.hint { font: 500 11.5px var(--mono); color: #6b7581 }
+.hint a { color: var(--accent); text-decoration: underline; text-underline-offset: 3px }
+.oops { font-size: 12.5px; color: #ffc2c7 }
+.oops a { color: #fff; text-decoration: underline }
+.c-prompt button.you { border-color: var(--note); background: var(--note); color: #1d1a0f; font-weight: 600 }
+.c-prompt button.you:hover { background: #fff0ae; border-color: #fff0ae }
+
+/* the intro: big words on the left, the three steps as stickies on a wire on the right, your cursor at the one you are on */
+#hello { display: grid; gap: 32px; animation: rise .5s cubic-bezier(.22, 1, .36, 1) backwards }
+.intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; padding: 8px 0 }
+.intro > div:first-child { display: grid; gap: 18px; justify-items: start }
+.path { position: relative; height: 300px }
+.path svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.path svg path { fill: none; stroke: #3b4756; stroke-width: 2; stroke-dasharray: 6 6 }
+.path .c-sticky { position: absolute; width: 190px; min-height: 118px; padding: 14px 16px; font-size: 16px; transition: transform .25s }
+@media (hover: hover) { .path .c-sticky:hover { transform: rotate(0deg) translateY(-3px) } }
+.path .c-sticky small { display: block; margin-bottom: 4px; font: 500 11px var(--mono); color: #7a6f3f }
+.path .c-sticky.ghost small { color: #556170 }
+.path .c-sticky.ghost footer { color: #556170 }
+.path [data-step="0"] { left: 0; top: 18px; transform: rotate(-3deg) }
+.path [data-step="1"] { left: 34%; top: 120px; transform: rotate(2deg) }
+.path [data-step="2"] { right: 0; top: 30px; transform: rotate(-1.5deg) }
+.check { position: absolute; right: -10px; top: -12px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--ok); color: #0b2a17; font-weight: 800; box-shadow: 0 6px 14px rgb(0 0 0 / .4); transform: rotate(8deg) }
+
+/* a step: open while it is yours, one line once done, a dashed ghost frame until you reach it (as an empty slot is on the canvas) */
+.step { scroll-margin-top: 64px; transition: border-color .4s }
+.step.now { border-color: #4b5664 }
+.step.now > h2 { color: #c3cad3 }
+.step.done > h2 i, .step.done > em { color: var(--ok) }
+.step.ghost { background: none; border-style: dashed; border-color: #313b47 }
+.step .peek, .step .sum { display: none }
+.step.ghost .peek { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font: 12.5px var(--mono); color: #556170 }
+.step.done .sum { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px }
+.step.ghost > .body, .step.done > .body { display: none }
+.step-end { margin-top: 26px }
+
+/* step 1: the video, and its chapters told by the agent doing that part */
+.watch { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr); gap: 28px; align-items: start }
+.watch > * { min-width: 0 }
+.vid-l { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin-bottom: 10px; font: 500 13px var(--mono); color: var(--muted) }
+.vid-l i { font-style: normal; color: var(--ok) }
+.vid { border-radius: 10px; overflow: hidden; background: #000; box-shadow: 0 18px 50px rgb(0 0 0 / .5); outline: 3px solid #fde047; outline-offset: 4px }
+.vid video { display: block; width: 100%; aspect-ratio: 16 / 9 }
+.chap { display: grid; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none }
+.chap button { display: grid; grid-template-columns: 22px minmax(0, 1fr) auto; align-items: center; gap: 10px; width: 100%; text-align: left; padding: 7px 10px; border-radius: 9px; border: 1px solid transparent; background: none; color: var(--fg) }
+.chap button:hover { background: #151b22; border-color: #2c3540 }
+.chap button.on { background: #151b22; border-color: var(--c) }
+.chap b { display: block; font-size: 13.5px; font-weight: 600 }
+.chap span { font-size: 12px; color: var(--muted) }
+.chap time { font: 500 11.5px var(--mono); color: #6b7581 }
+.chap .pick b::after { content: "your call"; margin-left: 8px; padding: 1px 6px; border-radius: 99px; border: 1px solid var(--wait); font: 500 10.5px var(--mono); color: var(--wait) }
+
+/* step 2: the key */
+.key { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 32px; align-items: start }
+.key > div { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; min-width: 0 }
+.key .opts { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.opt .tag { justify-self: start; margin-top: 4px; padding: 1px 7px; border-radius: 99px; background: rgb(157 184 255 / .12); font: 500 10.5px var(--mono); color: var(--accent) }
+.opt .tag.free { background: rgb(94 224 143 / .12); color: var(--ok) }
+.field { display: grid; gap: 8px }
+.field label, .field summary { font-size: 13px; font-weight: 500; color: #c3cad3 }
+.field summary { cursor: pointer; width: fit-content }
+.field p { font-size: 12.5px; color: var(--muted); text-wrap: pretty }
+.howto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px }
+.howto .kc > header { height: 34px; font-size: 12.5px }
+.howto .kc-body { padding: 10px }
+.howto img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; object-position: top left; border-radius: 6px; border: 1px solid var(--rule) }
+
+/* step 3: the problem */
+.start { display: grid; gap: 18px }
+.start-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: center }
+.c-prompt.big { min-height: 62px; padding: 10px 10px 10px 20px; border-radius: 14px }
+.c-prompt.big input { height: 40px; font-size: 18px }
+.c-prompt.big button { height: 40px; padding: 0 16px; border-radius: 10px; font-size: 14px }
+.ideas { display: flex; flex-wrap: wrap; gap: 16px; padding: 6px 4px 0 }
+.ideas .c-sticky { width: 200px; min-height: 96px; padding: 14px 16px; font-size: 14.5px; text-align: left; border: 0; transition: transform .2s }
+.ideas .c-sticky:nth-child(2n) { transform: rotate(2deg) }
+@media (hover: hover) { .ideas .c-sticky:hover { transform: rotate(0) translateY(-3px) } }
+
+/* a crew member's card: the canvas's paper card, beside the rail while you hover or focus their name */
+.b-mem[data-id] { cursor: default; transition: background .15s }
+.b-mem[data-id]:hover, .b-mem[data-id]:focus-visible { background: #161b22 }
+.b-mem.you:hover, .b-mem.you:focus-visible { background: rgb(246 196 83 / .18) }
+.crew-card { position: fixed; left: 206px; z-index: 6; width: 300px; pointer-events: none; animation: rise .2s cubic-bezier(.22, 1, .36, 1) }
+.crew-card .kc-body { gap: 12px }
+.crew-card .k-idea { font-size: 17px }
+.crew-card dl { display: grid; gap: 8px; margin: 0 }
+.crew-card dt { font: 500 10.5px var(--mono); color: #6b6f76; text-transform: uppercase; letter-spacing: .06em }
+.crew-card dd { margin: 2px 0 0; font-size: 13.5px; color: var(--ink-2) }
+.crew-card .files { display: flex; flex-wrap: wrap; gap: 5px }
+.crew-card .cur-l { white-space: normal }
+
+/* ---- projects ---- */
+#status { margin-bottom: 20px }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 28px }
+.grid.first > .kc { animation: rise .5s cubic-bezier(.22, 1, .36, 1) backwards; animation-delay: calc(min(var(--i, 0), 6) * 50ms) }
+.latest { grid-column: 1 / -1; position: relative }
+.latest .kc-body { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; padding: 16px }
+.latest .kc-body > div:not(.thumb) { display: grid; gap: 12px; align-content: start }
+.latest .c-sticky { position: absolute; right: -16px; top: -14px; width: 230px; transform: rotate(3deg); z-index: 1 }
+.latest.noted .kc-st { margin-right: 216px }
+.latest.noted .kc-body > div:not(.thumb) { padding-top: 84px }
+.state { grid-column: 1 / -1; display: grid; gap: 14px; justify-items: start; max-width: 620px }
+.state > .c-prompt, .state > .pair { justify-self: stretch }
+.pair { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 20px; align-items: start }
+.pair .c-sticky { min-height: 120px }
+
+@media (max-width: 900px) {
+  .c-team, .c-secs { display: none }
+  .c-home { margin-right: auto }
+  .board { margin-left: 0; padding: 20px 14px 72px }
+  .c-sec { padding: 68px 16px 20px; border-radius: 20px }
+  .c-sec > h1, .c-sec > h2 { left: 16px; top: 16px; font-size: 26px }
+  .c-sec > em { position: static; display: block; margin: -8px 0 16px }
+  .intro, .watch, .key, .start-row, .latest .kc-body, .pair { grid-template-columns: minmax(0, 1fr) }
+  .path { height: auto; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px }
+  .path svg, #youcur { display: none }
+  .path .c-sticky { position: relative; left: auto; right: auto; top: auto; width: auto; min-height: 0; padding: 10px; font-size: 13px }
+  .path .c-sticky footer { display: none }
+  .key .opts { grid-template-columns: minmax(0, 1fr) }
+  .start-row > .cur { display: none }
+  .ideas .c-sticky { width: calc(50% - 8px) }
+  .latest .c-sticky { position: static; width: auto; margin: 0 16px 4px; transform: rotate(-1deg) }
+  .latest.noted .kc-st { margin-right: 0 }
+  .latest.noted .kc-body > div:not(.thumb) { padding-top: 0 }
+}
+@media (max-width: 480px) { .c-crumb { display: none } .c-prompt.big { flex-wrap: wrap } .c-prompt.big input { flex-basis: 100% } }
+/* ---- phones and touch screens. Apple asks for 44pt targets and Material for 48dp; iOS zooms into any box set under 16px
+   when it is tapped; a phone has no number keys to hint at; and the step's own button stays in reach of the thumb ---- */
+@media (pointer: coarse) {
+  html { -webkit-tap-highlight-color: transparent }
+  .c-top { height: 56px; padding: 0 max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left)); gap: 8px }
+  .c-home, .c-link, .c-follow, .c-go { min-height: 44px }
+  .c-home { flex: none; min-width: 44px; justify-content: center }
+  .c-follow { min-width: 44px; flex-shrink: 0 }
+  .c-link, .c-follow, .c-go { padding: 0 12px; border-radius: 10px; font-size: 13px }
+  .btn { height: 48px }
+  .btn.small { height: 44px; padding: 0 16px; font-size: 14px }
+  .c-prompt { min-height: 56px }
+  .c-prompt input, .c-prompt.big input { height: 44px; font-size: 16px }
+  .c-prompt button, .c-prompt a, .c-prompt.big button { height: 44px; padding: 0 14px; font-size: 13.5px }
+  .opt { min-height: 64px; padding: 13px 15px }
+  .chap button { min-height: 52px }
+  .field summary { padding: 12px 0 }
+  .hint { font-size: 12.5px; line-height: 1.6 }
+  .hint a, .sum a, .link, .k-del { position: relative }
+  .hint a::after, .sum a::after, .link::after, .k-del::after { content: ""; position: absolute; inset: -15px -6px }   /* a 44px target with the same look */
+  .k-open { min-height: 44px; display: inline-flex; align-items: center }
+  kbd { display: none }
+  .btn:active, .c-prompt button:active, .k-open:active, .opt:active, .c-sticky:active, .chap button:active { transform: scale(.97) }
+  .board { padding-bottom: calc(72px + env(safe-area-inset-bottom)) }
+}
+@media (max-width: 900px) {
+  .step.now .step-end { position: sticky; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 3 }   /* the step's call rides along at the bottom */
+}
+@media (max-width: 480px) {
+  .wide { display: none }
+  .c-follow { width: 44px; padding: 0; justify-content: center }   /* just its status dot; steps 2 and 3 name the model */
+  .c-follow span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+}
+@media (max-width: 359px) { .c-top { gap: 4px; padding: 0 8px } .c-link, .c-go { padding: 0 7px } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important } html { scroll-behavior: auto } }
+</style>
+</head>
+<body>
+<a class="skip" href="#content">Skip to the content</a>
+<header class="c-top">
+  <a class="c-home" href="/"><span class="c-logo" aria-hidden="true">L</span><span class="c-crumb">launch-crew <i>/</i> <b id="crumb">Start here</b></span></a>
+  <nav class="c-secs" aria-label="Three steps to a run"><a href="#watch" data-step="0">1 Watch<em>1 min</em></a><a href="#think" data-step="1">2 Key<em>2 min</em></a><a href="#run" data-step="2">3 Run<em>~5 min</em></a></nav>
+  <a class="c-link" id="projects" href="/?projects"><span class="wide">Your </span>projects</a>
+  <button class="c-follow" id="who" title="Choose who does the thinking" hidden><span></span></button>
+  <a class="c-go" id="new" href="/#run"><span>New run</span></a>
+</header>
+<nav class="c-team" id="team" aria-label="The crew"></nav>
+
+<main class="board" id="content"><div class="page">
+
+  <!-- ============ the three steps: watch a run, bring a key, start your own ============ -->
+  <div id="hello" hidden>
+    <section class="intro" aria-labelledby="hello-h">
+      <div>
+        <h1 class="say" id="hello-h">Ten AI agents build a startup from your campus problem. <em>You make the four calls.</em></h1>
+        <p class="lead">Three steps before your first run: see how a run goes, bring a free key, then tell the crew your problem.</p>
+        <a class="btn you" id="lead" href="#watch">▶ Start with the 1-minute video</a>
+      </div>
+      <div class="path" aria-hidden="true">
+        <svg viewBox="0 0 560 300" preserveAspectRatio="none"><path d="M150 90 C 220 120, 200 190, 250 190 M400 200 C 460 200, 430 110, 470 95"/></svg>
+        <a class="c-sticky" href="#watch" data-step="0" tabindex="-1"><span><small>step 1 · 1 min</small>Watch a run, start to launch</span><footer><img class="px" data-face="kurian" width="18" height="18" alt="">you</footer></a>
+        <a class="c-sticky" href="#think" data-step="1" tabindex="-1"><span><small>step 2 · 2 min</small>Bring a free key</span><footer><img class="px" data-face="dev" width="18" height="18" alt="">Developer</footer></a>
+        <a class="c-sticky" href="#run" data-step="2" tabindex="-1"><span><small>step 3</small>Tell the crew your problem</span><footer><img class="px" data-face="cofounder" width="18" height="18" alt="">Co-founder</footer></a>
+        <span class="cur" id="youcur" data-a="kurian" data-say="you are here"></span>
+      </div>
+    </section>
+
+    <section class="c-sec step" id="watch" data-n="0" aria-labelledby="watch-h"><h2 id="watch-h"><i>1</i>Watch a run</h2><em>1 min · a real run, start to launch</em>
+      <p class="sum hint">✓ Watched. <a href="#watch" data-open="0">Watch again</a></p>
+      <div class="body">
+        <div class="watch">
+          <div>
+            <div class="vid-l"><i>● recorded</i> Thaali · an offline rehearsal of the mess-queue problem</div>
+            <div class="vid"><video id="v" src="/static/run.mp4" poster="/static/run.jpg" controls preload="metadata" playsinline aria-label="A recorded run, from the problem to the launch"></video></div>
+          </div>
+          <div><p class="hint">jump to a moment</p><ol class="chap" id="chap"></ol></div>
+        </div>
+        <div class="c-prompt ask step-end"><span class="dia"></span><span><b>Your call</b> · Seen how a run goes? Next, a key so the crew can think.</span><button type="button" class="you" data-next>Next: bring a key →</button></div>
+      </div>
+    </section>
+
+    <section class="c-sec step" id="think" data-n="1" aria-labelledby="think-h"><h2 id="think-h"><i>2</i>Bring a key</h2><em>free · 2 min · stays in this browser</em>
+      <div class="peek"><span>needs step 1</span><button class="btn small" type="button" data-next>I've seen a run before, skip</button></div>
+      <p class="sum hint"><span id="keysum"></span><a href="#think" data-open="1">Change it</a><button class="link" type="button" id="forget" hidden>Forget my key</button></p>
+      <div class="body">
+        <form class="key" id="setup" novalidate>
+          <div>
+            <span class="cur says" data-a="dev" data-say="We run on a language model, so we need a key. Groq's is free and takes two minutes. It stays in this browser and goes along with each request; the server keeps no copy."></span>
+            <fieldset class="opts" id="choices" aria-label="Who does the thinking"></fieldset>
+            <div class="field" id="keyrow" hidden>
+              <label for="key"></label>
+              <div class="c-prompt"><input id="key" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-describedby="keyoops"></div>
+              <p class="oops" id="keyoops" role="alert" hidden></p>
+            </div>
+            <p class="hint" id="herenote" hidden></p>
+            <details class="field" id="modelrow" hidden><summary>A different model</summary>
+              <div class="c-prompt"><input id="model" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Model name" aria-describedby="modelhelp"></div>
+              <p id="modelhelp">Leave it empty for the default. Free hosts retire models every few months. If the default stops working, paste another model's name from their site here.</p>
+            </details>
+            <div class="go"><button class="btn you" type="submit" id="save">Save the key</button></div>
+            <p class="hint">No key and no time? <a href="/canvas?sample" id="sample">Watch the sample run</a> (canned answers, no key).</p>
+          </div>
+          <div id="howto"></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="c-sec step" id="run" data-n="2" aria-labelledby="run-h"><h2 id="run-h"><i>3</i>Start your run</h2><em>about 5 minutes · the crew stops 4 times for you</em>
+      <div class="peek"><span>needs a key</span></div>
+      <div class="body">
+        <form class="start" id="go" novalidate>
+          <div class="start-row">
+            <div class="c-prompt big"><input id="prob" maxlength="2000" autocomplete="off" autocapitalize="sentences" enterkeyhint="go" placeholder="Type the problem your campus has, in one sentence…" aria-label="Your campus problem" aria-describedby="gooops"><button type="submit" class="you">Start the run →</button></div>
+            <span class="cur says" data-a="cofounder" data-say="I'll turn it into a brief, then the crew takes over."></span>
+          </div>
+          <p class="oops" id="gooops" role="alert" hidden></p>
+          <p class="hint">or start from one the room often shouts</p>
+          <div class="ideas" id="ideas"></div>
+          <p class="hint" id="thinking"></p>
+        </form>
+      </div>
+    </section>
+  </div>
+
+  <!-- ============ the projects ============ -->
+  <section class="c-sec" id="shelf" aria-labelledby="shelf-h"><h1 id="shelf-h"><i id="n">·</i>Projects</h1><em id="count">pinning up…</em>
+    <p class="c-prompt ok" id="status" role="status" tabindex="-1" hidden></p>
+    <div class="grid first" id="list" aria-busy="true">
+      <article class="kc ghost" aria-hidden="true"><header><b>…</b><span class="kc-st">pinning up…</span></header><div class="kc-body"><div class="breathe"></div></div></article>
+      <article class="kc ghost" aria-hidden="true"><header><b>…</b><span class="kc-st">pinning up…</span></header><div class="kc-body"><div class="breathe"></div></div></article>
+      <article class="kc ghost" aria-hidden="true"><header><b>…</b><span class="kc-st">pinning up…</span></header><div class="kc-body"><div class="breathe"></div></div></article>
+    </div>
+  </section>
+
+</div></main>
+<script src="/static/app.js"></script>
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const list = $('#list'), status = $('#status');
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const when = dir => `${+dir.slice(2, 4)} ${MONTHS[+dir.slice(0, 2) - 1]}, ${dir.slice(5, 7)}:${dir.slice(7, 9)}`;   // a run's folder is named MMDD-HHMMSS
+const took = s => s >= 60 ? `${Math.floor(s / 60)}m ${s % 60}s` : `${s}s`;
+let cfg = null, rows = [], busy = false;   // cfg: where this copy runs and who can think (app.js)
+
+// ---------- the crew: names, colours and 12 by 12 pixel faces ----------
+// ponytail: copied from the canvas (index.html, AGENTS and drawFace). Move both into one shared file the next time the
+// canvas is opened up; until then a change to a face or a colour has to be made in both places.
+const CREW = [['cofounder', 'Co-founder', '#fde047', { skin: 2, hair: '#151515', style: 'side' }, 'writes the brief'], ['research', 'Researcher', '#38bdf8', { skin: 1, hair: '#1d1712', style: 'short', glasses: 1 }, 'searches the web'],
+  ['voice', 'User Voice', '#f472b6', { skin: 3, hair: '#111111', style: 'long' }, 'interviews students'], ['pm', 'Product', '#a3e635', { skin: 4, hair: '#3b2416', style: 'bun' }, 'cuts the MVP, prices it'],
+  ['namer', 'Brand', '#c084fc', { skin: 0, hair: '#111111', style: 'curly' }, 'names it'], ['designer', 'Designer', '#2dd4bf', { skin: 2, hair: '#1b1b1b', style: 'bun', glasses: 1 }, 'designs the brand'],
+  ['copy', 'Copywriter', '#fb923c', { skin: 3, hair: '#4a2c1a', style: 'long' }, 'writes the copy'], ['dev', 'Developer', '#818cf8', { skin: 1, hair: '#111111', style: 'cap' }, 'builds the page'],
+  ['growth', 'Growth', '#fb7185', { skin: 4, hair: '#151515', style: 'side', headset: 1 }, 'writes launch posts'], ['shark', 'The Shark', '#cbd5e1', { skin: 0, hair: '#9ca3af', style: 'short', glasses: 1 }, 'judges it'],
+  ['kurian', 'You', '#ffffff', { skin: 2, hair: '#111111', style: 'short' }, 'make the four calls', '#5b6472']];
+const SKIN = ['#6f4426', '#94603a', '#b97a4a', '#d29a68', '#e3b588'];
+function drawFace(f, shirt) {
+  const c = Object.assign(document.createElement('canvas'), { width: 12, height: 12 }), x = c.getContext('2d');
+  const row = (col, y, a, b) => { x.fillStyle = col; x.fillRect(a, y, b - a + 1, 1); };
+  const dot = (col, ...p) => { x.fillStyle = col; p.forEach(([i, j]) => x.fillRect(i, j, 1, 1)); };
+  const s = SKIN[f.skin], hr = f.hair;
+  [[3, 2, 9], [4, 2, 9], [5, 2, 9], [6, 2, 9], [7, 2, 9], [8, 3, 8], [9, 4, 7]].forEach(([y, a, b]) => row(s, y, a, b));
+  row(shirt, 10, 2, 9); row(shirt, 11, 1, 10);
+  dot('#1a120c', [4, 5], [7, 5]); dot('#6b3326', [5, 7], [6, 7]);
+  if (f.style === 'cap') { row(shirt, 1, 3, 8); row(shirt, 2, 2, 9); dot(hr, [2, 3], [9, 3]); row(shirt, 3, 1, 6); row('rgba(0,0,0,.35)', 3, 1, 6); }
+  else { row(hr, 1, 3, 8); row(hr, 2, 2, 9); dot(hr, [2, 3], [9, 3]); }
+  if (f.style === 'side') row(hr, 3, 3, 5);
+  if (f.style === 'long') for (let y = 3; y <= 8; y++) dot(hr, [1, y], [10, y]);
+  if (f.style === 'bun') row(hr, 0, 5, 6);
+  if (f.style === 'curly') dot(hr, [3, 0], [5, 0], [7, 0], [1, 2], [10, 2], [1, 3], [10, 3], [1, 4], [10, 4]);
+  if (f.glasses) dot('#dfe6ee', [3, 5], [5, 5], [6, 5], [8, 5]);
+  if (f.headset) { row('#2b2f36', 0, 3, 8); dot('#2b2f36', [1, 3], [10, 3], [1, 4], [10, 4], [1, 5], [10, 5], [2, 6], [3, 7]); }
+  return c.toDataURL();
+}
+const WHO = Object.fromEntries(CREW.map(([id, name, color, f, job, shirt]) => [id, { name, color, job, face: drawFace(f, shirt || color) }]));
+const face = (id, s) => `<img class="px" src="${WHO[id].face}" width="${s}" height="${s}" alt="">`;
+const flag = (id, text) => `<span class="cur-l"><span>${face(id, 20)}<b>${WHO[id].name}</b></span>${text ? `<span class="cur-c">${text}</span>` : ''}</span>`;
+const says = (id, text) => `<span class="cur says" style="--c:${WHO[id].color}">${flag(id, text)}</span>`;   // a crew member saying a line
+const bar = (tone, html) => `<div class="c-prompt ${tone}"><span class="dia"></span>${html}</div>`;           // the bottom bar, as a message
+document.querySelectorAll('[data-face]').forEach(i => { i.src = WHO[i.dataset.face].face; });
+document.querySelectorAll('.cur[data-a]').forEach(c => { c.style.setProperty('--c', WHO[c.dataset.a].color);
+  c.innerHTML = `<svg viewBox="0 0 18 22" aria-hidden="true"><path d="M2 2V18L6.5 13.8L9.6 20.5L12.2 19.3L9.2 12.8L15 12.5Z"/></svg>${flag(c.dataset.a, c.dataset.say)}`;
+  if (c.classList.contains('says')) c.firstElementChild.remove(); });
+// The rail: on the canvas it says what each agent is doing; in the lobby it says what each one is for.
+const member = id => `<div class="b-mem${id === 'kurian' ? ' you' : ''}" data-id="${id}" tabindex="0" aria-describedby="crewcard"><span class="av">${face(id, 22)}<i></i></span><div><b>${WHO[id].name}</b><span class="b-st">${WHO[id].job}</span></div></div>`;
+$('#team').innerHTML = '<div class="b-sec">On this board</div>' + CREW.slice(0, 10).map(([id]) => member(id)).join('') + '<div class="b-sec">Human</div>' + member('kurian');
+
+// Hover or focus a crew member and their card opens beside the rail: what they are like, what they are good at, what they
+// make, and a line in their own voice. [the one-liner, good at, what they make (or decide), what they say]
+const CARD = {
+  cofounder: ['The captain. Hears a rant, sees a business.', 'Turning a messy, shouted problem into one clear brief, then pitching it at the end.', ['brief.md', 'pitch deck'], "Brief's on the board. Let's go."],
+  research: ['Has 40 tabs open and has read every one.', 'Finding what students already use and the gap nobody covers. Never invents a source.', ['research.md', 'real web searches'], 'Found 4. None of them do slots.'],
+  voice: ['Talks to the back bench so you don\'t have to.', 'Student interviews that sound real (always labelled simulated) and the personas behind them.', ['interviews.md', 'personas.md'], 'Bhai, 1:20 pe mess khali hota hai.'],
+  pm: ['Says no to nine ideas so one can ship.', 'Cutting the MVP to three features, sketching the app\'s screens, pricing for student wallets.', ['mvp.md', 'app screens', 'pricing.md'], 'Three features. That\'s it.'],
+  namer: ['Names it before the chai gets cold.', 'Short names you can shout across a hostel corridor, with a tagline and the name in Hindi.', ['names.md'], 'Say it out loud. Thaali.'],
+  designer: ['Talks in colours. Never picks at random.', 'Choosing the brand system, palette and symbol, and the real photo that fits the problem.', ['brand.md', 'brand board'], 'Butter yellow, rounded type, one thali.'],
+  copy: ['Writes the line you would actually forward.', 'Landing page copy with a light Hinglish touch and not a single hype word.', ['copy.md'], 'Lunch break, not lunch line.'],
+  dev: ['Speaks fluent commit message.', 'Laying out the landing page and building a clickable prototype you can open on your phone.', ['page.json', 'the site', 'prototype'], 'Page v1 is up.'],
+  growth: ['Counts people, not likes.', 'Launch posts a student would really forward to the hostel group.', ['posts.md', 'Instagram', 'WhatsApp'], 'This reaches three hostel groups by lunch.'],
+  shark: ['Three investors. Zero chill.', 'Finding the weakest point and demanding exactly one fix. At least one of them always says OUT.', ['verdict.md'], 'OUT. Fix the slots, then talk to me.'],
+  kurian: ['The only human on the board.', 'The four calls. Nothing is saved or shipped until you say so.', ['the name', 'the brand', 'the layout', 'ship or hold'], 'Ship it.'],
+};
+const crewcard = Object.assign(document.createElement('article'), { className: 'kc crew-card', id: 'crewcard', role: 'tooltip', hidden: true });
+document.body.append(crewcard);
+function peek(m) {
+  const id = m?.dataset.id;
+  if (!CARD[id]) { crewcard.hidden = true; return; }
+  const [line, good, makes, quote] = CARD[id], w = WHO[id];
+  crewcard.style.setProperty('--c', w.color);
+  crewcard.innerHTML = `<header>${face(id, 22)}<b>${w.name}</b><span class="kc-who">${w.job}</span></header>
+    <div class="kc-body"><p class="k-idea">${line}</p><dl><div><dt>Good at</dt><dd>${good}</dd></div>
+      <div><dt>${id === 'kurian' ? 'Decides' : 'Makes'}</dt><dd class="files">${makes.map(f => `<span class="kc-file">${f}</span>`).join('')}</dd></div></dl>${says(id, quote)}</div>`;
+  crewcard.hidden = false;
+  const r = m.getBoundingClientRect();
+  crewcard.style.top = `${Math.max(52, Math.min(r.top - 8, innerHeight - crewcard.offsetHeight - 12))}px`;   // beside the name, kept on screen
+}
+$('#team').addEventListener('mouseover', e => peek(e.target.closest('.b-mem')));
+$('#team').addEventListener('mouseleave', () => peek(null));
+$('#team').addEventListener('focusin', e => peek(e.target.closest('.b-mem')));
+$('#team').addEventListener('focusout', () => peek(null));
+addEventListener('keydown', e => { if (e.key === 'Escape') peek(null); });
+
+function say(html) { status.innerHTML = html ? `<span class="c-dot"></span><span>${html}</span>` : ''; status.hidden = !html; }
+const panel = html => { list.setAttribute('aria-busy', 'false'); list.innerHTML = `<div class="state">${html}</div>`; };
+
+// ---------- the projects ----------
+const STATE = p => p.active ? 'on the canvas' : p.done && p.launched ? (p.live ? 'shipped · live model' : 'shipped') : p.done ? 'held' : p.error ? 'stopped' : p.resume ? 'paused' : 'unfinished';
+// ponytail: a card's header takes one colour per brand system. The exact palette's colour would have to come from the kits.
+const TINT = { Signal: '#ff5a1f', Tapri: '#1f9a8f', Glass: '#f2a06b', Minimal: '#2f6df6', Toon: '#8fd3a8' };
+function actions(p, big) {
+  const name = `${esc(p.name || 'the run')} from ${when(p.dir)}`, far = App.hosted(cfg);   // several runs can share a name, so the date goes in every label
+  return (p.site ? `<a class="k-open${big ? '' : ' lite'}" href="${App.url(cfg, p.dir, 'index.html')}" target="_blank" rel="noopener">${big ? 'Open the site' : 'Site'} ↗</a><a class="k-open lite" href="${App.url(cfg, p.dir, 'brand.html')}" target="_blank" rel="noopener" title="Open the brand board">${big ? 'Brand board' : 'Brand'} ↗</a>` : '')
+    + (p.replay && !p.active ? far ? `<a class="k-open lite" href="/canvas?replay=${p.dir}" title="Play ${name} back on the canvas">Replay</a>` : `<button class="k-open lite" data-replay title="Play ${name} back on the canvas">Replay</button>` : '')
+    + (p.resume ? `<a class="k-open lite" href="/canvas?resume=${p.dir}" title="Carry on with ${name}">Continue</a>` : '')
+    + (p.active ? `<a class="k-open lite" href="/canvas">Open the canvas</a>` : `<button class="k-del" data-del aria-label="Delete ${name}">Delete</button>`);
+}
+function card(p, i) {
+  const name = esc(p.name || 'Unnamed run'), big = i === 0 && p.site, noted = big && p.problem;
+  const meta = [!big && p.layout, when(p.dir), p.secs != null && took(p.secs), p.inr != null && `₹${p.inr.toFixed(2)}`, p.done && (p.live ? 'live model' : 'rehearsal')].filter(Boolean).join(' · ');
+  const thumb = p.site ? `<div class="thumb wait" data-site><a href="${App.url(cfg, p.dir, 'index.html')}" target="_blank" rel="noopener" aria-label="Open the ${name} site from ${when(p.dir)}"></a></div>` : '';
+  const why = p.done ? 'Held at the launch, so no site was saved.' : p.resume ? 'Paused part way. Continue picks it up where it stopped.' : 'This run stopped before anything was saved.';
+  const words = `<p class="k-note" title="${esc(p.problem)}">${esc(p.tagline || p.problem || 'Made in the terminal, so there is no recording to replay.')}</p><p class="k-meta">${esc(meta)}</p>`;
+  const body = big ? `${thumb}<div>${p.tagline ? `<p class="k-idea">${esc(p.tagline)}</p>` : ''}
+        <div class="k-stats">${p.secs != null ? `<div><b>${took(p.secs)}</b><span>from the problem to the launch</span></div>` : ''}${p.inr != null ? `<div><b>₹${p.inr.toFixed(2)}</b><span>${p.live ? 'with a live model' : 'an estimate, from a rehearsal'}</span></div>` : ''}</div>
+        <p class="k-meta">${esc(when(p.dir))}</p></div>`
+    : `${thumb || `<p>${why}</p>`}${words}`;
+  return `<article class="kc card${p.site || p.done ? '' : ' ghost'}${big ? ' latest' : ''}${noted ? ' noted' : ''}" data-dir="${p.dir}" style="--c:${TINT[(p.brand || '').split(' ')[0]] || '#cbd5e1'};--i:${i}">
+    ${noted ? `<div class="c-sticky small" title="${esc(p.problem)}"><span>${esc(p.problem)}</span><footer>${face('kurian', 20)}from the room</footer></div>` : ''}
+    <header>${face('designer', 22)}<h2>${name}</h2><span class="kc-who">${esc((big ? [p.brand, p.layout].filter(Boolean).join(' · ') : p.brand) || 'no brand picked')}</span><span class="kc-st">${STATE(p)}</span></header>
+    <div class="kc-body">${body}</div>
+    <div class="kc-foot acts">${actions(p, big)}</div>
+    ${p.error ? `<p class="note">${esc(p.error)}</p>` : ''}</article>`;
+}
+// Draw each shipped site only when its card is near the screen: the saved page as text, into a frame that runs no script.
+const frames = new IntersectionObserver(seen => seen.forEach(async e => {
+  if (!e.isIntersecting) return;
+  frames.unobserve(e.target);
+  const box = e.target, html = await App.text(cfg, box.closest('.card').dataset.dir, 'index.html').catch(() => '');
+  if (!html) { box.className = 'thumb none'; box.textContent = 'The preview could not be loaded. The buttons below still work.'; return; }
+  const f = document.createElement('iframe');
+  f.setAttribute('sandbox', ''); f.setAttribute('aria-hidden', 'true'); f.tabIndex = -1; f.title = 'Site preview';
+  f.onload = () => { f.classList.add('in'); box.classList.remove('wait'); }; f.srcdoc = html; box.prepend(f);
+}), { rootMargin: '240px' });
+const fit = new ResizeObserver(seen => seen.forEach(e => e.target.style.setProperty('--s', e.contentRect.width / 1280)));
+
+function draw() {
+  const shipped = rows.filter(p => p.launched).length, live = rows.filter(p => p.live && p.done).length, open = rows.filter(p => !p.done).length;
+  $('#n').textContent = rows.length || '·';
+  $('#count').textContent = [rows.length && `${shipped} shipped`, live && `${live} with a live model`, open && `${open} unfinished`, App.hosted(cfg) ? 'kept in this browser only' : 'kept on this laptop'].filter(Boolean).join(' · ');
+  $('#new span').textContent = busy ? 'Open the canvas' : 'New run';
+  $('#new').href = busy ? '/canvas' : '/#run';
+  $('#projects').innerHTML = `<span class="wide">Your </span>projects${rows.length ? ` · ${rows.length}` : ''}`;
+  if (!rows.length) return panel(`<div class="pair"><div class="c-sticky ghost">The room's problem lands here.</div>
+      <article class="kc ghost"><header>${face('cofounder', 22)}<b>Brief</b><span class="kc-who">Co-founder</span><span class="kc-st">needs Problem</span></header><div class="kc-body">Nothing on the board yet.</div></article></div>
+    ${bar('ask', `<span><b>Your call</b> · Start a run and it shows up here.</span><a href="/" data-steps>Start the first run</a>`)}`);
+  list.setAttribute('aria-busy', 'false');
+  list.innerHTML = rows.map(card).join('');
+  list.querySelectorAll('[data-site]').forEach(t => { frames.observe(t); fit.observe(t); });
+}
+async function load() {
+  try { ({ projects: rows, busy } = await App.list(cfg)); draw(); }
+  catch {
+    $('#count').textContent = '';
+    panel(App.hosted(cfg)
+      ? `${says('dev', 'This browser would not open its storage. Private windows often block it. Runs still work here, they just are not kept.')}${bar('err', `<span>Projects are kept in the browser, and this one said no.</span><a href="/canvas">Open the canvas</a><button data-retry>Try again</button>`)}`
+      : `${says('dev', "I can't reach the server. Nothing you built is lost.")}${bar('err', `<span>Lost the server. Start it again with: python server.py</span><button data-retry>Try again</button>`)}`);
+  }
+}
+
+// ---------- the three steps: watch a run, bring a key, start your own ----------
+// Where a visitor stands is kept in this browser (App.settings): `watched` once they have seen the run, and a key or a
+// laptop's own key once they can think. The first step not done is open; done ones fold to a line; later ones are ghosts.
+const STEPS = [...document.querySelectorAll('.step')];
+const ready = () => cfg.fake || !!App.thinker(cfg);   // a rehearsal server answers from canned runs, so it needs no key
+const at = () => !App.settings().watched ? 0 : ready() ? 2 : 1;
+let reopened = -1;   // a done step opened again to change something
+function steps() {
+  const n = at(), who = App.thinker(cfg), s = App.settings();
+  STEPS.forEach(sec => { const i = +sec.dataset.n, open = i === n || i === reopened;
+    sec.classList.toggle('now', open); sec.classList.toggle('done', i < n && !open); sec.classList.toggle('ghost', i > n); });
+  document.querySelectorAll('[data-step]').forEach(a => { const i = +a.dataset.step;
+    a.classList.toggle('done', i < n); a.classList.toggle('on', i === n); a.classList.toggle('ghost', a.classList.contains('c-sticky') && i > n);
+    $('.check', a)?.remove(); if (i < n && a.classList.contains('c-sticky')) a.insertAdjacentHTML('beforeend', '<span class="check">✓</span>'); });
+  const here = $(`.path [data-step="${n}"]`), cur = $('#youcur');
+  cur.style.left = `${here.offsetLeft + 120}px`; cur.style.top = `${here.offsetTop + here.offsetHeight - 6}px`;
+  $('#lead').textContent = ['▶ Start with the 1-minute video', 'Next: bring a key', 'Start your run'][n]; $('#lead').href = `#${STEPS[n].id}`;
+  $('#keysum').textContent = cfg.fake ? 'Offline rehearsal: the crew answers from canned runs, so no key is needed.'
+    : who === 'sample' ? '✓ The sample run, with canned answers.' : who ? `✓ ${App.label(cfg)}, ${cfg.providers[who].here && !s.key ? "with this laptop's own key" : 'key saved in this browser'}.` : '';
+  $('#forget').hidden = !s.key;
+  $('#thinking').innerHTML = cfg.fake ? 'offline rehearsal · canned answers' : who ? `thinking with ${esc(App.label(cfg))}${s.model ? ` · ${esc(s.model)}` : ''} · <a href="#think" data-open="1">change</a>` : '';
+}
+function openStep(i, smooth = true) {
+  reopened = i < at() ? i : -1; steps(); show(false);
+  STEPS[i].scrollIntoView({ behavior: smooth ? 'smooth' : 'auto' });
+}
+
+// step 1: the video's chapters, each told by the agent doing that part (times from static/run.mp4)
+const CH = [[1, 'kurian', 'You say the problem', 'typed or spoken, one sentence'], [6, 'cofounder', 'The crew gets to work', 'brief, web research, interviews, personas'],
+  [15, 'pm', 'The app takes shape', 'three features, three app screens'], [21, 'namer', 'Pick 1: the name', 'three names, you choose one', 1],
+  [31, 'designer', 'Pick 2: the brand', 'three brand directions', 1], [40, 'dev', 'Pick 3: the page layout', 'three real landing pages', 1],
+  [48, 'dev', 'Prototype and pitch deck', 'an app any phone can open, nine slides'], [56, 'cofounder', 'Pick 4: ship it or hold', 'nothing is saved before you say so', 1],
+  [61, 'growth', 'What you keep', 'brand board, site, prototype, deck, posts']];
+const v = $('#v'), mmss = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+$('#chap').innerHTML = CH.map(([t, a, b, sub, pick]) => `<li><button type="button"${pick ? ' class="pick"' : ''} data-t="${t}" style="--c:${WHO[a].color}">${face(a, 22)}<span><b>${b}</b><span>${sub}</span></span><time>${mmss(t)}</time></button></li>`).join('');
+$('#chap').addEventListener('click', e => { const b = e.target.closest('[data-t]'); if (b) { v.currentTime = +b.dataset.t; v.play().catch(() => {}); } });
+v.addEventListener('timeupdate', () => { const i = CH.findLastIndex(([t]) => v.currentTime >= t); document.querySelectorAll('#chap button').forEach((b, j) => b.classList.toggle('on', j === i)); });
+v.addEventListener('ended', () => { App.keep({ watched: true }); steps(); });
+
+// step 2: who does the thinking
+const BLURB = { groq: ['Fast open models', 'free'], nvidia: ['Open models', 'free'], claude: ['The crew at its best', 'paid'] }, ORDER = ['groq', 'nvidia', 'claude'];
+const chosen = () => $('#choices input:checked')?.value || '';
+function form() {
+  const s = App.settings(), ids = Object.keys(cfg.providers).sort((a, b) => cfg.providers[b].here - cfg.providers[a].here || ORDER.indexOf(a) - ORDER.indexOf(b));
+  const now = [App.thinker(cfg), s.provider].find(p => cfg.providers[p]) || ids[0];
+  $('#choices').innerHTML = ids.map((id, n) => { const p = cfg.providers[id], [sub, tag] = BLURB[id] || ['', ''];
+    return `<label class="opt"><input type="radio" name="provider" value="${id}"${id === now ? ' checked' : ''}><span class="lbl">${esc(p.name)}</span><span class="sub">${sub}</span>`
+      + `<span class="tag ${tag}">${p.here ? 'on this laptop' : n === 0 && tag === 'free' ? 'free · pick this' : tag}</span><kbd>${n + 1}</kbd></label>`; }).join('');
+  $('#key').value = s.key && s.provider === now ? s.key : '';
+  $('#model').value = s.model && s.provider === now ? s.model : '';
+  pick();
+}
+function pick() {   // the key box and the how-to follow the chosen provider
+  const id = chosen(), p = cfg.providers[id], needs = p && !p.here;
+  $('#keyrow').hidden = !needs; $('#herenote').hidden = needs; $('#modelrow').hidden = !p?.model; $('#model').placeholder = p?.model || '';
+  $('#keyoops').hidden = true; $('#key').removeAttribute('aria-invalid');
+  $('#save').textContent = needs ? 'Save the key' : "Use this laptop's key";
+  if (!p) return;
+  if (!needs) $('#herenote').textContent = `this laptop already holds a ${p.name} key, so there is nothing to paste`;
+  $('#keyrow label').textContent = `Your ${p.name} API key`; $('#key').placeholder = `${p.hint}…`;
+  const guide = `<a href="${esc(p.keys)}" target="_blank" rel="noopener">the step-by-step guide</a>`;
+  $('#howto').innerHTML = !needs ? '' : id === 'groq'
+    ? `<p class="hint">no key yet? four steps on console.groq.com · or ${guide}</p><div class="howto">${[['1 · Sign in', 'groq-1-sign-in', 'Google works'], ['2 · Create API key', 'groq-2-create', ''], ['3 · Name it', 'groq-3-name', 'any name'], ['4 · Copy, paste here', 'groq-4-copy', '']]
+        .map(([h, img, st]) => `<article class="kc" style="--c:#818cf8"><header><b>${h}</b>${st ? `<span class="kc-st">${st}</span>` : ''}</header><div class="kc-body"><img src="/static/guide/${img}.jpg" alt="" loading="lazy"></div></article>`).join('')}</div>`
+    : `<p class="hint">no ${esc(p.name)} key yet? ${guide} shows where to make one, with pictures.</p>`;
+}
+$('#choices').addEventListener('change', pick);
+addEventListener('keydown', e => {   // 1 to 3 pick a tile while the key step is open, as the number keys pick on the canvas
+  if (!$('#think').classList.contains('now') || $('#hello').hidden || e.ctrlKey || e.metaKey || e.altKey || e.target.matches('input:not([type=radio]), textarea')) return;
+  const o = $('#choices').querySelectorAll('input')[+e.key - 1];
+  if (o) { o.checked = true; o.focus(); pick(); }
+});
+$('#key').addEventListener('input', () => {   // a nudge, not a wall: key formats change
+  const p = cfg.providers[chosen()], val = $('#key').value.trim(), odd = val && p && !val.startsWith(p.hint);
+  $('#keyoops').hidden = !odd; $('#key').removeAttribute('aria-invalid');
+  if (odd) $('#keyoops').textContent = `${p.name} keys usually start with ${p.hint} Check that the whole key was copied.`;
+});
+$('#setup').addEventListener('submit', e => {
+  e.preventDefault();
+  const id = chosen(), p = cfg.providers[id], key = $('#key').value.trim();
+  if (p && !p.here && !key) {
+    $('#keyoops').textContent = `Paste your ${p.name} key first, or watch the sample run to look around without one.`; $('#keyoops').hidden = false;
+    $('#key').setAttribute('aria-invalid', 'true'); return $('#key').focus();
+  }
+  App.keep({ provider: id, key: p && !p.here ? key : '', model: p && p.model ? $('#model').value.trim() : '', watched: true, welcomed: true });
+  reopened = -1; who(); steps(); $('#run').scrollIntoView({ behavior: 'smooth' }); $('#prob').focus({ preventScroll: true });
+});
+$('#forget').addEventListener('click', () => { App.keep({ key: '', provider: '', model: '' }); who(); form(); openStep(1); $('#key').focus({ preventScroll: true }); });
+function who() {
+  const none = !cfg.fake && !App.thinker(cfg);
+  $('#who').hidden = false; $('#who').classList.toggle('none', none);
+  $('#who span').textContent = cfg.fake ? 'Offline rehearsal' : none ? 'No model yet' : App.label(cfg).replace(/^./, c => c.toUpperCase());
+}
+
+// step 3: the problem goes to the canvas, which starts the run as soon as it opens (index.html, `crew.start`)
+$('#ideas').innerHTML = ['Cafeteria menu, or a way to order early', 'Finding a khali classroom in a free hour', 'Autos to Pari Chowk are unsafe and late', 'Notes are scattered across WhatsApp groups']
+  .map(t => `<button type="button" class="c-sticky"><span>${t}</span><footer>${face('kurian', 18)}from the room</footer></button>`).join('');
+$('#ideas').addEventListener('click', e => { const b = e.target.closest('.c-sticky'); if (b) { $('#prob').value = $('span', b).textContent; $('#prob').focus(); } });
+$('#go').addEventListener('submit', async e => {
+  e.preventDefault();
+  const problem = $('#prob').value.trim(), oops = $('#gooops');
+  oops.hidden = true;
+  if (!problem) { oops.textContent = 'Type the problem first: one sentence is enough.'; oops.hidden = false; return $('#prob').focus(); }
+  if (busy) { oops.innerHTML = 'A run is already on the canvas. <a href="/canvas">Open the canvas</a> to see it, or wait for it to finish.'; oops.hidden = false; return; }
+  try { sessionStorage.setItem('crew.start', problem); } catch { /* storage blocked: the canvas opens empty and the problem is typed there */ }
+  if (!App.hosted(cfg)) await App.post('/reset').catch(() => {});   // a finished run still on the laptop's canvas is cleared first
+  location.href = '/canvas';
+});
+
+// ---------- which page: the three steps, or the projects ----------
+function show(projects) {
+  $('#hello').hidden = projects; $('#shelf').hidden = !projects;
+  $('#crumb').textContent = projects ? 'Projects' : 'Start here';
+  $('#projects').toggleAttribute('aria-current', projects);
+  history.replaceState(null, '', projects ? '/?projects' : '/' + location.hash);
+}
+
+document.addEventListener('click', async e => {
+  const hit = sel => e.target.closest(sel), box = hit('.card'), p = box && rows.find(r => r.dir === box.dataset.dir), big = box?.classList.contains('latest');
+  const note = text => { let n = $('.note', box); if (!n) { n = document.createElement('p'); n.className = 'note'; box.append(n); } n.textContent = text; };
+  if (hit('[data-retry]')) return load();
+  if (hit('#projects')) { e.preventDefault(); show(true); return scrollTo(0, 0); }
+  if (hit('#who, [data-setup]')) { e.preventDefault(); return openStep(1); }
+  if (hit('[data-next]')) { App.keep({ watched: true }); reopened = -1; steps(); return STEPS[at()].scrollIntoView({ behavior: 'smooth' }); }
+  if (hit('[data-open]')) { e.preventDefault(); return openStep(+hit('[data-open]').dataset.open); }
+  if (hit('#new, .c-secs a, #lead, .path a, [data-steps]')) {   // the steps are on this page: show it, and go to the step asked for, or the one you are on
+    if (hit('#new') && busy) return;   // a run is on the canvas: the button is "Open the canvas" and goes there
+    e.preventDefault();
+    const i = hit('[data-step]') ? Math.min(+hit('[data-step]').dataset.step, at()) : at();
+    return openStep(i);
+  }
+  if (hit('#sample')) { App.keep({ watched: true, welcomed: true }); return; }   // the link itself opens /canvas?sample; a saved key is left alone
+  if (hit('[data-replay]')) {
+    const r = await App.post('/replay', { dir: p.dir }).catch(() => null);
+    if (r?.ok) location.href = '/canvas';
+    else note(r?.status === 409 ? 'Another run is on the canvas. Open the canvas to see it.' : 'This recording could not be played. Try again.');
+  } else if (hit('[data-del]')) {   // ask in place first. On a laptop the folder is moved, not erased; in a browser there is nowhere to move it
+    $('.acts', box).innerHTML = `<span class="ask"><b>Your call</b> · ${App.hosted(cfg) ? `Delete ${esc(p.name || 'this run')} from this browser? It cannot be brought back.` : `Move ${esc(p.name || 'this run')} to the trash folder?`}</span>
+      <button class="k-open lite" data-yes>${App.hosted(cfg) ? 'Delete for good' : 'Move to trash'}</button><button class="k-open lite" data-no>Keep</button>`;
+    $('[data-no]', box).focus();
+  } else if (hit('[data-no]')) {
+    $('.acts', box).innerHTML = actions(p, big); $('[data-del]', box).focus();
+  } else if (hit('[data-yes]')) {
+    const why = await App.remove(cfg, p.dir);
+    if (why) { $('.acts', box).innerHTML = actions(p, big); return note(why === 'busy' ? 'This run is on the canvas right now. Finish it or start a new run first.' : 'Could not delete it. Try again.'); }
+    rows = rows.filter(x => x !== p); list.classList.remove('first'); draw();
+    say(App.hosted(cfg) ? `${esc(p.name || 'The run')} from ${when(p.dir)} was deleted from this browser.` : `${esc(p.name || 'The run')} from ${when(p.dir)} is in the trash folder, out/_trash. Nothing was erased.`);
+    status.focus();
+  }
+});
+addEventListener('pageshow', e => { if (e.persisted && cfg) load(); });   // coming back from the canvas with the Back button
+addEventListener('resize', () => cfg && steps());
+
+(async function boot() {
+  try { cfg = await App.config(); }
+  catch { show(true); $('#count').textContent = ''; return panel(`${says('dev', "I can't reach the crew. Check that the server is running and that you are online.")}${bar('err', `<span>The app could not start.</span><a href="">Try again</a>`)}`); }
+  const q = new URLSearchParams(location.search);
+  who(); form(); show(q.has('projects')); steps();
+  if (q.has('setup')) openStep(1, false);   // the canvas sends people here to choose a model
+  load();
+})();
+</script>
+</body>
+</html>
