@@ -2,6 +2,7 @@
 
     python deploy.py          build ../deploy, then send it to Vercel as the production site
     python deploy.py --dry    build ../deploy and stop, to look at exactly what would go up
+    python deploy.py --backup the same, sent to the fallback copy (crew-canvas-backup), whose QR codes point at itself
 
 Only what the hosted copy needs is copied into ../deploy and sent: the crew, the brand kits, the pages and the one
 endpoint. The runs in out/, your API keys and everything else on this laptop stay here. No key of yours is deployed:
@@ -40,6 +41,7 @@ def build():
     (DEST / "api").mkdir()
     shutil.copy2(HERE / "vercel" / "run.py", DEST / "api" / "run.py")
     shutil.copy2(HERE / "vercel" / "proto.py", DEST / "api" / "proto.py")  # GET /proto: the prototype a QR code opens
+    shutil.copy2(HERE / "vercel" / "stats.py", DEST / "api" / "stats.py")  # GET /api/stats: the totals on the stats page
     for name in ("vercel.json", "requirements.txt"):
         shutil.copy2(HERE / "vercel" / name, DEST / name)
     server.HOSTED, server.FAKE = True, False  # what a laptop's server answers at /config, the hosted copy serves as a file
@@ -56,4 +58,5 @@ if __name__ == "__main__":
         sys.exit("Dry run: nothing was sent.")
     if not (DEST / ".vercel" / "project.json").is_file():
         sys.exit("Not linked to a Vercel project yet. Run this once, then deploy again:\n  cd ../deploy\n  vercel link --yes --project crew-canvas")
-    sys.exit(subprocess.run("vercel deploy --prod --yes", cwd=DEST, shell=True).returncode)
+    backup = " --project crew-canvas-backup -e CREW_PUBLIC_URL=https://crew-canvas-backup.vercel.app" if "--backup" in sys.argv else ""
+    sys.exit(subprocess.run("vercel deploy --prod --yes" + backup, cwd=DEST, shell=True).returncode)

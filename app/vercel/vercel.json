@@ -7,10 +7,12 @@
     { "source": "/view", "destination": "/static/view.html" },
     { "source": "/keys", "destination": "/static/keys.html" },
     { "source": "/config", "destination": "/static/config.json" },
-    { "source": "/proto", "destination": "/api/proto" }
+    { "source": "/proto", "destination": "/api/proto" },
+    { "source": "/stats", "destination": "/static/stats.html" }
   ],
   "functions": {
     "api/run.py": { "maxDuration": 300 },
-    "api/proto.py": { "maxDuration": 10 }
+    "api/proto.py": { "maxDuration": 10 },
+    "api/stats.py": { "maxDuration": 20 }
   }
 }

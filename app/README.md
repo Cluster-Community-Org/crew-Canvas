@@ -139,6 +139,9 @@ https://crew-canvas.vercel.app is the same app on Vercel, for visitors.
 - A run is fetched one slice at a time, each slice ending at a pick. If the connection drops, **Try again** carries on from the last finished step, and a refresh picks the run up where it stood.
 - `python deploy.py` rebuilds `../deploy` from an allow-list (the crew, the kits, the pages, the photo cut-outs in `assets/`, `vercel/`) and deploys it. `out/`, your keys and everything else stay on the laptop. Run it again after any change you want visitors to see.
 - First time on a new machine: `vercel login`, then in `../deploy` run `vercel link --yes --project crew-canvas`.
+- https://crew-canvas-backup.vercel.app is a second copy, a fallback in case the first one fails. `python deploy.py --backup` sends the same build there; its QR codes point at itself. Deploy both after a change.
+- `/stats` on either copy is the room's scoreboard: startups launched, runs finished, tokens, estimated cost and crew time, added up across both copies and refreshed every 20 seconds. Each finished run leaves one small file in the Vercel Blob store `crew-canvas-stats` (connected to both projects as `BLOB_READ_WRITE_TOKEN`). Sample runs are counted apart, since their tokens are made up. The cost is priced at each model's paid rate (`USD_PER_MTOK` in `crew.py`), so a free Groq or NVIDIA key never shows ₹0. To start the count again, delete the files under `runs/` in the store (Vercel dashboard, Storage, `crew-canvas-stats`). The page's numbers are cached for 20 seconds.
+- Vercel plays many visitors' requests at once in one Python process. So `vercel/run.py` is an ASGI app (a `BaseHTTPRequestHandler` held each stream back until its slice ended, and the boards froze), and nothing that belongs to one run may live in a module global. `python vercel/run.py` checks both.
 
 ## Models
 
