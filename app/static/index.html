@@ -1098,16 +1098,20 @@ function hostedNet() {
   const save = () => App.runs.put(run).catch(() => {});   // storage can be blocked; the run still plays, it just is not kept
   const log = ev => run.events.push({ ...ev, ms: Date.now() - run.t0 }), take = ev => { log(ev); on(ev); };   // every event is recorded, then shown
   const path = q => history.replaceState(null, '', '/canvas' + q);
-  async function slice() {
-    const me = run; let held = null, settled = false;
-    asking = false; S.ended = false; running(); ctl = new AbortController();
+  // A dropped or stalled connection (a busy room, flaky Wi-Fi) is retried twice on its own, as Try again would: the run
+  // carries on from its last finished step. A stream silent for 90 seconds counts as stalled.
+  async function slice(tries = 0) {
+    const me = run, c = ctl = new AbortController(); let held = null, settled = false, quiet;
+    const hush = () => { clearTimeout(quiet); quiet = setTimeout(() => c.abort('stalled'), 90000); };
+    asking = false; S.ended = false; running(); hush();
     try {
-      const r = await fetch('/api/run', { method: 'POST', signal: ctl.signal, headers: { 'Content-Type': 'application/json', ...App.headers(CFG) },
+      const r = await fetch('/api/run', { method: 'POST', signal: c.signal, headers: { 'Content-Type': 'application/json', ...App.headers(CFG) },
         body: JSON.stringify({ problem: run.problem, provider: run.provider, model: App.settings().model, dir: run.dir, state: run.state }) });
       if (!r.ok || !r.body) throw new Error(r.status);
       const reader = r.body.pipeThrough(new TextDecoderStream()).getReader();
       for (let buf = ''; ;) {
         const { value, done } = await reader.read();
+        hush();
         if (done) break;
         const lines = (buf + value).split('\n'); buf = lines.pop();
         for (const line of lines) {
@@ -1125,8 +1129,10 @@ function hostedNet() {
       }
       if (!settled) throw new Error('cut off');
     } catch (e) {
-      if (e.name !== 'AbortError' && me === run) on({ t: 'error', message: 'The connection dropped. Your run is safe: Try again carries on from here.' });
-    }
+      if (me !== run || e?.name === 'AbortError') return;   // a new run or a reset stopped it on purpose (a stall aborts with its own reason)
+      if (tries < 2) return setTimeout(() => me === run && slice(tries + 1), 1000);
+      on({ t: 'error', message: 'The connection dropped. Your run is safe: Try again carries on from here.' });
+    } finally { clearTimeout(quiet); }
   }
   const begin = (problem, provider) => {
     ctl?.abort(); playing++;

@@ -13,6 +13,7 @@ import sys
 import threading
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -51,7 +52,12 @@ BRAINS = {
     "dev3": (OPUS, "low"),  # rewrites words on the page
 }
 MODEL = " + ".join(dict.fromkeys(m.removeprefix("claude-") for m, _ in BRAINS.values()))  # the canvas shows it as "live · …"
-USD_PER_MTOK = {"claude-opus-5-5": (4, 20), "claude-sonnet-5-5": (2, 10), "claude-haiku-5-5": (0.1, 0.5), "claude-fable-5-2": (8, 40)}
+USD_PER_MTOK = {"claude-opus-5-5": (4, 20), "claude-sonnet-5-5": (2, 10), "claude-haiku-5-5": (0.1, 0.5), "claude-fable-5-2": (8, 40),
+                # A free key still shows a cost: what the same tokens cost on a paid plan (Groq's list prices; NVIDIA's free models at
+                # the cheapest market rate for them, Nov 2026). A model listed nowhere is guessed at USD_GUESS.
+                "openai/gpt-oss-120b": (0.15, 0.6), "openai/gpt-oss-20b": (0.075, 0.3),
+                "nvidia/nemotron-3-ultra-550b-a55b": (0.5, 2.2), "nvidia/nemotron-3.5-lightning-30b-a3b": (0.06, 0.24)}
+USD_GUESS = (0.5, 2)
 USD_PER_SEARCH = 0.01  # web search is billed per search, on top of the tokens
 # Who else can do the thinking, for visitors without a Claude key: free hosts with an OpenAI-style chat API. The steps
 # Claude gives to Opus go to `big` and the rest to `small`; a failed step tries the other one (`alt` when they are the
@@ -440,9 +446,20 @@ def canned(sample, key):
     return sample[key]
 
 
-def fake_turn(step, context, on_text, on_tool, attempt):
-    """Canned answers, streamed like the real thing. For rehearsing offline. `run` sets which canned run answers (fake_turn.sample)."""
-    sample = fake_turn.sample
+def canned_turn(own=None):
+    """Canned answers, streamed like the real thing. For rehearsing offline.
+
+    `own` is the canned run that answers; left out, it is the one `run` last chose (fake_turn.sample), which suits a laptop
+    playing one run at a time. The hosted copy plays many runs at once in one process, so each of its runs brings its own.
+    """
+    def turn(step, context, on_text, on_tool, attempt):
+        return answer(step, on_text, on_tool, own or fake_turn.sample)
+    turn.brain, turn.label, turn.live = (lambda step_key, attempt: BRAINS[step_key]), MODEL, False
+    return paced(turn)
+
+
+def answer(step, on_text, on_tool, sample):
+    """One step of a canned run, typed out."""
     time.sleep(0.7)
     for q in sample["_searches"] if step.get("search") else []:
         on_tool(q)
@@ -455,9 +472,6 @@ def fake_turn(step, context, on_text, on_tool, attempt):
         on_text(text[i:i + 14])
         time.sleep(0.03)
     return parse(text), 900 + 260 * len(step["reads"]), len(text) // 4
-
-
-fake_turn.brain, fake_turn.label, fake_turn.live, fake_turn.sample = (lambda step_key, attempt: BRAINS[step_key]), MODEL, False, SAMPLE
 
 
 def paced(turn):
@@ -482,7 +496,8 @@ def paced(turn):
     return go
 
 
-fake_turn = paced(fake_turn)
+fake_turn = canned_turn()
+fake_turn.sample = SAMPLE
 
 
 def explain(e):
@@ -531,7 +546,7 @@ def run(problem, emit, wait, out_dir, turn=None, began=None, beat=3):
         context = {p: board[p] for p in st["reads"]}
         for attempt in (1, 2):  # the second try is on a different model
             model, effort = turn.brain(key, attempt)
-            usd_in, usd_out = USD_PER_MTOK.get(model, (0, 0))  # the free hosts cost nothing; an unlisted Claude model would show as free too
+            usd_in, usd_out = USD_PER_MTOK.get(model, USD_GUESS)
             t1, call = time.time(), {"step": key, "model": model, "effort": effort, "searches": 0}  # one row of stats.json, to tune BRAINS from
 
             def typed(s):
@@ -704,7 +719,57 @@ def run(problem, emit, wait, out_dir, turn=None, began=None, beat=3):
                                             + f"\n\nOne fix ({field}): {board['Verdict']['fix']['why']}\n\nBefore: {before}\n\nAfter: {fix['after']}\n", encoding="utf-8")
     (out_dir / "run-log.md").write_text("# Run log\n\n```\n" + "\n".join(log) + "\n```\n", encoding="utf-8")
     (out_dir / "stats.json").write_text(json.dumps({**final, "agents": len(AGENTS), "human_decisions": 4, "model": turn.label, "launched": launched, "live": turn.live, "calls": calls}, indent=1), encoding="utf-8")
+    tally(final, launched, turn.live)
     emit({"t": "end", "launched": launched, "name": page["name"], "dir": out_dir.name, "stats": final})
+
+
+# The stats page (/stats) adds up every visitor's finished runs. Each run leaves one tiny file in the Vercel Blob store with
+# its numbers in its name, so one listing adds them all up, and two runs that end together never overwrite each other.
+# Without BLOB_READ_WRITE_TOKEN (the laptop, unless you set it) nothing is counted.
+COUNTED = ("live", "launched", "tin", "tout", "paise", "secs")
+
+
+def blob(query, method="GET", body=None):
+    token = os.environ["BLOB_READ_WRITE_TOKEN"]
+    req = urllib.request.Request("https://vercel.com/api/blob/?" + urllib.parse.urlencode(query), body, method=method, headers={
+        "authorization": f"Bearer {token}", "x-api-version": "12", "x-vercel-blob-store-id": (token.split("_") + [""] * 4)[3],
+        "x-vercel-blob-access": "private", "x-add-random-suffix": "0", "x-content-type": "application/json"})
+    with urllib.request.urlopen(req, timeout=8) as r:
+        return json.loads(r.read())
+
+
+def tally(final, launched, live):
+    """Counts a finished run for the stats page. A canned run counts as a sample run only: its tokens are made up."""
+    if not os.environ.get("BLOB_READ_WRITE_TOKEN"):
+        return
+    nums = (int(live), int(launched), final["tin"], final["tout"], round(final["inr"] * 100), final["secs"])
+    try:
+        blob({"pathname": f"runs/{time.strftime('%m%d-%H%M%S')}-{os.urandom(3).hex()}." + ".".join(map(str, nums)) + ".json"}, "PUT",
+             json.dumps(dict(zip(COUNTED, nums))).encode())
+    except (OSError, ValueError):  # the visitor's run matters more than the count
+        pass
+
+
+def totals():
+    """Every counted run added up, from one listing a thousand runs at a time."""
+    t, cursor = {"runs": 0, "launched": 0, "tin": 0, "tout": 0, "paise": 0, "secs": 0, "samples": 0, "sample_secs": 0}, None
+    while True:
+        page = blob({"prefix": "runs/", "limit": 1000, **({"cursor": cursor} if cursor else {})})
+        for b in page["blobs"]:
+            try:
+                run = dict(zip(COUNTED, map(int, b["pathname"].split(".")[1:7])))
+            except ValueError:
+                continue
+            if not run["live"]:
+                t["samples"] += 1
+                t["sample_secs"] += run["secs"]
+                continue
+            t["runs"] += 1
+            for k in ("launched", "tin", "tout", "paise", "secs"):
+                t[k] += run[k]
+        cursor = page.get("hasMore") and page.get("cursor")
+        if not cursor:
+            return t
 
 
 def advance(problem, state, emit, turn, out_dir):
@@ -775,8 +840,10 @@ def serve_slice(body, key, write):
     try:
         if not problem or not re.fullmatch(r"\d{4}-\d{6}", name):
             raise CrewError("That run could not be started. Go back to the projects page and start again.")
+        provider = str(body.get("provider", ""))
+        turn = canned_turn(sample_for(problem)) if provider == "sample" else turn_for(provider, key, body.get("model"))
         with tempfile.TemporaryDirectory() as tmp:
-            if advance(problem, state, write, turn_for(str(body.get("provider", "")), key, body.get("model")), Path(tmp) / name):
+            if advance(problem, state, write, turn, Path(tmp) / name):
                 write({"t": "files", "dir": name, "files": {p.name: p.read_text(encoding="utf-8") for p in (Path(tmp) / name).iterdir()}})
     except Exception as e:  # everything a run can die of becomes one sentence on the visitor's screen
         write({"t": "error", "message": explain(e)})
